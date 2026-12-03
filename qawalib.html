@@ -350,7 +350,7 @@ var ExamKit = (function () {
     /* ===== الترويسة (تتكرر في كل صفحة) ===== */
     var rightLines = ["المملكة العربية السعودية", "وزارة التعليم", cfg.dept, cfg.school].filter(Boolean);
     var HW = [4400, 1800, W - 6200];
-    var hRight = cell(rightLines.map(function (t) { return T(t, { bold: true, size: 19, after: 0, line: 252 }); }), { w: HW[0], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
+    var hRight = cell(rightLines.map(function (t) { return T(t, { bold: true, size: 18, after: 0, line: 252, center: true }); }), { w: HW[0], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
     var logoPar = cfg.logoData
       ? P([new D.ImageRun({ data: cfg.logoData, transformation: { width: 96, height: 73 } })], { center: true, after: 0, line: 240 })
       : T("", { after: 0 });
@@ -361,8 +361,16 @@ var ExamKit = (function () {
       "زمن الإجابة : " + (cfg.time || ""),
       "عدد الأوراق : " + (cfg.sheets || "")
     ];
-    var hLeft = cell(hLeftLines.map(function (t) { return T(t, { bold: true, size: 19, after: 0, line: 252, lft: true }); }), { w: HW[2], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
-    var header = new D.Header({ children: [table([new D.TableRow({ children: [hRight, hMid, hLeft] })], HW)] });
+    var hLeft = cell(hLeftLines.map(function (t) { return T(t, { bold: true, size: 18, after: 0, line: 252 }); }), { w: HW[2], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
+    /* خط أخضر تحت الترويسة */
+    function hLine() { return new D.Paragraph({ bidirectional: true, spacing: { before: 60, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 12, color: GREEN_B, space: 1 } }, children: [] }); }
+    /* الترويسة الكاملة: في الغلاف وأول صفحة أسئلة فقط */
+    var header = new D.Header({ children: [table([new D.TableRow({ children: [hRight, hMid, hLeft] })], HW), hLine()] });
+    /* بقية الصفحات: الشعار فقط */
+    var logoOnly = cfg.logoData
+      ? P([new D.ImageRun({ data: cfg.logoData, transformation: { width: 96, height: 73 } })], { center: true, after: 0, line: 240 })
+      : T("", { after: 0 });
+    var headerLogo = new D.Header({ children: [logoOnly, hLine()] });
 
     /* ===== صفحة الغلاف ===== */
     var gradeTxt = lamGrade(cfg.grade);
@@ -568,16 +576,16 @@ var ExamKit = (function () {
       sections: (function () {
         var pg = function (start) {
           var pr = { size: { width: 11906, height: 16838 },
-            margin: { top: 1500, bottom: 950, left: 1000, right: 1000, header: 420, footer: 400 },
+            margin: { top: 2300, bottom: 1000, left: 1000, right: 1000, header: 820, footer: 480 },
             borders: { pageBorders: { offsetFrom: D.PageBorderOffsetFrom.PAGE }, pageBorderTop: bl(), pageBorderLeft: bl(), pageBorderBottom: bl(), pageBorderRight: bl() } };
           if (start) pr.pageNumbers = { start: 1 };
           return { page: pr };
         };
         if (coverEnd > 0) return [
           { properties: pg(false), headers: { default: header }, children: children.slice(0, coverEnd) },
-          { properties: pg(true), headers: { default: header }, footers: { default: footer }, children: children.slice(coverEnd) }
+          { properties: Object.assign(pg(true), { titlePage: true }), headers: { first: header, default: headerLogo }, footers: { first: footer, default: footer }, children: children.slice(coverEnd) }
         ];
-        return [{ properties: pg(true), headers: { default: header }, footers: { default: footer }, children: children }];
+        return [{ properties: Object.assign(pg(true), { titlePage: true }), headers: { first: header, default: headerLogo }, footers: { first: footer, default: footer }, children: children }];
       })()
     });
   }

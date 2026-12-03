@@ -349,8 +349,8 @@ var ExamKit = (function () {
 
     /* ===== الترويسة (تتكرر في كل صفحة) ===== */
     var rightLines = ["المملكة العربية السعودية", "وزارة التعليم", cfg.dept, cfg.school].filter(Boolean);
-    var HW = [4400, 1800, W - 6200];
-    var hRight = cell(rightLines.map(function (t) { return T(t, { bold: true, size: 18, after: 0, line: 252, center: true }); }), { w: HW[0], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
+    var HW = [3000, W - 5400, 2400]; /* اليمين قرب الحافة، والشعار في الوسط، واليسار قرب الحافة */
+    var hRight = cell(rightLines.map(function (t) { return T(t, { bold: true, size: 18, after: 0, line: 300, center: true }); }), { w: HW[0], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
     var logoPar = cfg.logoData
       ? P([new D.ImageRun({ data: cfg.logoData, transformation: { width: 96, height: 73 } })], { center: true, after: 0, line: 240 })
       : T("", { after: 0 });
@@ -361,7 +361,7 @@ var ExamKit = (function () {
       "زمن الإجابة : " + (cfg.time || ""),
       "عدد الأوراق : " + (cfg.sheets || "")
     ];
-    var hLeft = cell(hLeftLines.map(function (t) { return T(t, { bold: true, size: 18, after: 0, line: 252 }); }), { w: HW[2], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
+    var hLeft = cell(hLeftLines.map(function (t) { return T(t, { bold: true, size: 18, after: 0, line: 300 }); }), { w: HW[2], valign: D.VerticalAlign.CENTER, mt: 0, mb: 0 });
     /* خط أخضر تحت الترويسة */
     function hLine() { return new D.Paragraph({ bidirectional: true, spacing: { before: 60, after: 0 }, border: { bottom: { style: D.BorderStyle.SINGLE, size: 12, color: GREEN_B, space: 1 } }, children: [] }); }
     /* الترويسة الكاملة: في الغلاف وأول صفحة أسئلة فقط */

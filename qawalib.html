@@ -284,6 +284,8 @@ var ExamKit = (function () {
 
   function buildExam(docx, cfg) {
     var D = docx;
+    /* طباعة أبيض وأسود: الأسود بدل الأخضر، ورمادي فاتح بدل التظليل الأخضر */
+    var GREEN = cfg.bw ? "000000" : "538135", GREEN_B = cfg.bw ? "000000" : "70AD47", GREEN_L = cfg.bw ? "F2F2F2" : "E2F0D9";
     var FONT = cfg.font || "Tajawal";
     var W = 9906; // عرض النص بالتوكيت: A4 بهوامش جانبية 1000
     var none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" };
@@ -620,7 +622,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["teacher","اسم المعلمة (اختياري)","",1]
   ];
   var DEF_INFO={school:"مجمع الفيضة التعليمي",dept:"الإدارة العامة للتعليم بمحافظة الطائف",subject:"",grade:"",period:"الفترة الدراسية الأولى",role:"",year:"1448هـ",day:"",date:"",time:"",sheets:"",teacher:""};
-  var DEF_OPTS={cover:true,badges:true,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal"};
+  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal"};
   var info=Object.assign({},DEF_INFO), opts=Object.assign({},DEF_OPTS), qs=[], uid=1;
   var KEY="examtool-v2";
 
@@ -756,7 +758,8 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["badges","خانات الدرجات بجانب الأسئلة","مربع لمجموع كل سؤال، ودائرة لدرجة كل فقرة (أ، ب، ج) تكتب فيها المصححة الدرجة"],
     ["answerKey","إضافة صفحة نموذج الإجابة","صفحة أخيرة للمعلمة فيها خانات إجابة كل فقرة"],
     ["autoSub","تحويل أرقام الصيغ الكيميائية إلى أرقام سفلية","مثال: تكتبين H2O فتظهر H₂O. يعمل مع الحروف اللاتينية فقط. أو استخدمي أزرار الرموز أعلى مربع الكتابة."],
-    ["closing","إضافة جملة «انتهت الأسئلة» في الختام",""]
+    ["closing","إضافة جملة «انتهت الأسئلة» في الختام",""],
+    ["bw","طباعة أبيض وأسود","الحدود والعناوين والشعار بالأسود والرمادي بدل الأخضر، للطابعات غير الملونة"]
   ];
   optsEl.innerHTML=OPT.map(function(o){return '<label class="opt"><input type="checkbox" data-o="'+o[0]+'"'+(opts[o[0]]?" checked":"")+'><span><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':'')+'</span></label>'}).join("")+
     '<div style="margin-top:10px"><label for="font">الخط داخل ملف الوورد</label><select id="font"><option>Tajawal</option><option>Simplified Arabic</option><option>Traditional Arabic</option><option>Arial</option><option>Calibri</option></select>'+
@@ -776,11 +779,11 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   function drawBadge(key){
     var kind=key.charAt(0), total=key.slice(2), S=3, w=(kind==="c"?50:62)*S, h=(kind==="c"?50:52)*S;
     var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
-    x.strokeStyle="#70AD47";x.lineWidth=6;x.beginPath();
+    x.strokeStyle=opts.bw?"#000000":"#70AD47";x.lineWidth=3;x.beginPath();
     if(kind==="c")x.ellipse(w/2,h/2,w/2-5,h/2-5,0,0,Math.PI*2);
     else{var r=22,a=4,b=w-4,t=4,d=h-4;x.moveTo(a+r,t);x.arcTo(b,t,b,d,r);x.arcTo(b,d,a,d,r);x.arcTo(a,d,a,t,r);x.arcTo(a,t,b,t,r)}
     x.closePath();x.stroke();
-    x.lineWidth=5;x.beginPath();x.moveTo(8,h/2);x.lineTo(w-8,h/2);x.stroke();
+    x.lineWidth=2.5;x.beginPath();x.moveTo(8,h/2);x.lineTo(w-8,h/2);x.stroke();
     x.fillStyle="#282828";x.textAlign="center";x.textBaseline="middle";x.font="bold "+(total.length>3?40:54)+"px Tajawal, Arial, sans-serif";
     x.fillText(K.toAr(total),w/2,h*0.75);
     return new Promise(function(res){c.toBlob(function(bl){bl.arrayBuffer().then(function(ab){res(new Uint8Array(ab))})},"image/png")});
@@ -797,6 +800,8 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   var msgEl=document.getElementById("msg"), go=document.getElementById("go");
   function say(t,err){msgEl.style.display=t?"block":"none";msgEl.textContent=t||"";msgEl.className="msg"+(err?" err":"")}
   function logoBytes(){try{var b=atob(LOGO_B64),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}catch(e){return null}}
+  /* الشعار بالرمادي لطباعة الأبيض والأسود */
+  function grayLogo(){return new Promise(function(res){var im=new Image();im.onload=function(){try{var c=document.createElement("canvas");c.width=im.naturalWidth;c.height=im.naturalHeight;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0);var d=x.getImageData(0,0,c.width,c.height),p=d.data;for(var i=0;i<p.length;i+=4){var g=Math.round(.3*p[i]+.59*p[i+1]+.11*p[i+2]);g=g>235?255:Math.round(g*0.75);p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);c.toBlob(function(b){b.arrayBuffer().then(function(ab){res(new Uint8Array(ab))})},"image/png")}catch(e){res(logoBytes())}};im.onerror=function(){res(logoBytes())};im.src="data:image/"+(LOGO_B64.charAt(0)==="/"?"jpeg":"png")+";base64,"+LOGO_B64})}
   async function saveBlob(blob,name){
     var dl=null;
     try{dl=window.claude&&await window.claude.use("downloads")}catch(e){}
@@ -808,7 +813,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     loadDocx(async function(ok){
       try{
         if(!ok)throw new Error("lib");
-        var cfg=Object.assign({},info,opts,{questions:qs,logoData:logoBytes()});
+        var cfg=Object.assign({},info,opts,{questions:qs,logoData:opts.bw?await grayLogo():logoBytes()});
         cfg.badges=opts.badges?await makeBadges(cfg):null;
         var doc=K.buildExam(window.docx,cfg);
         var blob=await window.docx.Packer.toBlob(doc);

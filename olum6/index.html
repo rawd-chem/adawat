@@ -114,12 +114,13 @@ async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncod
 const today=()=>new Date(Date.now()+3*3600e3).toISOString().slice(0,10);
 let AC=null; function snd(ok){if(ok)setTimeout(()=>confetti(45,1300,true),0);try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(ok?660:220,AC.currentTime);if(ok)o.frequency.setValueAtTime(880,AC.currentTime+.08);g.gain.setValueAtTime(.12,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.28);o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+.3);}catch(e){}}
 let db=null; try{db=firebase.initializeApp(CFG,'olum6').firestore();}catch(e){}
+const OPEN_TO='5-1'; /* الدروس حتى هذا الدرس مفتوحة دائمًا، وما بعده من لوحة المعلمة */
 let OPEN=null, WHO=LS.get('who',null), ME=null;
 const P=new URLSearchParams(location.search);
 function track(ev){try{window.adawatTrack&&adawatTrack('olum6',ev)}catch(e){}}
 
 /* ---------- data ---------- */
-async function loadCfg(){try{const d=await db.collection('olum6_cfg').doc('main').get(); if(d.exists&&Array.isArray(d.data().open)) OPEN=d.data().open;}catch(e){} if(!OPEN) OPEN=LES.filter(l=>!DATES[l.id]||DATES[l.id]<=today()).map(l=>l.id);}
+async function loadCfg(){try{const d=await db.collection('olum6_cfg').doc('main').get(); if(d.exists&&Array.isArray(d.data().open)) OPEN=d.data().open;}catch(e){} if(!OPEN) OPEN=LES.filter(l=>!DATES[l.id]||DATES[l.id]<=today()).map(l=>l.id); const ix=LES.findIndex(l=>l.id===OPEN_TO); if(ix>=0) LES.slice(0,ix+1).forEach(l=>{if(!OPEN.includes(l.id)) OPEN.push(l.id);});}
 const isOpen=id=>OPEN.includes(id);
 function totalOf(p){const b=p.best||{};return Object.values(b).reduce((a,x)=>a+(+x||0),0)+5*((p.days||[]).length);}
 const MAXDAY=2; const isT=()=>WHO&&WHO.id&&WHO.id[0]==='t';
@@ -144,8 +145,8 @@ function studied(id){return WHO.t==='s'?!!(ME&&ME.studied&&ME.studied[id]):!!LS.
 function todayList(){return (WHO.t==='s'&&ME&&ME.dl&&ME.dl[today()])||[];}
 async function enterLesson(id){
   if(WHO.t==='s'){ME=ME||{};const L=todayList();
-    if(!L.includes(id)){
-      if(L.length>=MAXDAY&&!isT()){app.insertAdjacentHTML('afterbegin',`<div class="card" style="text-align:center;background:#fff8e6;border:2px solid #f2c15a"><div style="font-size:40px">📚</div><b style="font-size:19px">لكي لا تختلط معلوماتكِ<br>ذاكري درسين فقط في اليوم</b><p class="msg" style="font-size:15px;line-height:1.9">درسا اليوم: ${L.map(x=>'<b>'+esc(LES.find(l=>l.id===x).title)+'</b>').join(' و')}<br>وغدًا تذاكرين درسين جديدين 🌟</p></div>`);window.scrollTo(0,0);return;}
+    if(!L.includes(id)&&!studied(id)){ /* الدرس الذي ذاكرته سابقًا مفتوح دائمًا للمراجعة والتدريب */
+      if(L.length>=MAXDAY&&!isT()){app.insertAdjacentHTML('afterbegin',`<div class="card" style="text-align:center;background:#fff8e6;border:2px solid #f2c15a"><div style="font-size:40px">📚</div><b style="font-size:19px">لكي لا تختلط معلوماتكِ<br>ذاكري درسين فقط في اليوم</b><p class="msg" style="font-size:15px;line-height:1.9">درسا اليوم: ${L.map(x=>'<b>'+esc(LES.find(l=>l.id===x).title)+'</b>').join(' و')}<br>وغدًا تذاكرين درسين جديدين 🌟<br>ويمكنكِ الرجوع متى شئتِ إلى أي درس ذاكرتِه سابقًا: كتابي الذكي والتحديات</p></div>`);window.scrollTo(0,0);return;}
       L.push(id); ME.dl=ME.dl||{}; ME.dl={[today()]:L};
       try{await db.collection('olum6_players').doc(WHO.id).set({dl:ME.dl},{merge:true});}catch(e){}
     }}

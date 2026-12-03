@@ -332,6 +332,7 @@ var ExamKit = (function () {
         visuallyRightToLeft: true,
         layout: D.TableLayoutType.FIXED,
         borders: o.borders || noBorders,
+        alignment: o.center ? D.AlignmentType.CENTER : undefined,
         rows: rows
       });
     }
@@ -377,21 +378,21 @@ var ExamKit = (function () {
     /* ===== صفحة الغلاف ===== */
     var gradeTxt = lamGrade(cfg.grade);
     if (cfg.cover !== false) {
-      children.push(gap(500));
+      children.push(gap(200));
       children.push(T("أسئلة اختبار مادة " + (cfg.subject || "........") + (gradeTxt ? " " + gradeTxt : ""), { bold: true, size: 34, color: GREEN, center: true, after: 160 }));
       var sub2 = (cfg.period || "") + (cfg.role ? " ( " + cfg.role + " )" : "") + (cfg.year ? " للعام الدراسي " + cfg.year : "");
-      if (sub2.trim()) children.push(T(sub2, { bold: true, size: 28, color: GREEN, center: true, after: 300 }));
-      children.push(gap(300));
+      if (sub2.trim()) children.push(T(sub2, { bold: true, size: 28, color: GREEN, center: true, after: 200 }));
+      children.push(gap(200));
       children.push(table([new D.TableRow({ children: [
         cell([T("الاسم", { bold: true, size: 28, center: true, after: 0 })], { w: 1400, borders: allLine, fill: GREEN_L }),
         cell([T("", { size: 28, after: 0 })], { w: 5600, borders: allLine, mt: 200, mb: 200 })
-      ] })], [1400, 5600], { borders: allLine }));
-      children.push(gap(400));
+      ] })], [1400, 5600], { borders: allLine, center: true }));
+      children.push(gap(250));
 
       /* جدول الدرجات */
       var cw = [1100, 1100, 1500, 1300, 900, 1300, 900, 1300, 900];
       var sumW = cw.reduce(function (a, b) { return a + b; }, 0);
-      var heads = ["رقم السؤال", "الدرجة رقماً", "الدرجة كتابةً", "اسم المصححة", "التوقيع", "اسم المراجعة", "التوقيع", "اسم المدققة", "التوقيع"];
+      var heads = ["رقم السؤال", "الدرجة رقماً", "الدرجة كتابةً", "المصححة", "التوقيع", "المراجعة", "التوقيع", "المدققة", "التوقيع"];
       var trs = [new D.TableRow({ tableHeader: true, children: heads.map(function (t, i) { return cell([T(t, { bold: true, size: 22, center: true, after: 0, line: 260 })], { w: cw[i], borders: allLine, fill: GREEN_L }); }) })];
       secs.forEach(function (s, i) {
         var cs = [cell([T(ORD[i], { bold: true, size: 24, center: true, after: 0 }), T("(من " + fmt(qTotal(s)) + ")", { size: 18, color: "595959", center: true, after: 0 })], { w: cw[0], borders: allLine })];
@@ -452,16 +453,16 @@ var ExamKit = (function () {
         for (i = 1; i <= n; i++) {
           var it = items[i - 1];
           mrows.push(new D.TableRow({ cantSplit: true, children: [
-            cell([T(String(i), { bold: true, center: true, after: 0 })], { w: numW, borders: allLine, vm: D.VerticalMergeType.RESTART }),
-            cell([P([R(it && it.q ? U(it.q) : "اكتبي السؤال هنا")], { after: 0, keepNext: true })], { w: spanW, borders: allLine, span: oc, mt: 50, mb: 50 })
+            cell([T(String(i), { bold: true, center: true, after: 0, line: 240 })], { w: numW, borders: allLine, vm: D.VerticalMergeType.RESTART, mt: 15, mb: 15 }),
+            cell([P([R(it && it.q ? U(it.q) : "اكتبي السؤال هنا")], { after: 0, line: 240, keepNext: true })], { w: spanW, borders: allLine, span: oc, mt: 20, mb: 20 })
           ] }));
           if (isRow) {
             var oc2 = [];
-            for (j = 0; j < oc; j++) oc2.push(cell([P([R(LETTERS[j] + "- ", { bold: true }), R(it && it.opts[j] ? U(it.opts[j]) : "........")], { after: 0, keepNext: false })], { w: colW[j + 1], borders: allLine, mt: 40, mb: 40 }));
+            for (j = 0; j < oc; j++) oc2.push(cell([P([R(LETTERS[j] + "- ", { bold: true }), R(it && it.opts[j] ? U(it.opts[j]) : "........")], { after: 0, line: 240, keepNext: false })], { w: colW[j + 1], borders: allLine, mt: 15, mb: 15 }));
             mrows.push(new D.TableRow({ cantSplit: true, children: [cont()].concat(oc2) }));
           } else {
             for (j = 0; j < oc; j++) mrows.push(new D.TableRow({ cantSplit: true, children: [cont(),
-              cell([P([R(LETTERS[j] + "- ", { bold: true }), R(it && it.opts[j] ? U(it.opts[j]) : "..................................")], { after: 0 })], { w: spanW, borders: allLine, span: oc, mt: 30, mb: 30 })
+              cell([P([R(LETTERS[j] + "- ", { bold: true }), R(it && it.opts[j] ? U(it.opts[j]) : "..................................")], { after: 0, line: 240 })], { w: spanW, borders: allLine, span: oc, mt: 15, mb: 15 })
             ] }));
           }
         }

@@ -5,10 +5,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F7F1E6;--ink:#0E1A3A;--co:#C4412B;--te:#0B7A70;--vi:#5238C9;--am:#E0A21B;--card:#FFFFFF;--line:#EADFC9;--mut:#5A6385}
+:root{--bg:#EEF3FF;--ink:#0E1A3A;--co:#C4412B;--te:#0B7A70;--vi:#5238C9;--am:#E0A21B;--card:#FFFFFF;--line:#DCE3F2;--mut:#5A6385}
 *{box-sizing:border-box;margin:0}
 body{font-family:'Tajawal',Tahoma,sans-serif;color:var(--ink);min-height:100vh;
- background:radial-gradient(circle at 12% 18%,rgba(224,162,27,.16) 0 120px,transparent 121px),radial-gradient(circle at 92% 46%,rgba(11,122,112,.12) 0 150px,transparent 151px),radial-gradient(circle at 8% 88%,rgba(82,56,201,.10) 0 140px,transparent 141px),radial-gradient(#E9DDC4 1.2px,transparent 1.4px) 0 0/22px 22px,var(--bg)}
+ background:radial-gradient(circle at 10% 20%,rgba(20,184,166,.18) 0 160px,transparent 161px),radial-gradient(circle at 95% 45%,rgba(124,102,240,.16) 0 190px,transparent 191px),radial-gradient(circle at 15% 85%,rgba(240,180,58,.16) 0 170px,transparent 171px),linear-gradient(180deg,#EEF4FF 0%,#F4EFFF 55%,#EAF7F5 100%);background-attachment:fixed}
 button,input,textarea,select{font-family:inherit;font-size:17px}
 header{position:relative;overflow:hidden;color:#FFFBF3;padding:26px 18px 54px;text-align:center;background:linear-gradient(160deg,#16244F 0%,#0E1A3A 55%,#231A5C 100%)}
 header h1{font-size:25px;font-weight:800;position:relative}
@@ -16,11 +16,21 @@ header h1 em{font-style:normal;color:#FFC94D}
 header small{display:inline-block;font-size:14px;color:#FFE7A6;font-weight:700;margin-top:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,231,166,.3);padding:4px 14px;border-radius:999px;position:relative}
 header svg{position:absolute;left:0;bottom:0;width:100%;height:60px}
 .stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#FFE7A6;opacity:.6}
-.tabs{display:flex;gap:6px;padding:6px;max-width:560px;margin:-26px auto 0;position:relative;z-index:2;background:#fff;border-radius:999px;box-shadow:0 10px 26px rgba(14,26,58,.14)}
-.tab{flex:1;border:0;background:transparent;border-radius:999px;padding:12px 10px;font-weight:800;cursor:pointer;color:var(--mut);transition:all .25s}
-.tab.on{color:#fff;box-shadow:0 6px 14px rgba(14,26,58,.2)}
-.tab.on[data-t="att"]{background:linear-gradient(135deg,#0E9C8E,#0B7A70)}
-.tab.on[data-t="ev"]{background:linear-gradient(135deg,#F0B43A,#C98A00)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:-30px auto 0;padding:0 14px;position:relative;z-index:2}
+.tab{border:3px solid transparent;background:#fff;border-radius:22px;padding:12px 10px 13px;cursor:pointer;color:var(--ink);box-shadow:0 10px 24px rgba(14,26,58,.13);display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .25s;position:relative}
+.tab .tn{position:absolute;top:8px;right:10px;width:24px;height:24px;border-radius:50%;background:#EEF2FA;color:var(--mut);font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.tab .ti{font-size:30px;line-height:1.1}
+.tab .tt{font-size:17px;font-weight:800}
+.tab .ts{font-size:12.5px;font-weight:700;color:var(--mut)}
+.tab.on{color:#fff;transform:translateY(-3px)}
+.tab.on .ts{color:rgba(255,255,255,.88)}.tab.on .tn{background:rgba(255,255,255,.25);color:#fff}
+.tab.on[data-t="att"]{background:linear-gradient(135deg,#14B8A6,#0B7A70)}
+.tab.on[data-t="ev"]{background:linear-gradient(135deg,#F5BE46,#C98A00)}
+.tab:not(.on)[data-t="ev"]{border-color:#F2C863;animation:nudge 2.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{box-shadow:0 10px 24px rgba(14,26,58,.13)}50%{box-shadow:0 10px 24px rgba(14,26,58,.13),0 0 0 6px rgba(242,200,99,.35)}}
+.next{display:flex;align-items:center;gap:12px;margin-top:18px;border:0;width:100%;border-radius:20px;padding:14px 16px;background:linear-gradient(135deg,#FFF4D6,#FFE7A8);cursor:pointer;text-align:right;color:#6B4E00;box-shadow:0 10px 22px rgba(201,138,0,.18)}
+.next b{font-size:34px}.next span{flex:1;font-weight:800;font-size:16px;line-height:1.5}.next span small{display:block;font-weight:700;font-size:13.5px;opacity:.85}
+.next i{font-style:normal;font-size:22px;font-weight:800}
 main{max-width:560px;margin:0 auto;padding:18px 14px 50px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:20px;margin-bottom:16px;box-shadow:0 12px 30px rgba(14,26,58,.07)}
 .ws{border-radius:28px;padding:24px 22px 26px 104px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden;box-shadow:0 16px 32px rgba(14,26,58,.18)}
@@ -31,8 +41,8 @@ main{max-width:560px;margin:0 auto;padding:18px 14px 50px}
 .ws p{font-size:16px;font-weight:700;opacity:.92;margin-top:4px;position:relative}
 .ws .big{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-size:66px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.2))}
 label{display:block;font-weight:800;font-size:16px;margin:14px 0 7px}
-label small{font-weight:700;color:var(--mut);font-size:13px;background:#F4EEE2;padding:2px 8px;border-radius:999px;margin-right:4px}
-.in{width:100%;border:2px solid var(--line);border-radius:16px;padding:13px 15px;background:#FCFAF6;transition:border-color .2s,box-shadow .2s}
+label small{font-weight:700;color:var(--mut);font-size:13px;background:#EEF2FA;padding:2px 8px;border-radius:999px;margin-right:4px}
+.in{width:100%;border:2px solid var(--line);border-radius:16px;padding:13px 15px;background:#F7F9FE;transition:border-color .2s,box-shadow .2s}
 .in:focus{outline:none;border-color:var(--te);background:#fff;box-shadow:0 0 0 4px rgba(11,122,112,.12)}
 textarea.in{min-height:90px;resize:vertical}
 .go{margin-top:18px;width:100%;border:0;border-radius:18px;padding:17px;color:#fff;font-weight:800;font-size:21px;cursor:pointer;background:var(--te);box-shadow:0 10px 20px rgba(14,26,58,.18);transition:transform .12s}
@@ -53,7 +63,7 @@ textarea.in{min-height:90px;resize:vertical}
 .list div span:empty{display:none}
 .link{background:none;border:0;color:var(--vi);font-weight:800;text-decoration:underline;cursor:pointer;margin-top:14px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tool{border:2px solid var(--line);background:#FCFAF6;border-radius:16px;padding:13px 10px;font-weight:800;cursor:pointer;font-size:15px;line-height:1.4;transition:all .2s}
+.tool{border:2px solid var(--line);background:#F7F9FE;border-radius:16px;padding:13px 10px;font-weight:800;cursor:pointer;font-size:15px;line-height:1.4;transition:all .2s}
 .tool.on{color:#fff;border-color:transparent;box-shadow:0 8px 16px rgba(14,26,58,.16);transform:translateY(-2px)}
 .warn{background:linear-gradient(135deg,#FFF6DD,#FFEFC7);border:1px solid #F2D58B;border-radius:16px;padding:11px 14px;font-weight:700;font-size:14px;line-height:1.6;margin-top:14px;color:#6B4E00}
 .pick{display:flex;align-items:center;justify-content:center;gap:8px;border:2.5px dashed #E0B85A;border-radius:20px;padding:22px;background:linear-gradient(135deg,#FFFBF0,#FFF4DB);font-weight:800;cursor:pointer;color:#8A6400;font-size:17px}
@@ -69,8 +79,8 @@ textarea.in{min-height:90px;resize:vertical}
 footer{text-align:center;color:#8C90A8;font-size:13px;font-weight:700;padding:10px 10px 24px}
 </style></head><body>
 <header><div class="stars"><i style="left:8%;top:20%"></i><i style="left:18%;top:62%"></i><i style="left:30%;top:14%"></i><i style="left:46%;top:40%"></i><i style="left:62%;top:18%"></i><i style="left:74%;top:58%"></i><i style="left:88%;top:26%"></i><i style="left:94%;top:64%"></i><i style="left:55%;top:70%"></i></div><h1>سلسلة من البذرة <em>إلى الحصاد</em></h1><small>ورش المعلمات · أ. عبير حمود الخماش</small>
-<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 34 Q100 10 200 30 T400 22 L400 60Z" fill="#F7F1E6"/><path d="M0 36 Q100 12 200 32 T400 24" fill="none" stroke="#E0A21B" stroke-width="2.5" stroke-dasharray="7 7"/></svg></header>
-<div class="tabs"><button class="tab on" data-t="att">✅ تسجيل الحضور</button><button class="tab" data-t="ev">📸 شاركي تطبيقك</button></div>
+<svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 34 Q100 10 200 30 T400 22 L400 60Z" fill="#EEF4FF"/><path d="M0 36 Q100 12 200 32 T400 24" fill="none" stroke="#E0A21B" stroke-width="2.5" stroke-dasharray="7 7"/></svg></header>
+<div class="tabs"><button class="tab on" data-t="att"><span class="tn">١</span><span class="ti">✅</span><span class="tt">تسجيل الحضور</span><span class="ts">في كل ورشة</span></button><button class="tab" data-t="ev"><span class="tn">٢</span><span class="ti">📸</span><span class="tt">شاركي تطبيقك</span><span class="ts">بعد التطبيق مع طالباتك</span></button></div>
 <main id="main"></main>
 <footer>تصميم وإعداد: المعلمة عبير الخماش — مجمع الفيضة التعليمي</footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -82,6 +92,7 @@ const WS={w1:{n:'١',t:'لماذا تنسى الطالبات؟',s:'ما يُست
 const TOOLS=[['istirjaa','مساعد الاسترجاع','#0B7A70','🧠'],['khutat','مساعد الخطط العلاجية والإثرائية','#C4412B','🗺️'],['muraja','مساعد المراجعة النهائية','#5238C9','📚'],['qawalib','مساعد قوالب الاختبارات','#B07800','📝']];
 let db=null;try{firebase.initializeApp(CFG);db=firebase.firestore();}catch(e){}
 const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const me=()=>({name:ls.g('hd_name')||'',school:ls.g('hd_school')||'',phone:ls.g('hd_phone')||''});
@@ -90,17 +101,18 @@ function confetti(){const cs=['#E0A21B','#0B7A70','#5238C9','#C4412B','#FFB92E']
 document.querySelectorAll('.tab').forEach(b=>{b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'',tab==='ev'?'#shawahid':'#');draw();};});
 function draw(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));tab==='att'?drawAtt():drawEv();}
 /* ---------- attendance ---------- */
+function goNext(){const b=document.getElementById('nx');if(b)b.onclick=()=>{tab='ev';history.replaceState(null,'','#shawahid');draw();scrollTo({top:0,behavior:'smooth'});};}
 function drawAtt(){
   const M=document.getElementById('main');
   if(!ctrlReady){M.innerHTML='<div class="card closed"><h3>جارٍ التحميل…</h3></div>';return;}
   if(!cur||!WS[cur]){
     M.innerHTML=`<div class="card closed"><b>⏳</b><h3>التسجيل مغلق الآن</h3><p>يُفتح تسجيل الحضور أثناء الورشة، افتحي هذه الصفحة حين تطلبه المدرِّبة.</p>
-      <div class="list">${Object.entries(WS).map(([k,w])=>`<div style="background:${w.g}"><b>${w.i} ${w.n}. ${w.t}</b><span>${ls.g('hd_done_'+k)?'✓ سجّلتِ حضورك':''}</span></div>`).join('')}</div></div>`;return;}
+      <div class="list">${Object.entries(WS).map(([k,w])=>`<div style="background:${w.g}"><b>${w.i} ${w.n}. ${w.t}</b><span>${ls.g('hd_done_'+k)?'✓ سجّلتِ حضورك':''}</span></div>`).join('')}</div></div><button class="next" id="nx"><b>📸</b><span>الخطوة الثانية: شاركي تطبيقك<small>بعد ما تجرّبين الأداة مع طالباتك، ارجعي هنا وارفعي صورة</small></span><i>←</i></button>`;goNext();return;}
   const w=WS[cur], m=me();
   let h=`<div class="ws" style="background:${w.g}"><div class="no">🟢 الورشة ${w.n} · التسجيل مفتوح</div><h2>${w.t}</h2><p>${w.s}</p><div class="big">${w.i}</div></div>`;
   if(ls.g('hd_done_'+cur)&&!again){
-    h+=`<div class="card ok"><div class="tick">✓</div><h3>سُجّل حضوركِ، ${esc(m.name.split(' ')[0]||'')}</h3><p>${esc(m.name)}<br>نلقاكِ في الورشة القادمة بإذن الله.</p><button class="link" id="again">تسجيل حضور معلمة أخرى من هذا الجهاز</button></div>`;
-    document.getElementById('main').innerHTML=h;document.getElementById('again').onclick=()=>{again=true;drawAtt();};return;}
+    h+=`<div class="card ok"><div class="tick">✓</div><h3>سُجّل حضوركِ، ${esc(m.name.split(' ')[0]||'')}</h3><p>${esc(m.name)}<br>نلقاكِ في الورشة القادمة بإذن الله.</p><button class="link" id="again">تسجيل حضور معلمة أخرى من هذا الجهاز</button></div><button class="next" id="nx"><b>📸</b><span>الخطوة الثانية: شاركي تطبيقك<small>بعد ما تجرّبين الأداة مع طالباتك، ارجعي هنا وارفعي صورة</small></span><i>←</i></button>`;
+    document.getElementById('main').innerHTML=h;document.getElementById('again').onclick=()=>{again=true;drawAtt();};goNext();return;}
   const f=again?{name:'',school:'',phone:''}:m;
   h+=`<div class="card"><label>الاسم الثلاثي <small>كما تريدينه في الشهادة</small></label><input class="in" id="nm" value="${esc(f.name)}" autocomplete="name">
    <label>المدرسة</label><input class="in" id="sc" value="${esc(f.school)}">
@@ -115,11 +127,11 @@ function drawAtt(){
     if(ph.length<9){msg.textContent='اكتبي رقم الجوال كاملًا.';return;}
     if(!db){msg.textContent='تعذّر الاتصال، تأكدي من الإنترنت.';return;}
     const b=document.getElementById('go');b.disabled=true;b.textContent='جارٍ التسجيل…';
-    try{await db.collection(COL_H).add({k:'h',w:cur,name:nm,school:sc,phone:ph,at:TS()});
+    try{await within(db.collection(COL_H).add({k:'h',w:cur,name:nm,school:sc,phone:ph,at:TS()}),20000);
       if(!again){ls.s('hd_name',nm);ls.s('hd_school',sc);ls.s('hd_phone',ph);}
       ls.s('hd_done_'+cur,'1');again=false;confetti();drawAtt();
       if(!again&&ls.g('hd_name')!==nm){} }
-    catch(e){b.disabled=false;b.textContent='حضرتُ ✓';msg.textContent='تعذّر التسجيل، أعيدي المحاولة.';}
+    catch(e){b.disabled=false;b.textContent='حضرتُ ✓';msg.textContent='لم يصل التسجيل، تأكدي من الإنترنت ثم اضغطي مرة ثانية.';}
   };
 }
 if(db){db.collection(COL_C).where('k','==','c').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e12;if(!last||t>=last.t)last={t,w:x.w||''};});
@@ -160,9 +172,9 @@ function drawEv(){
     if(!pics.length){msg.textContent='أضيفي صورة واحدة على الأقل.';return;} if(!db){msg.textContent='تعذّر الاتصال، تأكدي من الإنترنت.';return;}
     const b=document.getElementById('go');b.disabled=true;b.textContent='جارٍ الإرسال…';const pg=document.getElementById('pg');pg.style.display='block';
     const batch='b'+Date.now()+Math.random().toString(36).slice(2,6);const tl=TOOLS.find(x=>x[0]===tool)[1];
-    try{for(let i=0;i<pics.length;i++){await db.collection(COL_S).add({k:'s',batch,i,n:pics.length,name:nm,school:sc,tool:tl,cls:cl,note:nt,img:pics[i],at:TS()});pg.firstChild.style.width=((i+1)/pics.length*100)+'%';}
+    try{for(let i=0;i<pics.length;i++){await within(db.collection(COL_S).add({k:'s',batch,i,n:pics.length,name:nm,school:sc,tool:tl,cls:cl,note:nt,img:pics[i],at:TS()}),45000);pg.firstChild.style.width=((i+1)/pics.length*100)+'%';}
       ls.s('hd_evtmp','{}');sent=true;confetti();drawEv();}
-    catch(err){b.disabled=false;b.textContent='أرسلي التطبيق';msg.textContent='تعذّر الإرسال، أعيدي المحاولة.';}
+    catch(err){b.disabled=false;b.textContent='أرسلي التطبيق';msg.textContent='لم يكتمل الإرسال، تأكدي من الإنترنت ثم اضغطي مرة ثانية. صوركِ ما زالت هنا.';}
   };
 }
 function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let W=im.width,H=im.height,M=1400;if(Math.max(W,H)>M){const k=M/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k);}

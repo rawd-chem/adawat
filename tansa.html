@@ -105,6 +105,9 @@ body.screen .ccard .names span{font-size:17px}
 .wl{display:none;grid-template-columns:1fr 1fr;gap:6px 18px}body.reveal .wl{display:grid}.wr{display:flex;align-items:center;gap:8px;font-weight:800}.wr span:first-child{width:90px}.wr .ob{flex:1;height:16px;background:#EFE8D6;border-radius:9px;overflow:hidden}.wr .ob i{display:block;height:100%}
 body.screen .pgrid{grid-template-columns:1fr!important;max-width:1100px;margin:30px auto}body.screen .pgrid .item .q{font-size:30px!important}body.screen .orow{font-size:30px;gap:16px;margin:14px 0}body.screen .orow .ob{height:44px!important;flex:1}body.screen .orow b{font-size:34px}body.screen .orow .ol{min-width:520px}
 body.screen .wstat b{font-size:56px}body.screen .wstat span{font-size:20px}body.screen .hist{height:300px}body.screen .hist b,body.screen .hist span{font-size:18px}body.screen .wr{font-size:22px}body.screen .wr span:first-child{width:130px}body.screen .wr .ob{height:22px}body.screen .hcap{font-size:18px}
+.attn{background:#fff;border:2px solid var(--line);border-radius:20px;padding:16px;text-align:center;margin:6px 0 14px}.attn b{display:block;font-size:44px;font-weight:800}.attn span{font-size:16px;font-weight:700;color:var(--mut)}
+.attl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.attl span{background:#E3F5F2;color:#075E57;border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+body.screen .attn b{font-size:80px}body.screen .attn span{font-size:24px}body.screen .attl span{font-size:22px;padding:8px 18px}
 </style></head><body>
 <header><div style="flex:1"><h1>حائط لماذا تنسى الطالبات؟</h1><small>ما يُسترجع يبقى · ورشة عن بُعد</small></div>
 <div class="ctl"><button id="rev">👁️ إظهار الإجابات</button><button id="wipe" style="background:#FFD9D1">🗑️ مسح نتائج هذا التمرين</button></div>
@@ -138,8 +141,11 @@ const SEC={
  poll:{t:'تصويت سريع',c:'#E0A21B',kind:'poll',h:'طالبة عندها اختبار بعد أسبوع… أيهما أنفع لها؟',p:'ضغطة واحدة، والنتيجة تظهر على الشاشة.',items:[
   ['أيهما أنفع لها؟',['ب'],null,[{k:'أ',l:'أ) تعيد قراءة الدرس ثلاث مرات',c:'#C4412B'},{k:'ب',l:'ب) تقرؤه مرة، ثم تختبر نفسها مرتين',c:'#0B7A70'}]]]},
  recall:{t:'ماذا تتذكرين؟',c:'#0B7A70',kind:'recall',h:'دون النظر إلى أي شيء…',p:'اكتبي ثلاثة أشياء فقط تتذكرينها مما مرّ في بداية الورشة، وتتجمّع إجابات الجميع على الشاشة ☁️'},
- words:{t:'الكلمات',c:'#5238C9',kind:'words',h:'هل تتذكرين الكلمات؟',p:'اكتبي كل كلمة تتذكرينها من الكلمات التي رأيتِها في بداية الورشة، والحائط يعدّ لكِ.'}
+ words:{t:'الكلمات',c:'#5238C9',kind:'words',h:'هل تتذكرين الكلمات؟',p:'اكتبي كل كلمة تتذكرينها من الكلمات التي رأيتِها في بداية الورشة، والحائط يعدّ لكِ.'},
+ att:{t:'✅ الحضور',c:'#0B7A70',kind:'att',h:'سجّلي حضوركِ',p:'اسمكِ الثلاثي كما تريدينه في الشهادة، ثم اضغطي «حضرتُ».'}
 };
+const WSH='w1',COLH='warsha_hudur';let ctrlTab=null,adminOpen=false;
+const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms))]);
 const ORDER=Object.keys(SEC);
 const qs=new URLSearchParams(location.search);
 const DAY=qs.get('d')||new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date()).replace(/-/g,'');
@@ -167,6 +173,18 @@ function go(k,manual){cur=k;const u=new URL(location);u.searchParams.set('s',cur
  document.body.classList.remove('reveal');$('rev').textContent='👁️ إظهار الإجابات';render();}
 function head(){const s=SEC[cur];$('head').innerHTML=`<h2 style="color:${s.c}">${s.h}</h2><p>${s.p}</p>`;$('rev').style.display=(s.kind==='poll'&&s.items[0][1])||s.kind==='cases'||s.kind==='words'?'':'none';}
 function ask(){const s=SEC[cur];const A=$('ask');A.innerHTML='';
+ if(s.kind==='att'){const open=ctrlTab==='att'||adminOpen;
+  if(store('hd_done_'+WSH)){A.innerHTML=`<div class="item done" style="text-align:center;padding:24px"><div style="width:86px;height:86px;border-radius:50%;background:${s.c};color:#fff;font-size:52px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">✓</div><div style="font-size:21px;font-weight:800">سُجّل حضوركِ، شكرًا لكِ 🌷</div><p style="margin-top:6px;color:#4B5578;font-weight:700">${esc(store('hd_name')||'')}</p><a href="hudur.html#shawahid" target="_blank" rel="noopener" style="display:block;margin-top:16px;border-radius:16px;padding:14px;background:linear-gradient(135deg,#F5BE46,#C98A00);color:#fff;font-weight:800;font-size:18px;text-decoration:none">📸 شاركي تطبيقك لاحقًا</a><p style="margin-top:6px;font-size:14px;color:#4B5578;font-weight:700">بعد ما تطبّقين مع طالباتكِ، ارفعي صورة من هذا الرابط</p></div>`;return;}
+  if(!open){A.innerHTML=`<div class="item" style="text-align:center;padding:24px"><div style="font-size:46px">⏳</div><div style="font-size:20px;font-weight:800;margin-top:6px">يُفتح تسجيل الحضور في آخر الورشة</div><p style="margin-top:6px;color:#4B5578;font-weight:700">ابقي هنا، وستنتقلين إليه تلقائيًا</p></div>`;return;}
+  A.innerHTML=`<div class="item"><div class="q">الاسم الثلاثي <small style="font-weight:700;color:#4B5578">كما تريدينه في الشهادة</small></div><input class="in" id="hn" maxlength="60" value="${esc(store('hd_name')||me())}" style="margin-top:8px">
+   <div class="q" style="margin-top:12px">المدرسة</div><input class="in" id="hsc" maxlength="80" value="${esc(store('hd_school')||'')}" style="margin-top:8px">
+   <div class="q" style="margin-top:12px">رقم الجوال <small style="font-weight:700;color:#4B5578">لإرسال الشهادة</small></div><input class="in" id="hp" maxlength="16" inputmode="tel" dir="ltr" placeholder="05xxxxxxxx" value="${esc(store('hd_phone')||'')}" style="margin-top:8px;text-align:right">
+   <button class="send" id="hgo" style="background:${s.c};font-size:20px">حضرتُ ✓</button><div class="msg" id="hm"></div></div>`;
+  $('hgo').onclick=async e=>{const nm=$('hn').value.trim().replace(/\s+/g,' '),sc=$('hsc').value.trim(),ph=$('hp').value.replace(/[^\d٠-٩+]/g,'');const M=$('hm');M.style.color='#C4412B';
+   if(nm.split(' ').length<3){M.textContent='اكتبي اسمكِ الثلاثي كما تريدينه في الشهادة';return;}if(!sc){M.textContent='اكتبي اسم مدرستكِ';return;}if(ph.length<9){M.textContent='اكتبي رقم الجوال كاملًا';return;}
+   if(!db){M.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return;}$('hgo').disabled=true;$('hgo').textContent='جارٍ التسجيل…';
+   try{await within(db.collection(COLH).add({k:'h',w:WSH,name:nm,school:sc,phone:ph,at:firebase.firestore.FieldValue.serverTimestamp()}),20000);store('hd_name',nm);store('hd_school',sc);store('hd_phone',ph);store('hd_done_'+WSH,'1');confetti(e.clientX,e.clientY,s.c);ask();}
+   catch(_){$('hgo').disabled=false;$('hgo').textContent='حضرتُ ✓';M.textContent='لم يصل التسجيل، تأكدي من الإنترنت ثم اضغطي مرة ثانية';}};return;}
  if(s.kind==='recall'){A.innerHTML=`<div class="item"><div class="q">ثلاثة أشياء تتذكرينها</div>${[1,2,3].map(i=>`<input class="in" id="r${i}" maxlength="40" placeholder="${AR(i)}. …" style="margin-top:8px">`).join('')}<button class="send" id="fs" style="background:${s.c}">أرسلي إلى الحائط</button><div class="msg" id="fm"></div></div>`;
   $('fs').onclick=async e=>{const v=[1,2,3].map(i=>$('r'+i).value.trim()).filter(Boolean);if(!v.length){$('fm').textContent='اكتبي شيئًا واحدًا على الأقل';return;}
    $('fs').disabled=true;try{for(const t of v)await add({t,who:me()});[1,2,3].forEach(i=>$('r'+i).value='');$('fm').style.color=s.c;$('fm').textContent='وصلت ✓';confetti(e.clientX,e.clientY,s.c);}catch(_){$('fm').style.color='#C4412B';$('fm').textContent='لم تُرسل، حاولي مرة ثانية';}$('fs').disabled=false;};return;}
@@ -206,6 +224,8 @@ function cloud(f){const m={};docs.forEach(d=>{const w=(d[f]||'').replace(/[،,.�
  const cols=['#C4412B','#0B7A70','#5238C9','#E0A21B','#0E1A3A'];const base=SCREEN?26:17,span=SCREEN?52:26;
  return mid.length?`<div class="cloud">${mid.map(o=>`<span data-f="${f}" data-k="${esc(o.k)}" title="اضغطي للحذف" style="white-space:nowrap;font-size:${base+Math.round(((o.n/mx)*0.75+(hs(o.w)%4)/14)*span)}px;color:${cols[hs(o.w)%cols.length]}">${esc(o.w)}</span>`).join('')}</div>`:'<div class="cloud" style="color:#8a8fa3">بانتظار الإجابات…</div>';}
 function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
+ if(s.kind==='att'){const sn=new Set(),L=[];[...docs].sort((a,b)=>((a.at&&a.at.seconds)||9e12)-((b.at&&b.at.seconds)||9e12)).forEach(d=>{const k=(d.name||'').replace(/\s+/g,' ').trim();if(!k||sn.has(k))return;sn.add(k);L.push(d);});
+  V.innerHTML=`<div class="live"><div class="attn"><b style="color:${s.c}">${AR(L.length)}</b><span>معلمة سجّلت حضورها ✅</span></div><div class="attl">${L.map(d=>`<span>${esc(d.name)}</span>`).join('')}</div></div>`;return;}
  if(s.kind==='recall'){V.innerHTML=`<div class="cnt live">${n?AR(n)+' فكرة':''}</div>${cloud('t')}`;
   if(SCREEN)V.querySelectorAll('.cloud span[data-k]').forEach(sp=>sp.onclick=()=>{const k=sp.dataset.k;const ids=docs.filter(d=>{const w=(d.t||'').replace(/[،,.؟?!:؛"«»]/g,' ').replace(/\s+/g,' ').trim();return w&&w.split(' ').map(norm).join(' ')===k;}).map(d=>d.id);
    if(ids.length&&confirm('حذف «'+sp.textContent+'» من السحابة؟ ('+ids.length+')'))del(ids);});return;}
@@ -238,17 +258,18 @@ function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
   V.innerHTML=`<div class="live">${leg}<div class="pgrid">${s.items.map((it,i)=>{const opts=it[3]||s.opts;const tot=opts.reduce((a,o)=>a+(cnt[i+'|'+o.k]||0),0);
    const ok=it[1]&&!(it[3]&&!it[3][0].big)?`<div class="ok" style="color:${s.c}">✓ ${it[2]||it[1].map(k=>opts.find(o=>o.k===k).l).join(' + ')}</div>`:'';
    return `<div class="item"><div class="q"><span class="n" style="background:${s.c}">${AR(i+1)}</span><span>${esc(it[0])}</span></div>${it[3]&&!it[3][0].big?`<div class="orows">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;const good=it[1]&&it[1].includes(o.k);return `<div class="orow${good?' good':''}"><span class="ol">${esc(o.l)}</span><span class="ob"><i style="width:${tot?Math.round(c/tot*100):0}%;background:${o.c}"></i></span><b>${AR(c)}</b></div>`;}).join('')}</div>`:`<div class="bar">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;return `<div style="flex-grow:${tot?c:0};background:${o.c}">${c?(o.big?o.l+' ':'')+AR(c):''}</div>`;}).join('')}</div>`}${ok}</div>`;}).join('')}</div></div>`;}}
-function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e=/^[0-9]+$/.test(d.t)?'🙋‍♀️':'✏️';else if(s.kind==='notes')e='🚀';else e='☁️';float(e);});}
+function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e=/^[0-9]+$/.test(d.t)?'🙋‍♀️':'✏️';else if(s.kind==='notes')e='🚀';else if(s.kind==='att')e='✅';else e='☁️';float(e);});}
 function render(){tabs();head();ask();if(unsub)unsub();docs=[];seen=null;shown=new Set();$('view').innerHTML='';
  if(!db){$('view').innerHTML='<div class="empty">تعذّر الاتصال بالحائط، تأكدي من الإنترنت</div>';return;}
- const sec=cur;unsub=db.collection(COL).where('s','==',KEY(sec)).onSnapshot(q=>{if(sec!==cur)return;const all=q.docs.map(d=>({id:d.id,...d.data()}));
-  const ids=new Set(all.map(d=>d.id));const fresh=seen?all.filter(d=>!seen.has(d.id)):[];const gone=seen?[...seen].some(x=>!ids.has(x)):false;const first=seen===null;fxNew(fresh);seen=ids;docs=all;view();if(!SCREEN&&(gone||first)&&SEC[cur].kind!=='cloud'&&SEC[cur].kind!=='notes'&&SEC[cur].kind!=='recall')ask();},()=>{$('view').innerHTML='<div class="empty">تعذّر تحميل الحائط</div>';});}
+ const sec=cur;unsub=(SEC[sec].kind==='att'?db.collection(COLH).where('k','==','h'):db.collection(COL).where('s','==',KEY(sec))).onSnapshot(q=>{if(sec!==cur)return;const all=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>SEC[sec].kind!=='att'||d.w===WSH);
+  const ids=new Set(all.map(d=>d.id));const fresh=seen?all.filter(d=>!seen.has(d.id)):[];const gone=seen?[...seen].some(x=>!ids.has(x)):false;const first=seen===null;fxNew(fresh);seen=ids;docs=all;view();if(!SCREEN&&(gone||first)&&SEC[cur].kind!=='cloud'&&SEC[cur].kind!=='notes'&&SEC[cur].kind!=='att'&&SEC[cur].kind!=='recall')ask();},()=>{$('view').innerHTML='<div class="empty">تعذّر تحميل الحائط</div>';});}
 // participants follow the presenter's screen
 let lastCtrl=null;
 if(!SCREEN&&db){db.collection(COL).where('s','==','r'+DAY+'_ctrl').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e9;if(!last||t>=last.t)last={t,k:x.t,id:d.id};});
- if(last&&last.id!==lastCtrl){lastCtrl=last.id;if(SEC[last.k]&&last.k!==cur)go(last.k,false);}},()=>{});}
+ const prev=ctrlTab;ctrlTab=last?last.k:null;if(last&&last.id!==lastCtrl){lastCtrl=last.id;if(SEC[last.k]&&last.k!==cur)go(last.k,false);}if(prev!==ctrlTab&&cur==='att')ask();},()=>{});}
+if(!SCREEN&&db){db.collection('warsha_ctrl').where('k','==','c').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e12;if(!last||t>=last.t)last={t,w:x.w||''};});const o=adminOpen;adminOpen=!!last&&last.w===WSH;if(o!==adminOpen&&cur==='att')ask();},()=>{});}
 async function del(ids){if(!db)return;try{for(let i=0;i<ids.length;i+=400){const b=db.batch();ids.slice(i,i+400).forEach(id=>b.delete(db.collection(COL).doc(id)));await b.commit();}}catch(e){alert('تعذّر الحذف، تأكدي من الإنترنت');}}
-$('wipe').onclick=()=>{const n=docs.length;if(!n){alert('لا توجد نتائج في هذا التمرين');return;}if(confirm('مسح كل نتائج «'+SEC[cur].t+'» لليوم؟ ('+n+')'))del(docs.map(d=>d.id));};
+$('wipe').onclick=()=>{if(SEC[cur].kind==='att'){alert('الحضور لا يُمسح من هنا. إدارته من لوحة الحضور.');return;}const n=docs.length;if(!n){alert('لا توجد نتائج في هذا التمرين');return;}if(confirm('مسح كل نتائج «'+SEC[cur].t+'» لليوم؟ ('+n+')'))del(docs.map(d=>d.id));};
 $('rev').onclick=()=>{const on=document.body.classList.toggle('reveal');$('rev').textContent=on?'🙈 إخفاء الإجابات':'👁️ إظهار الإجابات';};
 $('toScreen').onclick=()=>{const u=new URL(location);u.searchParams.set('screen','1');u.searchParams.set('s',cur);location.href=u;};
 render();

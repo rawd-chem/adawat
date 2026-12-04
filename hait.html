@@ -61,7 +61,7 @@ textarea{min-height:84px;resize:vertical}
 .legend{display:flex;gap:12px;flex-wrap:wrap;margin:6px 2px 10px;font-weight:700;font-size:14px}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-left:5px}
 .ok{display:none;margin-top:6px;font-weight:800;font-size:15px}
-body.reveal .ok{display:block}
+body.reveal .ok{display:block}.orows{display:flex;flex-direction:column;gap:5px;margin-top:8px}.orow{display:grid;grid-template-columns:1fr 120px 34px;gap:8px;align-items:center;font-size:15px;font-weight:700}.orow .ob{height:16px;background:#EFE8D6;border-radius:8px;overflow:hidden;display:block}.orow .ob i{display:block;height:100%;transition:width .6s}body.reveal .orow.good .ol{color:#0B7A70}body.reveal .orow.good .ol:after{content:' ✓'}body.screen .orow{font-size:19px;grid-template-columns:1fr 200px 40px}body.screen .orow .ob{height:22px}.brows{margin-top:10px;display:flex;flex-direction:column;gap:4px}.brow{display:flex;justify-content:space-between;background:rgba(255,255,255,.16);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:700}body.screen .brow{font-size:17px}body.reveal .brow .ans{display:none}body.reveal .brow .ok{display:inline!important;margin:0;color:#fff}
 .ccol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .ccard{border-radius:18px;padding:12px;color:#fff;min-height:120px}
 .ccard .t{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}
@@ -117,6 +117,16 @@ const AR=n=>String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const TYPE=[{k:'ع',l:'علاجية',c:'#C4412B'},{k:'إ',l:'إثرائية',c:'#5238C9'},{k:'م',l:'متابعة صفية',c:'#0B7A70'}];
 const GOAL=[{k:'هدف',l:'🎯 هدف',c:'#0B7A70'},{k:'أمنية',l:'💭 أمنية',c:'#E0A21B'}];
 const CASES=[['رياضيات','لمى','#C4412B'],['فيزياء','جود','#0B7A70'],['كيمياء','نوف','#5238C9'],['أحياء','دانة','#B5562D'],['اجتماعيات','ملاك','#0E1A3A'],['لغتي','هيا','#9A6B12'],['إنجليزي','رنا','#4F6FC4']];
+const SKL='المهارة المتعثرة',GOL='الهدف',STR='الاستراتيجيتان';
+const CASEQ=[
+ ['تحل مسائل الضرب في الكتاب بدقة، وتخطئ في المسائل اللفظية.',[['حفظ جدول الضرب','تحديد العملية المناسبة في المسألة اللفظية','ضعف عام في الرياضيات',1],['أن يتحسن مستواها في المسائل','أن تحب حل المسائل','تحدد العملية الصحيحة في ٤ من ٥ مسائل خلال أسبوعين',2],['إعادة الشرح بالرسم + التدريب الموجّه','إعادة شرح الدرس كاملًا بالطريقة نفسها','واجبات إضافية من الكتاب',0]]],
+ ['تحفظ قانون نيوتن الثاني، ولا تعرف متى تستخدمه في حل المسائل.',[['اختيار القانون المناسب لمعطيات المسألة','حفظ قانون نيوتن الثاني','ضعف عام في الفيزياء',0],['أن تفهم القانون جيدًا','تحل ٣ من ٤ مسائل على القانون خلال أسبوعين','أن تشارك أكثر في الحصة',1],['تكرار كتابة القانون عشر مرات','إعادة شرح الدرس كاملًا بالطريقة نفسها','التدريب الموجّه + الخرائط الذهنية',2]]],
+ ['تحفظ رموز العناصر، ولا تكتب الصيغة الكيميائية للمركب الأيوني.',[['حفظ رموز العناصر','ضعف عام في الكيمياء','موازنة الشحنات لكتابة الصيغة',2],['تكتب صيغة ٨ من ١٠ مركبات خلال أسبوع','أن تتقن الصيغ الكيميائية','أن يتحسن مستواها في الكيمياء',0],['تكرار حفظ الرموز','بطاقات المفاهيم + التعلم باللعب','واجبات إضافية من الكتاب',1]]],
+ ['تحفظ أسماء أجزاء الخلية، ولا تعرف وظيفة كل جزء.',[['حفظ أسماء أجزاء الخلية','ربط كل عضية بوظيفتها','رسم الخلية',1],['أن تفهم درس الخلية جيدًا','أن تحب الأحياء','تربط ٤ من ٥ عضيات بوظائفها خلال أسبوع',2],['بطاقات المفاهيم + الاسترجاع المتباعد','نسخ الدرس من الكتاب','إعادة شرح الدرس كاملًا بالطريقة نفسها',0]]],
+ ['تحفظ تواريخ الأحداث، ولا تستطيع ترتيبها أو ربط السبب بالنتيجة.',[['ربط السبب بالنتيجة وترتيب الأحداث','حفظ تواريخ الأحداث','ضعف عام في الاجتماعيات',0],['أن تحفظ الدرس كاملًا','ترتب ٥ أحداث على خط زمني وتربط ٣ أسباب بنتائجها خلال أسبوعين','أن يتحسن مستواها في المادة',1],['تكرار حفظ التواريخ','واجبات إضافية من الكتاب','الخرائط الذهنية + التعلم بالأقران',2]]],
+ ['تقرأ النص بطلاقة، ولا تستطيع تحديد فكرته الرئيسة.',[['القراءة بطلاقة','ضعف عام في القراءة','استنتاج الفكرة الرئيسة',2],['تحدد الفكرة الرئيسة في ٣ من ٤ فقرات خلال ٣ أسابيع','أن تفهم النصوص جيدًا','أن تحب القراءة',0],['قراءة النص بصوت مرتفع مرات أكثر','الخرائط الذهنية + التعلم بالأقران','نسخ النص من الكتاب',1]]],
+ ['تحفظ معاني الكلمات الجديدة، ولا تستخدمها في جملة صحيحة.',[['حفظ معاني الكلمات','توظيف المفردة في جملة','ضعف عام في الإنجليزي',1],['أن تتحسن في الإنجليزي','أن تحفظ كلمات أكثر','تكتب ٨ جمل صحيحة من ١٠ كلمات خلال أسبوع',2],['التدريب الموجّه + التعزيز الإيجابي','تكرار كتابة الكلمة ومعناها','حفظ قائمة كلمات جديدة',0]]]];
+const BL=[SKL,GOL,STR];
 const SEC={
  open:{t:'توقّعات وآمال',c:'#E0A21B',kind:'cloud',h:'توقّعاتك وآمالك',p:'كلمة أو كلمتان فقط، وتتجمّع إجابات الجميع سحابةً على الشاشة ☁️'},
  p1:{t:'لمن الخطة؟',c:'#C4412B',kind:'poll',opts:TYPE,h:'تمرين ١: لمن الخطة؟',p:'اضغطي لكل حالة: علاجية، أو إثرائية، أو متابعة صفية. ضغطة واحدة لكل حالة.',items:[
@@ -130,6 +140,12 @@ const SEC={
   ['أروى نتيجتها ٩٥٪، لكنها لا تشارك ولا تظهر اهتمامًا بالمادة.',['إ']],
   ['هيفاء تخطئ في نفس نوع السؤال في ثلاثة اختبارات متتالية.',['ع']],
   ['دانة فهمت الدرس، وتحتاج تدريبًا بسيطًا لتثبيته.',['م']]]},
+ p2:{t:'العام والدقيق',c:'#0B7A70',kind:'poll',h:'تمرين ٢: من العام إلى الدقيق',p:'لكل تشخيص عام، اضغطي التشخيص الدقيق الذي يسمّي مهارة واحدة.',items:[
+  ['«ضعيفة في الرياضيات»',['1'],null,[{k:'0',l:'مستواها متدنٍّ في المادة',c:'#C4412B'},{k:'1',l:'تخطئ في جمع الكسور ذات المقامات المختلفة',c:'#5238C9'},{k:'2',l:'تحتاج إلى مجهود أكبر',c:'#E0A21B'}]],
+  ['«مستواها في القراءة متدنٍّ»',['0'],null,[{k:'0',l:'تتوقف عند الكلمات الطويلة وتقرؤها مقطّعة',c:'#C4412B'},{k:'1',l:'لا تحب القراءة',c:'#5238C9'},{k:'2',l:'ضعيفة في اللغة',c:'#E0A21B'}]],
+  ['«ما تفهم العلوم»',['2'],null,[{k:'0',l:'تحتاج إلى مجهود أكبر',c:'#C4412B'},{k:'1',l:'مستواها متدنٍّ في المادة',c:'#5238C9'},{k:'2',l:'لا تفرّق بين التغير الفيزيائي والتغير الكيميائي',c:'#E0A21B'}]],
+  ['«ضعيفة في اللغة الإنجليزية»',['1'],null,[{k:'0',l:'لا تحب المادة',c:'#C4412B'},{k:'1',l:'تخلط بين زمن المضارع البسيط والمضارع المستمر',c:'#5238C9'},{k:'2',l:'مستواها متدنٍّ في المادة',c:'#E0A21B'}]],
+  ['«كتابتها سيئة»',['0'],null,[{k:'0',l:'لا تترك مسافة بين الكلمات عند الكتابة',c:'#C4412B'},{k:'1',l:'خطها غير مرتب',c:'#5238C9'},{k:'2',l:'تحتاج إلى مجهود أكبر',c:'#E0A21B'}]]]},
  p3:{t:'هدف أم أمنية؟',c:'#5238C9',kind:'poll',opts:GOAL,h:'تمرين ٣: هدف أم أمنية؟',p:'اضغطي لكل عبارة: 🎯 هدف يُقاس، أو 💭 أمنية.',items:[
   ['أن يتحسن مستوى الطالبة في المادة.',['أمنية']],
   ['أن تضبط الطالبة أواخر الكلمات صحيحة في ٩ من ١٠ جمل خلال أسبوعين.',['هدف']],
@@ -137,7 +153,7 @@ const SEC={
   ['أن تحل الطالبة ٤ من ٥ مسائل لفظية على الضرب بنهاية الأسبوع الثالث.',['هدف']],
   ['أن تفهم الطالبة درس الخلية جيدًا.',['أمنية']],
   ['أن تشارك الطالبة أكثر في الحصة.',['أمنية']]]},
- cases:{t:'اختاري حالتك',c:'#C4412B',kind:'cases',h:'تمرين ٤: اختاري الحالة الأقرب لمادتك',p:'ضغطة واحدة، وفكّري في: المهارة، والهدف، والاستراتيجيتين. ستسمعكِ المجموعة على المايك 🎙️'},
+ cases:{t:'شخّصي الحالة',c:'#C4412B',kind:'cases',h:'تمرين ٤: شخّصي الحالة',p:'اختاري الحالة الأقرب لمادتك، ثم املئي الفراغات الثلاثة بضغطة على الإجابة.'},
  chal:{t:'تحديات إثرائية',c:'#5238C9',kind:'notes',h:'تمرين ٥: تحدّيك',p:'سطر واحد يكفي: التحدّي الذي صعدتِ به. وأعطي ❤️ لأجمل تحدٍّ.',ph:'التحدّي: …'},
  exit:{t:'بطاقة الخروج',c:'#0B7A70',kind:'poll',h:'بطاقة الخروج',p:'ضغطتان فقط، وشكرًا لحضورك 🌷',items:[
   ['أول خطوة ستطبقينها هذا الأسبوع:',null,null,[{k:'تشخيص',l:'🔍 التشخيص الدقيق',c:'#C4412B'},{k:'هدف',l:'🎯 هدف يُقاس',c:'#0B7A70'},{k:'تحدي',l:'🚀 تحدٍّ إثرائي',c:'#5238C9'},{k:'مساعد',l:'🗺️ مساعد الخطط',c:'#E0A21B'}]],
@@ -168,7 +184,7 @@ function tabs(){$('tabs').innerHTML=ORDER.map(k=>{const s=SEC[k];return `<button
 function go(k,manual){cur=k;const u=new URL(location);u.searchParams.set('s',cur);history.replaceState(null,'',u);
  if(SCREEN&&manual&&db)db.collection(COL).add({s:'r'+DAY+'_ctrl',t:k,t2:'',who:'',img:'',likes:0,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  document.body.classList.remove('reveal');$('rev').textContent='👁️ إظهار الإجابات';render();}
-function head(){const s=SEC[cur];$('head').innerHTML=`<h2 style="color:${s.c}">${s.h}</h2><p>${s.p}</p>`;$('rev').style.display=s.kind==='poll'&&s.items[0][1]?'':'none';}
+function head(){const s=SEC[cur];$('head').innerHTML=`<h2 style="color:${s.c}">${s.h}</h2><p>${s.p}</p>`;$('rev').style.display=(s.kind==='poll'&&s.items[0][1])||s.kind==='cases'?'':'none';}
 function ask(){const s=SEC[cur];const A=$('ask');A.innerHTML='';
  if(s.kind==='cloud'){A.innerHTML=`<div class="item"><div class="q">ماذا تتوقعين أن تتعلمي؟</div><input class="in" id="ft" maxlength="25" placeholder="كلمة أو كلمتان…" style="margin-top:8px"><div class="q" style="margin-top:12px">وماذا تأملين؟</div><input class="in" id="ft2" maxlength="25" placeholder="كلمة أو كلمتان…" style="margin-top:8px"><button class="send" id="fs" style="background:${s.c}">أرسلي إلى الحائط</button><div class="msg" id="fm"></div></div>`;
   $('fs').onclick=async e=>{const t=$('ft').value.trim(),t2=$('ft2').value.trim();if(!t&&!t2){$('fm').textContent='اكتبي كلمة أولًا';return;}
@@ -176,10 +192,17 @@ function ask(){const s=SEC[cur];const A=$('ask');A.innerHTML='';
  if(s.kind==='notes'){A.innerHTML=`<div class="item"><textarea id="ft" maxlength="220" placeholder="${s.ph}"></textarea><button class="send" id="fs" style="background:${s.c}">أرسلي إلى الحائط</button><div class="msg" id="fm"></div></div>`;
   $('fs').onclick=async e=>{const t=$('ft').value.trim();if(!t){$('fm').textContent='اكتبي تحدّيك أولًا';return;}$('fs').disabled=true;
    try{await add({t,who:me()});$('ft').value='';$('fm').style.color=s.c;$('fm').textContent='وصل تحدّيك ✓';confetti(e.clientX,e.clientY,s.c);}catch(_){$('fm').style.color='#C4412B';$('fm').textContent='لم يُرسل، حاولي مرة ثانية';}$('fs').disabled=false;};return;}
- if(s.kind==='cases'){const v=voted('c');A.innerHTML=`<div class="cases${v?' done':''}">${CASES.map((c,i)=>`<button class="cbtn${v==String(i+1)?' on':''}" style="background:${c[2]}" data-i="${i+1}"><b>${AR(i+1)}</b><span>${c[0]}<small>${c[1]}</small></span></button>`).join('')}</div><div class="msg" id="fm"></div>`;
-  A.querySelectorAll('.cbtn').forEach(b=>b.onclick=async e=>{if(voted('c'))return;const i=b.dataset.i;try{const r=await add({t:i,who:me()});store('v_'+KEY(cur)+'_c',i+'|'+r.id);confetti(e.clientX,e.clientY,CASES[i-1][2]);ask();$('fm').textContent=me()?'':'اكتبي اسمك في الأعلى ليعرفكِ الجميع 🙂';}catch(_){$('fm').textContent='لم تُرسل، حاولي مرة ثانية';}});return;}
+ if(s.kind==='cases'){const v=voted('c');
+  if(!v){A.innerHTML=`<div class="cases">${CASES.map((c,i)=>`<button class="cbtn" style="background:${c[2]}" data-i="${i+1}"><b>${AR(i+1)}</b><span>${c[0]}<small>${c[1]}</small></span></button>`).join('')}</div><div class="msg" id="fm"></div>`;
+   A.querySelectorAll('.cbtn').forEach(b=>b.onclick=async e=>{if(voted('c'))return;const i=b.dataset.i;b.disabled=true;try{const r=await add({t:i,who:me()});store('v_'+KEY(cur)+'_c',i+'|'+r.id);confetti(e.clientX,e.clientY,CASES[i-1][2]);ask();}catch(_){b.disabled=false;$('fm').textContent='لم تُرسل، حاولي مرة ثانية';}});return;}
+  const ci=+v-1,C=CASES[ci],Q=CASEQ[ci];
+  A.innerHTML=`<div class="item" style="border-color:${C[2]}"><div class="q"><span class="n" style="background:${C[2]}">${AR(ci+1)}</span><span>${C[0]} — ${C[1]}</span></div><p style="margin-top:8px;font-size:17px;line-height:1.7">«${Q[0]}»</p></div>`+
+   Q[1].map((bl,b)=>{const a=voted('b'+b);const ch=a!==null?bl[+a]:null;return `<div class="item${a!==null?' done':''}"><div class="q" style="flex-wrap:wrap"><span style="color:${C[2]}">${BL[b]}:</span><span class="blank" style="border-bottom:2px dashed ${C[2]};min-width:120px">${ch?esc(ch):'&nbsp;'}</span></div><div class="opts" style="flex-direction:column">${bl.slice(0,3).map((o,k)=>`<button class="opt bl${a===String(k)?' on':''}" style="text-align:right;${a===String(k)?'background:'+C[2]:''}" data-b="${b}" data-k="${k}">${esc(o)}</button>`).join('')}</div></div>`;}).join('')+
+   (Q[1].every((_,b)=>voted('b'+b)!==null)?`<div class="msg" style="color:${C[2]};text-align:center;font-size:17px">أحسنتِ! اكتملت خطتك المصغّرة ✓</div>`:'');
+  A.querySelectorAll('.opt.bl').forEach(bt=>bt.onclick=async e=>{const b=bt.dataset.b;if(voted('b'+b)!==null)return;bt.disabled=true;
+   try{const r=await add({t:'c'+(ci+1)+'_'+b,t2:bt.dataset.k,who:me()});store('v_'+KEY(cur)+'_b'+b,bt.dataset.k+'|'+r.id);confetti(e.clientX,e.clientY,C[2]);ask();}catch(_){bt.disabled=false;alert('لم تُرسل، تأكدي من الإنترنت');}});return;}
  if(s.kind==='poll'){A.innerHTML=s.items.map((it,i)=>{const opts=it[3]||s.opts,v=voted(i);
-   return `<div class="item${v?' done':''}"><div class="q"><span class="n" style="background:${s.c}">${AR(i+1)}</span><span>${esc(it[0])}</span></div><div class="opts">${opts.map(o=>`<button class="opt${o.big?' big':''}${v===o.k?' on':''}" style="${v===o.k?'background:'+o.c:''}" data-i="${i}" data-k="${o.k}">${o.l}</button>`).join('')}</div></div>`;}).join('');
+   return `<div class="item${v?' done':''}"><div class="q"><span class="n" style="background:${s.c}">${AR(i+1)}</span><span>${esc(it[0])}</span></div><div class="opts" style="${it[3]&&!it[3][0].big&&s.kind==='poll'&&cur==='p2'?'flex-direction:column':''}">${opts.map(o=>`<button class="opt${o.big?' big':''}${v===o.k?' on':''}" style="${v===o.k?'background:'+o.c:''}" data-i="${i}" data-k="${o.k}">${o.l}</button>`).join('')}</div></div>`;}).join('');
   A.querySelectorAll('.opt').forEach(b=>b.onclick=async e=>{const i=b.dataset.i;if(voted(i))return;const k=b.dataset.k;const o=(s.items[i][3]||s.opts).find(x=>x.k===k);
    b.disabled=true;try{const r=await add({t:String(i),t2:k,who:me()});store('v_'+KEY(cur)+'_'+i,k+'|'+r.id);confetti(e.clientX,e.clientY,o.c);ask();}catch(_){b.disabled=false;alert('لم تُرسل، تأكدي من الإنترنت');}});}}
 function norm(w){return w.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة$/,'ه').replace(/^ال/,'').trim();}
@@ -199,15 +222,18 @@ function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
   V.querySelectorAll('.x').forEach(b=>b.onclick=()=>{if(confirm('حذف هذا التحدي؟'))del([b.dataset.id]);});
   V.querySelectorAll('.heart').forEach(b=>b.onclick=e=>{const id=b.dataset.id,L=JSON.parse(store('wall_likes')||'[]'),on=L.includes(id);
    db.collection(COL).doc(id).update({likes:firebase.firestore.FieldValue.increment(on?-1:1)}).catch(()=>{});store('wall_likes',JSON.stringify(on?L.filter(x=>x!==id):[...L,id]));if(!on)confetti(e.clientX,e.clientY,'#C4412B');});return;}
- if(s.kind==='cases'){const by={},by2={};docs.forEach(d=>{(by[d.t]=by[d.t]||[]).push(d.who);(by2[d.t]=by2[d.t]||[]).push(d);});
-  V.innerHTML=`<div class="cnt live">${n?AR(n)+' معلمة اختارت حالتها':''}</div><div class="ccol live">${CASES.map((c,i)=>{const L=by[String(i+1)]||[];return `<div class="ccard" style="background:${c[2]}"><div class="t"><span>${AR(i+1)} ${c[0]}</span><span class="c">${AR(L.length)}</span></div><div class="names">${(by2[String(i+1)]||[]).filter(d=>d.who).map(d=>`<span data-id="${d.id}" title="اضغطي للحذف">${esc(d.who)}</span>`).join('')}</div></div>`;}).join('')}</div>`;
+ if(s.kind==='cases'){const picks=docs.filter(d=>/^[0-9]+$/.test(d.t));const by2={};picks.forEach(d=>{(by2[d.t]=by2[d.t]||[]).push(d);});
+  const ans={};docs.filter(d=>d.t[0]==='c').forEach(d=>{const k=d.t;(ans[k]=ans[k]||[]).push(d.t2);});
+  V.innerHTML=`<div class="cnt live">${picks.length?AR(picks.length)+' معلمة اختارت حالتها':''}</div><div class="ccol live">${CASES.map((c,i)=>{const P=by2[String(i+1)]||[];
+   const rows=CASEQ[i][1].map((bl,b)=>{const A=ans['c'+(i+1)+'_'+b]||[];const ok=A.filter(x=>+x===bl[3]).length;return `<div class="brow"><span>${['المهارة','الهدف','الاستراتيجية'][b]}</span><b class="ans">${A.length?'✎ '+AR(A.length):'—'}</b><b class="ok" style="display:none">${A.length?'✓ '+AR(ok)+'/'+AR(A.length):'—'}</b></div>`;}).join('');
+   return `<div class="ccard" style="background:${c[2]}"><div class="t"><span>${AR(i+1)} ${c[0]}</span><span class="c">${AR(P.length)}</span></div><div class="names">${P.filter(d=>d.who).map(d=>`<span data-id="${d.id}" title="اضغطي للحذف">${esc(d.who)}</span>`).join('')}</div><div class="brows">${rows}</div></div>`;}).join('')}</div>`;
   if(SCREEN)V.querySelectorAll('.names span[data-id]').forEach(sp=>sp.onclick=()=>{if(confirm('حذف اختيار «'+sp.textContent+'»؟'))del([sp.dataset.id]);});return;}
  if(s.kind==='poll'){const cnt={};docs.forEach(d=>{const k=d.t+'|'+d.t2;cnt[k]=(cnt[k]||0)+1;});const voters=new Set(docs.map(d=>d.who||d.id)).size;
   const leg=s.opts?`<div class="legend">${s.opts.map(o=>`<span><i style="background:${o.c}"></i>${o.l}</span>`).join('')}</div>`:'';
   V.innerHTML=`<div class="live">${leg}<div class="pgrid">${s.items.map((it,i)=>{const opts=it[3]||s.opts;const tot=opts.reduce((a,o)=>a+(cnt[i+'|'+o.k]||0),0);
-   const ok=it[1]?`<div class="ok" style="color:${s.c}">✓ ${it[2]||it[1].map(k=>opts.find(o=>o.k===k).l).join(' + ')}</div>`:'';
-   return `<div class="item"><div class="q"><span class="n" style="background:${s.c}">${AR(i+1)}</span><span>${esc(it[0])}</span></div><div class="bar">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;return `<div style="flex-grow:${tot?c:0};background:${o.c}">${c?(o.big?o.l+' ':'')+AR(c):''}</div>`;}).join('')}</div>${it[3]&&!tot?'':''}${ok}</div>`;}).join('')}</div></div>`;}}
-function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e='🙋‍♀️';else if(s.kind==='notes')e='🚀';else e='☁️';float(e);});}
+   const ok=it[1]&&!(it[3]&&!it[3][0].big)?`<div class="ok" style="color:${s.c}">✓ ${it[2]||it[1].map(k=>opts.find(o=>o.k===k).l).join(' + ')}</div>`:'';
+   return `<div class="item"><div class="q"><span class="n" style="background:${s.c}">${AR(i+1)}</span><span>${esc(it[0])}</span></div>${it[3]&&!it[3][0].big?`<div class="orows">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;const good=it[1]&&it[1].includes(o.k);return `<div class="orow${good?' good':''}"><span class="ol">${esc(o.l)}</span><span class="ob"><i style="width:${tot?Math.round(c/tot*100):0}%;background:${o.c}"></i></span><b>${AR(c)}</b></div>`;}).join('')}</div>`:`<div class="bar">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;return `<div style="flex-grow:${tot?c:0};background:${o.c}">${c?(o.big?o.l+' ':'')+AR(c):''}</div>`;}).join('')}</div>`}${ok}</div>`;}).join('')}</div></div>`;}}
+function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e=/^[0-9]+$/.test(d.t)?'🙋‍♀️':'✏️';else if(s.kind==='notes')e='🚀';else e='☁️';float(e);});}
 function render(){tabs();head();ask();if(unsub)unsub();docs=[];seen=null;shown=new Set();$('view').innerHTML='';
  if(!db){$('view').innerHTML='<div class="empty">تعذّر الاتصال بالحائط، تأكدي من الإنترنت</div>';return;}
  const sec=cur;unsub=db.collection(COL).where('s','==',KEY(sec)).onSnapshot(q=>{if(sec!==cur)return;const all=q.docs.map(d=>({id:d.id,...d.data()}));

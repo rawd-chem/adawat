@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حضور الورش · سلسلة من البذرة إلى الحصاد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6EFE2;--ink:#0E1A3A;--co:#C4412B;--te:#0B7A70;--vi:#5238C9;--am:#E0A21B;--card:#FFFBF3;--line:#E4D8C0;--mut:#4B5578}
+*{box-sizing:border-box;margin:0}
+body{font-family:'Tajawal',Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button,input,textarea,select{font-family:inherit;font-size:17px}
+header{background:var(--ink);color:#FFFBF3;padding:16px 18px;text-align:center}
+header h1{font-size:23px;font-weight:800}
+header small{display:block;font-size:14px;color:#FFE08A;font-weight:700;margin-top:4px}
+.road{height:7px;background:linear-gradient(90deg,var(--am),var(--te),var(--vi),var(--co))}
+.tabs{display:flex;gap:8px;padding:14px 12px 4px;max-width:620px;margin:0 auto}
+.tab{flex:1;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:11px 10px;font-weight:800;cursor:pointer}
+.tab.on{background:var(--ink);color:#fff;border-color:transparent}
+main{max-width:620px;margin:0 auto;padding:10px 12px 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:18px;margin-bottom:14px}
+.ws{border-radius:24px;padding:22px 20px;color:#fff;margin-bottom:14px;position:relative;overflow:hidden}
+.ws .no{font-size:15px;font-weight:800;opacity:.9}
+.ws h2{font-size:30px;font-weight:800;line-height:1.3;margin-top:4px}
+.ws p{font-size:16px;font-weight:700;opacity:.92;margin-top:6px}
+.ws .big{position:absolute;left:14px;bottom:-30px;font-size:150px;font-weight:800;opacity:.14;line-height:1}
+label{display:block;font-weight:800;font-size:16px;margin:12px 0 6px}
+label small{font-weight:700;color:var(--mut);font-size:13px}
+.in{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.in:focus{outline:none;border-color:var(--te)}
+textarea.in{min-height:90px;resize:vertical}
+.go{margin-top:16px;width:100%;border:0;border-radius:18px;padding:16px;color:#fff;font-weight:800;font-size:21px;cursor:pointer;background:var(--te)}
+.go:disabled{opacity:.6}
+.msg{margin-top:10px;font-weight:800;font-size:15px;min-height:20px;color:var(--co)}
+.ok{text-align:center;padding:26px 18px}
+.ok .tick{width:96px;height:96px;border-radius:50%;background:var(--te);color:#fff;font-size:58px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px;animation:pop .5s cubic-bezier(.2,1.6,.4,1) both}
+.ok h3{font-size:24px;font-weight:800}
+.ok p{color:var(--mut);font-size:16px;font-weight:700;margin-top:6px;line-height:1.6}
+.closed{text-align:center;padding:26px 16px}
+.closed>b{display:block;font-size:46px}
+.closed h3{font-size:21px;font-weight:800;margin-top:6px}
+.closed p{color:var(--mut);font-weight:700;margin-top:6px;line-height:1.6}
+.list{margin-top:14px;display:grid;gap:8px}
+.list div{border-radius:14px;padding:10px 14px;font-weight:800;color:#fff;font-size:16px;display:flex;justify-content:space-between;gap:10px}
+.list div span{opacity:.85;font-size:14px}
+.link{background:none;border:0;color:var(--vi);font-weight:800;text-decoration:underline;cursor:pointer;margin-top:12px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tool{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 10px;font-weight:800;cursor:pointer;font-size:15px;line-height:1.4}
+.tool.on{color:#fff;border-color:transparent}
+.warn{background:#FFF1CF;border:2px solid #F2D58B;border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px;line-height:1.6;margin-top:12px}
+.pick{display:flex;align-items:center;justify-content:center;gap:8px;border:2.5px dashed #C9B98F;border-radius:18px;padding:18px;background:#fff;font-weight:800;cursor:pointer;color:var(--mut)}
+.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.thumbs div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:#eee}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs button{position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(14,26,58,.8);color:#fff;font-size:15px;cursor:pointer}
+.prog{height:10px;border-radius:9px;background:#EFE8D6;overflow:hidden;margin-top:12px;display:none}
+.prog div{height:100%;width:0;background:var(--te);transition:width .3s}
+@keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.conf{position:fixed;width:10px;height:14px;top:-20px;z-index:9;animation:fall linear forwards;border-radius:2px}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+footer{text-align:center;color:#8C90A8;font-size:13px;font-weight:700;padding:10px}
+</style></head><body>
+<header><h1>سلسلة «من البذرة إلى الحصاد»</h1><small>ورش المعلمات · أ. عبير حمود الخماش</small></header>
+<div class="road"></div>
+<div class="tabs"><button class="tab on" data-t="att">✅ تسجيل الحضور</button><button class="tab" data-t="ev">📸 شاركي تطبيقك</button></div>
+<main id="main"></main>
+<footer>تصميم وإعداد: المعلمة عبير الخماش — مجمع الفيضة التعليمي</footer>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyA8feIuu619z53rYQ4soTE15E0wD2x4k1k",authDomain:"chem-labs-3c9de.firebaseapp.com",projectId:"chem-labs-3c9de",storageBucket:"chem-labs-3c9de.firebasestorage.app",messagingSenderId:"396927110815",appId:"1:396927110815:web:e569138e0fca5e94b39caa"};
+const COL_H='warsha_hudur', COL_C='warsha_ctrl', COL_S='warsha_shawahid';
+const WS={w1:{n:'١',t:'لماذا تنسى الطالبات؟',s:'ما يُسترجع يبقى',c:'#0B7A70'},w2:{n:'٢',t:'خارطة الطريق',s:'من التعثّر إلى التميّز',c:'#C4412B'},w3:{n:'٣',t:'الحصاد',s:'استعدادًا للاختبارات النهائية',c:'#5238C9'}};
+const TOOLS=[['istirjaa','مساعد الاسترجاع','#0B7A70'],['khutat','مساعد الخطط العلاجية والإثرائية','#C4412B'],['muraja','مساعد المراجعة النهائية','#5238C9'],['qawalib','مساعد قوالب الاختبارات','#B07800']];
+let db=null;try{firebase.initializeApp(CFG);db=firebase.firestore();}catch(e){}
+const TS=()=>firebase.firestore.FieldValue.serverTimestamp();
+const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const me=()=>({name:ls.g('hd_name')||'',school:ls.g('hd_school')||'',phone:ls.g('hd_phone')||''});
+let tab=location.hash==='#shawahid'?'ev':'att', cur='', ctrlReady=false, again=false;
+function confetti(){const cs=['#E0A21B','#0B7A70','#5238C9','#C4412B','#FFB92E'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800);}}
+document.querySelectorAll('.tab').forEach(b=>{b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'',tab==='ev'?'#shawahid':'#');draw();};});
+function draw(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));tab==='att'?drawAtt():drawEv();}
+/* ---------- attendance ---------- */
+function drawAtt(){
+  const M=document.getElementById('main');
+  if(!ctrlReady){M.innerHTML='<div class="card closed"><h3>جارٍ التحميل…</h3></div>';return;}
+  if(!cur||!WS[cur]){
+    M.innerHTML=`<div class="card closed"><b>⏳</b><h3>التسجيل مغلق الآن</h3><p>يُفتح تسجيل الحضور أثناء الورشة، افتحي هذه الصفحة حين تطلبه المدرِّبة.</p>
+      <div class="list">${Object.entries(WS).map(([k,w])=>`<div style="background:${w.c}"><b>${w.n}. ${w.t}</b><span>${ls.g('hd_done_'+k)?'✓ سجّلتِ حضورك':''}</span></div>`).join('')}</div></div>`;return;}
+  const w=WS[cur], m=me();
+  let h=`<div class="ws" style="background:${w.c}"><div class="no">الورشة ${w.n} من ٣ · التسجيل مفتوح الآن</div><h2>${w.t}</h2><p>${w.s}</p><div class="big">${w.n}</div></div>`;
+  if(ls.g('hd_done_'+cur)&&!again){
+    h+=`<div class="card ok"><div class="tick">✓</div><h3>سُجّل حضوركِ، ${esc(m.name.split(' ')[0]||'')}</h3><p>${esc(m.name)}<br>نلقاكِ في الورشة القادمة بإذن الله.</p><button class="link" id="again">تسجيل حضور معلمة أخرى من هذا الجهاز</button></div>`;
+    document.getElementById('main').innerHTML=h;document.getElementById('again').onclick=()=>{again=true;drawAtt();};return;}
+  const f=again?{name:'',school:'',phone:''}:m;
+  h+=`<div class="card"><label>الاسم الثلاثي <small>كما تريدينه في الشهادة</small></label><input class="in" id="nm" value="${esc(f.name)}" autocomplete="name">
+   <label>المدرسة</label><input class="in" id="sc" value="${esc(f.school)}">
+   <label>رقم الجوال <small>لإرسال الشهادة</small></label><input class="in" id="ph" value="${esc(f.phone)}" inputmode="tel" dir="ltr" style="text-align:right" placeholder="05xxxxxxxx">
+   <button class="go" id="go" style="background:${w.c}">حضرتُ ✓</button><div class="msg" id="msg"></div></div>`;
+  document.getElementById('main').innerHTML=h;
+  document.getElementById('go').onclick=async()=>{
+    const nm=document.getElementById('nm').value.trim().replace(/\s+/g,' '), sc=document.getElementById('sc').value.trim(), ph=document.getElementById('ph').value.replace(/[^\d٠-٩+]/g,'');
+    const msg=document.getElementById('msg');
+    if(nm.split(' ').length<3){msg.textContent='اكتبي اسمكِ الثلاثي كما تريدينه في الشهادة.';return;}
+    if(!sc){msg.textContent='اكتبي اسم مدرستكِ.';return;}
+    if(ph.length<9){msg.textContent='اكتبي رقم الجوال كاملًا.';return;}
+    if(!db){msg.textContent='تعذّر الاتصال، تأكدي من الإنترنت.';return;}
+    const b=document.getElementById('go');b.disabled=true;b.textContent='جارٍ التسجيل…';
+    try{await db.collection(COL_H).add({k:'h',w:cur,name:nm,school:sc,phone:ph,at:TS()});
+      if(!again){ls.s('hd_name',nm);ls.s('hd_school',sc);ls.s('hd_phone',ph);}
+      ls.s('hd_done_'+cur,'1');again=false;confetti();drawAtt();
+      if(!again&&ls.g('hd_name')!==nm){} }
+    catch(e){b.disabled=false;b.textContent='حضرتُ ✓';msg.textContent='تعذّر التسجيل، أعيدي المحاولة.';}
+  };
+}
+if(db){db.collection(COL_C).where('k','==','c').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e12;if(!last||t>=last.t)last={t,w:x.w||''};});
+  cur=last?last.w:'';ctrlReady=true;if(tab==='att')drawAtt();},()=>{ctrlReady=true;if(tab==='att')drawAtt();});}
+else{ctrlReady=true;}
+/* ---------- evidence ---------- */
+let pics=[], tool='', sent=false;
+function drawEv(){
+  const M=document.getElementById('main');
+  if(sent){M.innerHTML=`<div class="card ok"><div class="tick">✓</div><h3>وصل تطبيقكِ، شكرًا لكِ</h3><p>سعيدة بأنكِ جرّبتِ الأداة مع طالباتكِ.</p><button class="link" id="more">مشاركة تطبيق آخر</button></div>`;
+    document.getElementById('more').onclick=()=>{sent=false;pics=[];tool='';drawEv();};return;}
+  const m=me();
+  M.innerHTML=`<div class="ws" style="background:#B07800"><div class="no">شواهد التطبيق</div><h2>شاركي تطبيقكِ</h2><p>صورة من استخدامكِ للأداة مع طالباتكِ، تُضاف إلى شواهد الورش.</p><div class="big">📸</div></div>
+  <div class="card"><label>الاسم الثلاثي</label><input class="in" id="nm" value="${esc(m.name)}">
+   <label>المدرسة</label><input class="in" id="sc" value="${esc(m.school)}">
+   <label>الأداة التي استخدمتِها</label><div class="tools">${TOOLS.map(([k,t,c])=>`<button class="tool${tool===k?' on':''}" data-k="${k}" style="${tool===k?'background:'+c:''}">${t}</button>`).join('')}</div>
+   <label>الصف والمادة</label><input class="in" id="cl" placeholder="مثال: ثاني متوسط · علوم">
+   <label>ماذا فعلتِ؟ <small>اختياري، سطر أو سطران</small></label><textarea class="in" id="nt"></textarea>
+   <label>الصور <small>حتى ٤ صور</small></label>
+   <label class="pick" for="fi">📷 اختاري صورًا أو صوّري الآن</label><input type="file" id="fi" accept="image/*" multiple hidden>
+   <div class="thumbs" id="th"></div>
+   <div class="warn">🔒 لا تُظهري وجوه الطالبات ولا أسماءهن. صوّري الورقة أو الشاشة أو اليدين فقط.</div>
+   <div class="prog" id="pg"><div></div></div>
+   <button class="go" id="go" style="background:#B07800">أرسلي التطبيق</button><div class="msg" id="msg"></div></div>`;
+  M.querySelectorAll('.tool').forEach(b=>b.onclick=()=>{tool=b.dataset.k;keep();drawEv();});
+  const th=()=>{document.getElementById('th').innerHTML=pics.map((p,i)=>`<div><img src="${p}"><button data-i="${i}">✕</button></div>`).join('');
+    document.querySelectorAll('#th button').forEach(b=>b.onclick=()=>{pics.splice(+b.dataset.i,1);th();});};
+  th();
+  const vals=JSON.parse(ls.g('hd_evtmp')||'{}');['cl','nt'].forEach(id=>{if(vals[id])document.getElementById(id).value=vals[id];});
+  function keep(){const o={};['cl','nt'].forEach(id=>{const e=document.getElementById(id);if(e)o[id]=e.value;});ls.s('hd_evtmp',JSON.stringify(o));
+    const n=document.getElementById('nm'),s=document.getElementById('sc');if(n&&n.value.trim())ls.s('hd_name',n.value.trim());if(s&&s.value.trim())ls.s('hd_school',s.value.trim());}
+  ['nm','sc','cl','nt'].forEach(id=>document.getElementById(id).addEventListener('input',keep));
+  document.getElementById('fi').onchange=async e=>{const fs=[...e.target.files].slice(0,4-pics.length);for(const f of fs){try{pics.push(await shrink(f));}catch(err){}}th();e.target.value='';
+    if(e.target.files.length>fs.length)document.getElementById('msg').textContent='الحد ٤ صور في المرة الواحدة.';};
+  document.getElementById('go').onclick=async()=>{
+    keep();const msg=document.getElementById('msg');const nm=document.getElementById('nm').value.trim().replace(/\s+/g,' '),sc=document.getElementById('sc').value.trim(),cl=document.getElementById('cl').value.trim(),nt=document.getElementById('nt').value.trim();
+    if(nm.split(' ').length<2){msg.textContent='اكتبي اسمكِ.';return;} if(!tool){msg.textContent='اختاري الأداة التي استخدمتِها.';return;}
+    if(!pics.length){msg.textContent='أضيفي صورة واحدة على الأقل.';return;} if(!db){msg.textContent='تعذّر الاتصال، تأكدي من الإنترنت.';return;}
+    const b=document.getElementById('go');b.disabled=true;b.textContent='جارٍ الإرسال…';const pg=document.getElementById('pg');pg.style.display='block';
+    const batch='b'+Date.now()+Math.random().toString(36).slice(2,6);const tl=TOOLS.find(x=>x[0]===tool)[1];
+    try{for(let i=0;i<pics.length;i++){await db.collection(COL_S).add({k:'s',batch,i,n:pics.length,name:nm,school:sc,tool:tl,cls:cl,note:nt,img:pics[i],at:TS()});pg.firstChild.style.width=((i+1)/pics.length*100)+'%';}
+      ls.s('hd_evtmp','{}');sent=true;confetti();drawEv();}
+    catch(err){b.disabled=false;b.textContent='أرسلي التطبيق';msg.textContent='تعذّر الإرسال، أعيدي المحاولة.';}
+  };
+}
+function shrink(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{let W=im.width,H=im.height,M=1400;if(Math.max(W,H)>M){const k=M/Math.max(W,H);W=Math.round(W*k);H=Math.round(H*k);}
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);let q=.75,u=c.toDataURL('image/jpeg',q);
+  while(u.length>650000&&q>.35){q-=.1;u=c.toDataURL('image/jpeg',q);} if(u.length>650000){const c2=document.createElement('canvas');c2.width=Math.round(W*.7);c2.height=Math.round(H*.7);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);u=c2.toDataURL('image/jpeg',.6);}
+  res(u);};im.onerror=rej;im.src=r.result;};r.onerror=rej;r.readAsDataURL(file);});}
+draw();
+</script></body></html>

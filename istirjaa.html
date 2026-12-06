@@ -304,6 +304,7 @@ td .del{border:none;background:#FFF0EC;color:var(--coral);border-radius:8px;padd
 .sheethead h3{margin:0;font-size:22px}
 .sheetinfo{font-size:15px}
 .sq{padding:10px 0 14px;border-bottom:1px dashed var(--line);break-inside:avoid}
+#sheet.cmp .sq{padding:5px 0 7px}#sheet.cmp .sq .lines{height:46px}#sheet.cmp .opts{margin-top:4px;gap:4px 14px}
 .sq .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--teal);color:#fff;font-weight:800;margin-left:8px}
 .sq .t{font-size:18px;font-weight:700}
 .sq .which{font-size:14px;color:var(--muted);margin-top:6px}
@@ -342,6 +343,9 @@ td .del{border:none;background:#FFF0EC;color:var(--coral);border-radius:8px;padd
 .pp .q .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pp .q .op>span{background:#fff;border:1.5px solid #E8E1D4;border-radius:10px;padding:7px 12px;font-size:16px;font-weight:700}
 .pp .q .op b{color:var(--ac);margin-left:6px}
 .pp .q .ln{height:30px;border-bottom:1.5px solid #C9CEDC}
+.pp.cmp .ban{padding:12px 20px;border-radius:16px}.pp.cmp .ban h1{font-size:24px}.pp.cmp .inf{margin:8px 0 4px}.pp.cmp .inf div{padding:6px 10px}.pp.cmp .ins{margin-bottom:6px}
+.pp.cmp .q{padding:7px 12px;margin-bottom:6px;gap:10px;border-radius:12px}.pp.cmp .q .n{flex-basis:30px;height:30px;font-size:16px}.pp.cmp .q .t{font-size:17px;line-height:1.45}
+.pp.cmp .q .op{gap:5px;margin-top:4px}.pp.cmp .q .op>span{padding:4px 10px;font-size:15px}.pp .q .op.op4{grid-template-columns:repeat(4,1fr)}.pp.cmp .q .ln{height:24px}.pp.cmp .q .tlp,.pp.cmp .q .wh{margin-top:4px}.pp.cmp .dbx{height:105px!important}
 .pp .q .wh{font-size:13px;color:#6B7191;margin-top:8px}.pp .q .wh i{display:inline-block;width:180px;border-bottom:1.5px dotted #B7BCCB;font-style:normal}
 .pp .ft{position:absolute;bottom:18px;left:44px;right:44px;display:flex;justify-content:space-between;font-size:12px;color:#9AA0B8}
 .pp .tlp{display:flex;gap:16px;font-size:13px;color:#6B7191;margin-top:8px;font-weight:700}.pp .tlp span{display:inline-flex;align-items:center;gap:6px}.pp .tlp i{width:15px;height:15px;border-radius:50%;border:2.5px solid;display:inline-block}
@@ -630,6 +634,7 @@ h2{color:#202a58;letter-spacing:-.015em;}
         <label class="small" id="whowrap">لمن؟</label><select id="who"><option value="ind">فردية</option><option value="grp">للمجموعة</option></select>
         <label class="small"><input type="checkbox" id="tl"> إشارة المرور</label>
         <label class="small"><input type="checkbox" id="two"> خط كبير (للطباعة صفحتين في ورقة)</label>
+        <label class="small"><input type="checkbox" id="cmp"> توفير المساحة (أسئلة متقاربة وصفحات أقل)</label>
       </div>
       <div class="row">
         <label class="small">أسئلة «ارسمي لتتذكري»</label><select id="ndraw" style="width:70px"><option>0</option><option selected>1</option><option>2</option><option>3</option></select>
@@ -898,7 +903,7 @@ const jalH=D=>hasJal(D)?'<div class="jal">⚠️ '+JNOTE+'</div>':'';
 function tlHTML(){return '<div class="tl"><span><i class="g"></i>أعرفها</span><span><i class="y"></i>مترددة</span><span><i class="r"></i>لا أعرفها</span></div>';}
 function renderSheets(){
   const w=false, tl=$('tl').checked, title=esc($('title').value), grp=$('who').value==='grp';
-  $('sheet').classList.toggle('lowink',$('ink').value==='low'); $('sheet').classList.toggle('two',TWO());
+  $('sheet').classList.toggle('lowink',$('ink').value==='low'); $('sheet').classList.toggle('two',TWO());$('sheet').classList.toggle('cmp',CMP());
   $('sheet').innerHTML=DOCS.map(D=>{
     if(D.kind==='exit'){
       const card=`<div class="ex"><h4>بطاقة خروج</h4>${hasJal(D)?'<div class="jals">'+JNOTE+'</div>':''}<div class="small">الاسم: ....................</div>${D.out.map((r,i)=>`<div class="exq">${i+1}. ${qHTML(r.q)}</div><div class="exl"></div>`).join('')}</div>`;
@@ -908,7 +913,7 @@ function renderSheets(){
      `<div class="key"><h3>مفتاح الحل${D.label?' · '+esc(D.label):''}</h3><ol>${D.out.map(r=>`<li>${/[\u0600-\u06FF]/.test(r.a.replace(/[(（]\s*ص\s*[\d٠-٩]+\s*[)）]/g,''))?esc(r.a):'<span dir="ltr" style="unicode-bidi:isolate">'+esc(r.a.replace(/\s*[(（]\s*ص\s*[\d٠-٩]+\s*[)）]/g,''))+'</span>'+((r.a.match(/[(（]\s*ص\s*[\d٠-٩]+\s*[)）]/)||[''])[0]?' '+esc(r.a.match(/[(（]\s*ص\s*[\d٠-٩]+\s*[)）]/)[0]):'')} <span class="small">(${esc(r.lesson)})</span></li>`).join('')}</ol></div></div>`;
   }).join('');
 }
-['tl','ink','who'].forEach(id=>$(id).addEventListener('change',()=>{if(DOCS.length) renderSheets();}));
+['tl','ink','who','cmp'].forEach(id=>$(id).addEventListener('change',()=>{if(DOCS.length) renderSheets();}));
 function syncMode(){const ex=$('mode').value==='exit'; $('ab').disabled=ex; if(ex) $('ab').checked=false; $('abwrap').style.opacity=ex?.4:1;
   $('who').disabled=ex; $('whowrap').style.opacity=ex?.4:1; const t=$('lvl').querySelector('option[value=three]'); t.disabled=ex; if(ex&&$('lvl').value==='three') $('lvl').value='all';}
 $('mode').addEventListener('change',()=>{syncMode(); if(DOCS.length) mix();}); syncMode();
@@ -930,6 +935,8 @@ function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
   return new Blob([...parts,...cen,new Uint8Array(e.buffer)]);}
 const xe=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 function TWO(){const e=document.getElementById('two'); return !!(e&&e.checked);}
+function CMP(){const e=document.getElementById('cmp'); return !!(e&&e.checked);}
+const SHORTOPTS=o=>o.length===4&&o.every(x=>String(x).length<=18);
 function run(t,o={}){const SZ=Math.round((o.sz||28)*(TWO()?1.3:1)); return `<w:r><w:rPr><w:rFonts w:ascii="Tajawal" w:hAnsi="Tajawal" w:cs="Tajawal"/>${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${SZ}"/><w:szCs w:val="${SZ}"/><w:rtl/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;}
 function para(runs,o={}){return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.br?'<w:pageBreakBefore/>':''}${o.bd?`<w:pBdr><w:bottom w:val="single" w:sz="${o.bdsz||12}" w:space="1" w:color="${o.bd}"/></w:pBdr>`:''}<w:bidi/><w:spacing w:before="${o.before||0}" w:after="${o.after||0}" w:line="${o.line||276}" w:lineRule="auto"/>${o.center?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`;}
 const NOB='<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/>';
@@ -951,19 +958,23 @@ function docxSheet(D,first){
   b+=para(run(grp?'تناقشن في المجموعة واتفقن على إجابة واحدة دون الرجوع إلى الكتاب، ثم صحّحن معًا.':'أجيبي دون الرجوع إلى الكتاب، ثم صحّحي لنفسك. الخطأ هنا يساعدك على التذكّر.',{sz:22,c:'5B6180'}),{after:120});
   out.forEach((r,i)=>{const P=parseQ(r.q); const [ac,tint]=ACC[i%4];
     const stem=P.stem.replace(/(\.{4,}|…{2,}|_{3,}|ـ{4,})/g,' ______________ ');
-    let inner=para(run(stem,{b:1,sz:30,c:'141B3D'})+(P.tf?run('     (          )',{b:1,sz:30,c:'D2452F'}):''),{after:60,line:300});
+    const C=CMP();
+    let inner=para(run(stem,{b:1,sz:C?27:30,c:'141B3D'})+(P.tf?run('     (          )',{b:1,sz:30,c:'D2452F'}):''),{after:C?20:60,line:C?260:300});
     if(P.opts.length){
       const ow=Math.floor((W-760-280-60)/2); const oc=(o,k)=>cell(para(run(`${LET[k]||k+1}) `,{b:1,sz:26,c:ac})+run(o,{sz:26,c:'141B3D'})),ow,{fill:'FFFFFF',pad:60,padx:120,bd:bord('E6DECF',4)});
+      if(C&&SHORTOPTS(P.opts)){const q4=Math.floor((W-760-280-90)/4); const oc4=(o,k)=>cell(para(run(`${LET[k]||k+1}) `,{b:1,sz:24,c:ac})+run(o,{sz:24,c:'141B3D'})),q4,{fill:'FFFFFF',pad:40,padx:90,bd:bord('E6DECF',4)});
+        inner+=tbl([P.opts.map((o,k)=>oc4(o,k)).join('')],[q4,q4,q4,q4],{spacing:30})+gap(20);}
+      else{
       const rows=[]; for(let k=0;k<P.opts.length;k+=2) rows.push(oc(P.opts[k],k)+(P.opts[k+1]!==undefined?oc(P.opts[k+1],k+1):cell(para(''),ow,{})));
-      inner+=tbl(rows,[ow,ow],{spacing:30})+gap(40);
+      inner+=tbl(rows,[ow,ow],{spacing:C?20:30})+gap(C?20:40);}
     }
-    if(P.type==='short'){ inner+=para(run(' ',{sz:26}),{bd:'BFC5D6',bdsz:6,before:200})+para(run(' ',{sz:26}),{bd:'BFC5D6',bdsz:6,before:200,after:60}); }
+    if(P.type==='short'){ const bf=C?110:200; inner+=para(run(' ',{sz:26}),{bd:'BFC5D6',bdsz:6,before:bf})+para(run(' ',{sz:26}),{bd:'BFC5D6',bdsz:6,before:bf,after:C?30:60}); }
     if(P.type==='draw'){ inner=para(run('✎ ارسمي لتتذكري',{b:1,sz:22,c:'7B61FF'}),{after:40})+inner+tbl([cell(para(' ')+para(' ')+para(' ')+para(' ')+para(' ')+para(' '),W-760-500,{bd:bord('B9A6F5',12),fill:'FFFFFF'})],[W-760-500])+gap(40); }
     if(w) inner+=para(run('◆ أي قاعدة أو مفهوم سأستخدم؟ ',{sz:22,c:'5B6180'})+run('________________________',{sz:22,c:'BFC5D6'}),{before:80});
     if(tl) inner+=para(run('○ ',{b:1,sz:26,c:'14B8AA'})+run('أعرفها      ',{sz:22,c:'5B6180'})+run('○ ',{b:1,sz:26,c:'E0A21B'})+run('مترددة      ',{sz:22,c:'5B6180'})+run('○ ',{b:1,sz:26,c:'FF6B57'})+run('لا أعرفها',{sz:22,c:'5B6180'}),{before:80});
-    b+=low?tbl([cell(para(run(String(i+1),{b:1,sz:34,c:ac}),{center:1}),760,{pad:60,padx:60,bd:`<w:top w:val="single" w:sz="6" w:color="D5D9E3"/><w:bottom w:val="single" w:sz="6" w:color="D5D9E3"/><w:right w:val="single" w:sz="24" w:color="${ac}"/>`})+cell(inner,W-760,{pad:140,padx:200,v:'top',bd:`<w:top w:val="single" w:sz="6" w:color="D5D9E3"/><w:bottom w:val="single" w:sz="6" w:color="D5D9E3"/><w:left w:val="single" w:sz="6" w:color="D5D9E3"/>`})],[760,W-760])
-      :tbl([cell(para(run(String(i+1),{b:1,sz:34,c:'FFFFFF'}),{center:1}),760,{fill:ac,pad:60,padx:60})+cell(inner,W-760,{fill:tint,pad:140,padx:200,v:'top'})],[760,W-760]);
-    b+=gap(160);
+    b+=low?tbl([cell(para(run(String(i+1),{b:1,sz:34,c:ac}),{center:1}),760,{pad:60,padx:60,bd:`<w:top w:val="single" w:sz="6" w:color="D5D9E3"/><w:bottom w:val="single" w:sz="6" w:color="D5D9E3"/><w:right w:val="single" w:sz="24" w:color="${ac}"/>`})+cell(inner,W-760,{pad:C?70:140,padx:C?160:200,v:'top',bd:`<w:top w:val="single" w:sz="6" w:color="D5D9E3"/><w:bottom w:val="single" w:sz="6" w:color="D5D9E3"/><w:left w:val="single" w:sz="6" w:color="D5D9E3"/>`})],[760,W-760])
+      :tbl([cell(para(run(String(i+1),{b:1,sz:34,c:'FFFFFF'}),{center:1}),760,{fill:ac,pad:60,padx:60})+cell(inner,W-760,{fill:tint,pad:C?70:140,padx:C?160:200,v:'top'})],[760,W-760]);
+    b+=gap(C?50:160);
   });
   b+=docxKey(out,'مفتاح الحل'+(D.label?' · '+D.label:''));
   return b;}
@@ -1021,9 +1032,9 @@ const PAC=[['#14B8AA','#E9F8F6'],['#FF6B57','#FFF0EC'],['#7B61FF','#F1EEFF'],['#
 function pdfQ(r,i,w){const P=parseQ(r.q);const [ac,tn]=PAC[i%4];
   let t=supH(bidiP(esc(P.stem))).replace(/(\.{4,}|…{2,}|_{3,}|ـ{4,})/g,'<span class="blank"></span>'); if(P.tf) t+='<span class="tf"></span>';
   let h=`<div class="q" style="--ac:${ac};--tn:${tn}"><div class="n">${i+1}</div><div class="b"><div class="t">${t}</div>`;
-  if(P.opts.length) h+='<div class="op">'+P.opts.map((o,k)=>`<span><b>${LET[k]||k+1})</b>${supH(bidiP(esc(o)))}</span>`).join('')+'</div>';
+  if(P.opts.length) h+='<div class="op'+(CMP()&&SHORTOPTS(P.opts)?' op4':'')+'">'+P.opts.map((o,k)=>`<span><b>${LET[k]||k+1})</b>${supH(bidiP(esc(o)))}</span>`).join('')+'</div>';
   if(P.type==='short') h+='<div class="ln"></div><div class="ln"></div>';
-  if(P.type==='draw') h+='<div style="border:2.5px dashed #B9A6F5;border-radius:14px;height:150px;margin-top:8px;background:#fff"></div>';
+  if(P.type==='draw') h+='<div class="dbx" style="border:2.5px dashed #B9A6F5;border-radius:14px;height:150px;margin-top:8px;background:#fff"></div>';
   if(w) h+='<div class="wh">◆ أي قاعدة أو مفهوم سأستخدم؟ <i>&nbsp;</i></div>';
   if($('tl').checked) h+='<div class="tlp"><span><i style="border-color:#14B8AA"></i>أعرفها</span><span><i style="border-color:#E0A21B"></i>مترددة</span><span><i style="border-color:#FF6B57"></i>لا أعرفها</span></div>';
   return h+'</div></div>';}
@@ -1031,7 +1042,7 @@ function layoutPages(){
   if(!DOCS.length) mix(); const w=false, title=esc($('title').value);
   const wrap=$('pdfwrap'); wrap.innerHTML=''; const pages=[]; const foot=n=>`<div class="ft"><span>ما يُسترجع يبقى</span><span>${n}</span></div>`;
   const low=$('ink').value==='low', grp=$('who').value==='grp';
-  const newPage=()=>{const d=document.createElement('div');d.className='pp'+(low?' low':'')+(TWO()?' two':'');wrap.appendChild(d);pages.push(d);return d;};
+  const newPage=()=>{const d=document.createElement('div');d.className='pp'+(low?' low':'')+(TWO()?' two':'')+(CMP()?' cmp':'');wrap.appendChild(d);pages.push(d);return d;};
   const LIM=1123-40-50;
   const keyPage=(out,head)=>{const kp=newPage(); kp.innerHTML=`<h2>${head}</h2><div class="ksub">${title} · للمعلمة</div><table><tr><th style="width:40px">#</th><th>الإجابة</th><th style="width:200px">الدرس</th></tr>${out.map((r,i)=>`<tr><td style="color:${PAC[i%4][0]};font-weight:800">${i+1}</td><td>${supH(bidiP(esc(r.a)))}</td><td style="color:#6B7191;font-size:14px">${esc(r.lesson)}</td></tr>`).join('')}</table>`;};
   DOCS.forEach(D=>{

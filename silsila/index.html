@@ -151,6 +151,35 @@ textarea{min-height:76px;resize:vertical}
 #lb.on{display:flex}
 #lb img{max-width:100%;max-height:100%;border-radius:10px}
 footer{text-align:center;color:var(--mute);font-size:14px;padding:30px 12px 40px}
+/* تصميم التقرير: كحلي وزمردي */
+.rep.m{--line:#dbe6ea;--c1:#143f68;--c1b:#0e8a8a;--c2:#e6f2f4;--c3:#f6b73c}
+.rep.m .pgbox{border:0;outline:0;border-radius:16px;padding:0 0 16px;overflow:hidden;background:#fff;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(20,40,60,.07);position:relative}
+.rep.m .pgbox:before{content:'';display:block;height:7px;background:linear-gradient(90deg,var(--c3),var(--c1b))}
+.rep.m .hd{background:linear-gradient(120deg,var(--c1),var(--c1b));border:0;margin:0 0 16px;padding:16px 24px;align-items:center}
+.rep.m .hd:after{display:none}
+.rep.m .hd div{color:#fff;font-size:13.5px}
+.rep.m .hd img{background:#fff;border-radius:12px;padding:7px 12px;height:70px!important;width:auto}
+.rep.m .pgbox>table,.rep.m .pgbox>.ev,.rep.m .stampbox{margin-right:22px!important;margin-left:22px!important;width:calc(100% - 44px)}
+.rep.m table{border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:12px!important;font-size:14px}
+.rep.m td,.rep.m th{border:0;border-bottom:1px solid #e6eef0;border-left:1px solid #e6eef0}
+.rep.m tr:last-child td{border-bottom:0}
+.rep.m td:last-child{border-left:0}
+.rep.m .gb{background:linear-gradient(120deg,var(--c1),var(--c1b));color:#fff;font-weight:800;letter-spacing:.2px;border-color:rgba(255,255,255,.18)}
+.rep.m .lb{background:var(--c2);color:var(--c1);font-weight:800}
+.rep.m td.v{color:#1f3340}
+.rep.m tr.ln td{background:#fff}
+.rep.m tr.ln:nth-child(even) td{background:#f8fbfc}
+.rep.m .ev{margin-top:12px;gap:12px}
+.rep.m .evc{border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 8px rgba(20,40,60,.05)}
+.rep.m .evc .eh{background:var(--c2);color:var(--c1);border-right:5px solid var(--c3);font-weight:800}
+.rep.m .evc .ei{background:#fff}
+.rep.m .evc .ei img{border-radius:8px;border:1px solid var(--line)}
+.rep.m .stampbox{margin-top:14px}
+@media print{.rep.m .pgbox{padding:0 0 3mm;box-shadow:none;border:1.2px solid var(--line)}.rep.m .hd{padding:11px 20px;margin-bottom:10px}.rep.m .hd img{height:62px!important;width:auto}.rep.m table{margin-top:9px!important}.rep.m .stampbox img{height:84px}.rep.m .pgbox>table,.rep.m .pgbox>.ev,.rep.m .stampbox{margin-right:16px!important;margin-left:16px!important;width:calc(100% - 32px)}}
+
+@media screen and (max-width:700px){.rep.m .pgbox>table,.rep.m .pgbox>.ev,.rep.m .stampbox{margin-right:10px!important;margin-left:10px!important;width:calc(100% - 20px)}.rep.m .hd{padding:12px 14px}.rep.m .hd img{height:54px!important;padding:5px 8px}.rep.m .hd div{font-size:12px}}
+@media print{.rep.m.tight tr.ln td{height:16px;padding:1px 8px;font-size:12.5px}.rep.m.tight td,.rep.m.tight th{padding:3px 8px}.rep.m.tight .stampbox img{height:64px}.rep.m.tight .stampbox{margin-top:6px}.rep.m.tight .hd{padding:7px 16px;margin-bottom:4px}.rep.m.tight .hd img{height:46px!important;padding:4px 8px}.rep.m.tight .hd div{font-size:12px;line-height:1.5}.rep.m.tight table{margin-top:5px!important;font-size:12.5px}.rep.m.tight .pgbox:before{height:5px}}
+@media screen and (max-width:700px){.rep.m .lb{width:29%;font-size:12.5px;padding:5px 3px}.rep.m td.v{font-size:13px}}
 </style>
 </head>
 <body>
@@ -305,7 +334,7 @@ function viewReport(S){
   var goals=GOALS[S.id]||[]; var gr=''; for(var g=0;g<Math.max(1,goals.length);g++) gr+='<tr class="ln"><td>'+(goals[g]?esc((g+1)+'. '+goals[g]):'&nbsp;')+'</td></tr>';
   var res=['أتمّت المعلمة '+n+' حلقات من أصل '+n+' حلقات في سلسلة '+S.name+'.','طبّقت المهارات عمليًا على جوالها وأرفقت شاهد التطبيق (صورة الشاشة) لكل حلقة.','نفّذت المهام المطلوبة في نهاية كل حلقة، وتوثيقها في الصفحة التالية.'];
   var rr=''; res.forEach(function(x,i){ rr+='<tr class="ln"><td>'+esc((i+1)+'. '+x)+'</td></tr>'; });
-  var r=el('div',{'class':'rep'});
+  var r=el('div',{'class':'rep m'+(goals.length>6?' tight':'')});
   r.innerHTML=
    '<div class="pgbox"><div class="hd"><div>المملكة العربية السعودية<br>وزارة التعليم<br>الإدارة العامة للتعليم بمحافظة الطائف<br>مجمع الفيضة التعليمي</div><div style="text-align:left"><img src="wezara.png" alt="" style="height:78px;display:block" onerror="this.style.display=\'none\'"></div></div>'+
    '<table><tr><td class="gb" colspan="3" style="font-size:16px">تقرير جلسات مجتمعات التعلم المهني</td><td class="gb">رقم الجلسة ( 1 – '+n+' )</td></tr>'+

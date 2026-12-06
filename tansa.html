@@ -142,7 +142,7 @@ const SEC={
   ['أيهما أنفع لها؟',['ب'],null,[{k:'أ',l:'أ) تعيد قراءة الدرس ثلاث مرات',c:'#C4412B'},{k:'ب',l:'ب) تقرؤه مرة، ثم تختبر نفسها مرتين',c:'#0B7A70'}]]]},
  recall:{t:'ماذا تتذكرين؟',c:'#0B7A70',kind:'recall',h:'دون النظر إلى أي شيء…',p:'اكتبي ثلاثة أشياء فقط تتذكرينها مما مرّ في بداية الورشة، وتتجمّع إجابات الجميع على الشاشة ☁️'},
  words:{t:'الكلمات',c:'#5238C9',kind:'words',h:'هل تتذكرين الكلمات؟',p:'اكتبي كل كلمة تتذكرينها من الكلمات التي رأيتِها في بداية الورشة، والحائط يعدّ لكِ.'},
- att:{t:'✅ الحضور',c:'#0B7A70',kind:'att',h:'سجّلي حضوركِ',p:'اسمكِ الثلاثي كما تريدينه في الشهادة، ثم اضغطي «حضرتُ».'}
+ att:{t:'✅ الحضور',c:'#0B7A70',kind:'att',h:'سجّلي حضوركِ',p:'اسمكِ الثلاثي كما تريدينه في الشهادة، ثم اضغطي «حضرتُ»، ثم قيّمي الورشة.'}
 };
 const WSH='w1',COLH='warsha_hudur';let ctrlTab=null,adminOpen=false;
 const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms))]);
@@ -172,9 +172,25 @@ function go(k,manual){cur=k;const u=new URL(location);u.searchParams.set('s',cur
  if(SCREEN&&manual&&db)db.collection(COL).add({s:'r'+DAY+'_ctrl',t:k,t2:'',who:'',img:'',likes:0,at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{});
  document.body.classList.remove('reveal');$('rev').textContent='👁️ إظهار الإجابات';render();}
 function head(){const s=SEC[cur];$('head').innerHTML=`<h2 style="color:${s.c}">${s.h}</h2><p>${s.p}</p>`;$('rev').style.display=(s.kind==='poll'&&s.items[0][1])||s.kind==='cases'||s.kind==='words'?'':'none';}
+const COLT='warsha_taqyim';
+const EQ=['وضوح أهداف الورشة','ارتباط المحتوى بما أحتاجه في صفي','أسلوب المدرِّبة في العرض والتفاعل','إمكانية تطبيق ما تعلّمته في حصصي','تنظيم الورشة ووقتها','تقييمي العام للورشة'];
+let evR={};
+function evalForm(A,s){A.innerHTML=`<div class="item"><div style="text-align:center;margin-bottom:6px"><span style="display:inline-block;background:${s.c};color:#fff;border-radius:999px;padding:5px 16px;font-weight:800;font-size:14px">✓ سُجّل حضوركِ · بقيت خطوة أخيرة</span></div>
+ <div class="q" style="text-align:center;font-size:20px">قيّمي الورشة ⭐</div><p style="text-align:center;color:#4B5578;font-weight:700;font-size:14px;margin:2px 0 10px">اضغطي النجوم: ١ ضعيف · ٥ ممتاز</p>
+ ${EQ.map((q,i)=>`<div style="border-top:1.5px dashed var(--line);padding:10px 0 6px"><div style="font-weight:800;font-size:16px">${i+1}. ${q}</div><div class="stars" data-i="${i}" style="display:flex;gap:6px;justify-content:center;margin-top:6px;direction:ltr">${[1,2,3,4,5].map(v=>`<button data-v="${v}" style="border:0;background:none;font-size:34px;line-height:1;cursor:pointer;filter:${(evR[i]||0)>=v?'none':'grayscale(1) opacity(.35)'}">⭐</button>`).join('')}</div></div>`).join('')}
+ <div style="border-top:1.5px dashed var(--line);padding-top:10px"><div style="font-weight:800;font-size:16px">ما أكثر ما أفادكِ؟ <small style="color:#4B5578">(اختياري)</small></div><textarea id="eb" rows="2" maxlength="300" style="margin-top:6px"></textarea>
+ <div style="font-weight:800;font-size:16px;margin-top:8px">اقتراح للورش القادمة <small style="color:#4B5578">(اختياري)</small></div><textarea id="es" rows="2" maxlength="300" style="margin-top:6px"></textarea></div>
+ <button class="send" id="ego" style="background:${s.c}">أرسلي التقييم</button><div class="msg" id="em"></div></div>`;
+ A.querySelectorAll('.stars').forEach(g=>g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+g.dataset.i,v=+b.dataset.v;evR[i]=v;g.querySelectorAll('button').forEach(x=>x.style.filter=(+x.dataset.v<=v)?'none':'grayscale(1) opacity(.35)');}));
+ $('ego').onclick=async e=>{const M=$('em');M.style.color='#C4412B';const r=EQ.map((_,i)=>evR[i]||0);
+  if(r.some(v=>!v)){M.textContent='قيّمي البنود الستة كلها بالنجوم';return;}
+  if(!db){M.textContent='تعذّر الاتصال، تأكدي من الإنترنت';return;}$('ego').disabled=true;$('ego').textContent='جارٍ الإرسال…';
+  try{await within(db.collection(COLT).add({k:'t',w:WSH,name:store('hd_name')||'',school:store('hd_school')||'',r,best:$('eb').value.trim(),sugg:$('es').value.trim(),at:firebase.firestore.FieldValue.serverTimestamp()}),20000);store('hd_eval_'+WSH,'1');confetti(e.clientX,e.clientY,s.c);ask();}
+  catch(_){$('ego').disabled=false;$('ego').textContent='أرسلي التقييم';M.textContent='لم يصل التقييم، تأكدي من الإنترنت ثم اضغطي مرة ثانية';}};}
 function ask(){const s=SEC[cur];const A=$('ask');A.innerHTML='';
  if(s.kind==='att'){const open=ctrlTab==='att'||adminOpen;
-  if(store('hd_done_'+WSH)){A.innerHTML=`<div class="item done" style="text-align:center;padding:24px"><div style="width:86px;height:86px;border-radius:50%;background:${s.c};color:#fff;font-size:52px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">✓</div><div style="font-size:21px;font-weight:800">سُجّل حضوركِ، شكرًا لكِ 🌷</div><p style="margin-top:6px;color:#4B5578;font-weight:700">${esc(store('hd_name')||'')}</p><a href="hudur.html#shawahid" target="_blank" rel="noopener" style="display:block;margin-top:16px;border-radius:16px;padding:14px;background:linear-gradient(135deg,#F5BE46,#C98A00);color:#fff;font-weight:800;font-size:18px;text-decoration:none">📸 شاركي تطبيقك لاحقًا</a><p style="margin-top:6px;font-size:14px;color:#4B5578;font-weight:700">بعد ما تطبّقين مع طالباتكِ، ارفعي صورة من هذا الرابط</p></div>`;return;}
+  if(store('hd_done_'+WSH)&&!store('hd_eval_'+WSH)){evalForm(A,s);return;}
+  if(store('hd_done_'+WSH)){A.innerHTML=`<div class="item done" style="text-align:center;padding:24px"><div style="width:86px;height:86px;border-radius:50%;background:${s.c};color:#fff;font-size:52px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 10px">✓</div><div style="font-size:21px;font-weight:800">سُجّل حضوركِ ووصل تقييمكِ، شكرًا لكِ 🌷</div><p style="margin-top:6px;color:#4B5578;font-weight:700">${esc(store('hd_name')||'')}</p><a href="hudur.html#shawahid" target="_blank" rel="noopener" style="display:block;margin-top:16px;border-radius:16px;padding:14px;background:linear-gradient(135deg,#F5BE46,#C98A00);color:#fff;font-weight:800;font-size:18px;text-decoration:none">📸 شاركي تطبيقك لاحقًا</a><p style="margin-top:6px;font-size:14px;color:#4B5578;font-weight:700">بعد ما تطبّقين مع طالباتكِ، ارفعي صورة من هذا الرابط</p></div>`;return;}
   if(!open){A.innerHTML=`<div class="item" style="text-align:center;padding:24px"><div style="font-size:46px">⏳</div><div style="font-size:20px;font-weight:800;margin-top:6px">يُفتح تسجيل الحضور في آخر الورشة</div><p style="margin-top:6px;color:#4B5578;font-weight:700">ابقي هنا، وستنتقلين إليه تلقائيًا</p></div>`;return;}
   A.innerHTML=`<div class="item"><div class="q">الاسم الثلاثي <small style="font-weight:700;color:#4B5578">كما تريدينه في الشهادة</small></div><input class="in" id="hn" maxlength="60" value="${esc(store('hd_name')||me())}" style="margin-top:8px">
    <div class="q" style="margin-top:12px">المدرسة</div><input class="in" id="hsc" maxlength="80" value="${esc(store('hd_school')||'')}" style="margin-top:8px">

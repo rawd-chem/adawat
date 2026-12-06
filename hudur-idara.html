@@ -48,11 +48,12 @@ td.tk{text-align:center;font-weight:800;color:var(--te)}
 <header><div><h1>لوحة الحضور والشواهد</h1><small>خاصة بالمدرِّبة، لا ترسلي رابطها للمعلمات</small></div><small id="conn">…</small></header>
 <div class="road"></div>
 <main>
-<div class="tabs"><button class="tab on" data-t="h">✅ الحضور</button><button class="tab" data-t="s">📸 الشواهد</button></div>
+<div class="tabs"><button class="tab on" data-t="h">✅ الحضور</button><button class="tab" data-t="s">📸 الشواهد</button><button class="tab" data-t="t">⭐ التقييم</button></div>
 <div id="pH">
  <div class="card"><h2>فتح التسجيل وإغلاقه</h2><div class="ctrl" id="ctrl"></div><div class="status" id="st"></div></div>
  <div class="card"><h2>قائمة الحاضرات</h2><div class="chips" id="chips"></div><div id="dls"></div><div id="tbl"></div></div>
 </div>
+<div id="pT" style="display:none"><div class="card"><h2>تقييم الورش</h2><div class="chips" id="tchips"></div><div id="tbody"></div></div></div>
 <div id="pS" style="display:none"><div class="card"><h2>تطبيقات المعلمات <span id="sc" style="color:var(--mut);font-size:15px"></span></h2><div class="ev" id="ev"></div></div></div>
 </main>
 <div id="zoom"><img></div>
@@ -69,7 +70,7 @@ const norm=s=>String(s||'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replac
 const sec=x=>(x&&x.seconds)||0;
 const tm=x=>{const s=sec(x);if(!s)return '';const d=new Date(s*1000);return d.toLocaleString('ar-SA-u-nu-arab',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});};
 let H=[], cur='', sel='w1', S=[], selSet=false;
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('pH').style.display=b.dataset.t==='h'?'':'none';document.getElementById('pS').style.display=b.dataset.t==='s'?'':'none';});
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('pH').style.display=b.dataset.t==='h'?'':'none';document.getElementById('pS').style.display=b.dataset.t==='s'?'':'none';document.getElementById('pT').style.display=b.dataset.t==='t'?'':'none';});
 async function setCtrl(w){if(!db)return;try{await db.collection(COL_C).add({k:'c',w,at:TS()});}catch(e){alert('تعذّر الحفظ، تأكدي من الإنترنت');}}
 function drawCtrl(){
   document.getElementById('ctrl').innerHTML=Object.entries(WS).map(([k,w])=>`<div class="wsb${cur===k?' live':''}" style="background:${w.c}"><b>${w.n}. ${w.t}</b><span>${cur===k?'🟢 التسجيل مفتوح الآن':'مغلق'}</span><button data-w="${cur===k?'':k}">${cur===k?'أغلقي التسجيل':'افتحي التسجيل'}</button></div>`).join('');
@@ -101,5 +102,23 @@ if(db){
   db.collection(COL_H).where('k','==','h').onSnapshot(q=>{H=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>WS[x.w]);drawH();});
   db.collection(COL_S).where('k','==','s').onSnapshot(q=>{S=q.docs.map(d=>({id:d.id,...d.data()}));drawS();});
 }
-drawCtrl();drawH();drawS();
+const EQ=['وضوح أهداف الورشة','ارتباط المحتوى بما أحتاجه في صفي','أسلوب المدرِّبة في العرض والتفاعل','إمكانية تطبيق ما تعلّمته في حصصي','تنظيم الورشة ووقتها','تقييمي العام للورشة'];
+let T=[],tsel='w1';
+function tUniq(w){const m=new Map();T.filter(x=>x.w===w).sort((a,b)=>sec(a.at)-sec(b.at)).forEach(x=>m.set(norm(x.name)||x.id,x));return [...m.values()];}
+function drawT(){const C=document.getElementById('tchips');if(!C)return;
+  C.innerHTML=Object.entries(WS).map(([k,w])=>`<button class="chip${tsel===k?' on':''}" data-k="${k}" style="${tsel===k?'background:'+w.c+';color:#fff;border-color:'+w.c:''}">${w.n}. ${w.t} · ${tUniq(k).length}</button>`).join('');
+  C.querySelectorAll('button').forEach(b=>b.onclick=()=>{tsel=b.dataset.k;drawT();});
+  const L=tUniq(tsel),c=WS[tsel].c,B=document.getElementById('tbody');
+  if(!L.length){B.innerHTML='<div class="empty">لا توجد تقييمات لهذه الورشة بعد</div>';return;}
+  const av=EQ.map((_,i)=>L.reduce((a,x)=>a+((x.r||[])[i]||0),0)/L.length);
+  const all=av.reduce((a,b)=>a+b,0)/av.length;
+  B.innerHTML=`<div style="text-align:center;margin:8px 0 14px"><b style="font-size:46px;color:${c}">${all.toFixed(1)}</b><span style="font-weight:800;color:var(--mut)"> من ٥ · ${L.length} معلمة · ${Math.round(all/5*100)}%</span></div>`+
+   EQ.map((q,i)=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span>${q}</span><span style="color:${c}">${av[i].toFixed(1)}</span></div><div style="height:12px;background:#EEE6D6;border-radius:99px;overflow:hidden;margin-top:4px"><i style="display:block;height:100%;width:${av[i]/5*100}%;background:${c};border-radius:99px"></i></div></div>`).join('')+
+   `<button class="chip" id="tdl" style="margin:12px 0">⬇️ تنزيل التقييمات Excel</button>`+
+   `<h2 style="font-size:17px;margin-top:6px">ما أفادهن</h2>`+(L.filter(x=>x.best).map(x=>`<p style="background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px">${esc(x.best)} <small style="color:var(--mut)">· ${esc(x.name)}</small></p>`).join('')||'<div class="empty">—</div>')+
+   `<h2 style="font-size:17px;margin-top:10px">الاقتراحات</h2>`+(L.filter(x=>x.sugg).map(x=>`<p style="background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px">${esc(x.sugg)} <small style="color:var(--mut)">· ${esc(x.name)}</small></p>`).join('')||'<div class="empty">—</div>');
+  document.getElementById('tdl').onclick=()=>{const rows=[['الاسم','المدرسة',...EQ,'ما أفادها','اقتراح']].concat(L.map(x=>[x.name,x.school,...EQ.map((_,i)=>(x.r||[])[i]||''),x.best||'',x.sugg||'']));
+    const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='تقييم-'+WS[tsel].t+'.csv';a.click();};}
+if(db){db.collection('warsha_taqyim').where('k','==','t').onSnapshot(q=>{T=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>WS[x.w]);drawT();});}
+drawCtrl();drawH();drawS();drawT();
 </script></body></html>

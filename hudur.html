@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>حضور الورش · سلسلة من البذرة إلى الحصاد</title>
+<title>شاركي تطبيقك · سلسلة من البذرة إلى الحصاد</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -80,7 +80,7 @@ footer{text-align:center;color:#8C90A8;font-size:13px;font-weight:700;padding:10
 </style></head><body>
 <header><div class="stars"><i style="left:8%;top:20%"></i><i style="left:18%;top:62%"></i><i style="left:30%;top:14%"></i><i style="left:46%;top:40%"></i><i style="left:62%;top:18%"></i><i style="left:74%;top:58%"></i><i style="left:88%;top:26%"></i><i style="left:94%;top:64%"></i><i style="left:55%;top:70%"></i></div><h1>سلسلة من البذرة <em>إلى الحصاد</em></h1><small>ورش المعلمات · أ. عبير حمود الخماش</small>
 <svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M0 60 L0 34 Q100 10 200 30 T400 22 L400 60Z" fill="#EEF4FF"/><path d="M0 36 Q100 12 200 32 T400 24" fill="none" stroke="#E0A21B" stroke-width="2.5" stroke-dasharray="7 7"/></svg></header>
-<div class="tabs"><button class="tab on" data-t="att"><span class="tn">١</span><span class="ti">✅</span><span class="tt">تسجيل الحضور</span><span class="ts">في كل ورشة</span></button><button class="tab" data-t="ev"><span class="tn">٢</span><span class="ti">📸</span><span class="tt">شاركي تطبيقك</span><span class="ts">بعد التطبيق مع طالباتك</span></button></div>
+<div class="tabs" style="display:none"><button class="tab on" data-t="att"><span class="tn">١</span><span class="ti">✅</span><span class="tt">تسجيل الحضور</span><span class="ts">في كل ورشة</span></button><button class="tab" data-t="ev"><span class="tn">٢</span><span class="ti">📸</span><span class="tt">شاركي تطبيقك</span><span class="ts">بعد التطبيق مع طالباتك</span></button></div>
 <main id="main"></main>
 <footer>تصميم وإعداد: المعلمة عبير الخماش — مجمع الفيضة التعليمي</footer>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -96,7 +96,7 @@ const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Err
 const ls={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const me=()=>({name:ls.g('hd_name')||'',school:ls.g('hd_school')||'',phone:ls.g('hd_phone')||''});
-let tab=location.hash==='#shawahid'?'ev':'att', cur='', ctrlReady=false, again=false;
+let tab='ev', cur='', ctrlReady=false, again=false;
 function confetti(){const cs=['#E0A21B','#0B7A70','#5238C9','#C4412B','#FFB92E'];for(let i=0;i<70;i++){const d=document.createElement('div');d.className='conf';d.style.left=Math.random()*100+'vw';d.style.background=cs[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+'s';d.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),3800);}}
 document.querySelectorAll('.tab').forEach(b=>{b.onclick=()=>{tab=b.dataset.t;history.replaceState(null,'',tab==='ev'?'#shawahid':'#');draw();};});
 function draw(){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));tab==='att'?drawAtt():drawEv();}

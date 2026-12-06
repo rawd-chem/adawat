@@ -342,7 +342,7 @@ td .del{border:none;background:#FFF0EC;color:var(--coral);border-radius:8px;padd
 .pp .q .tf{display:inline-block;margin-inline-start:10px;border:2px solid #FF6B57;border-radius:8px;width:56px;height:26px;vertical-align:middle}
 .pp .q .op{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.pp .q .op>span{background:#fff;border:1.5px solid #E8E1D4;border-radius:10px;padding:7px 12px;font-size:16px;font-weight:700}
 .pp .q .op b{color:var(--ac);margin-left:6px}
-.pp .q .ln{height:30px;border-bottom:1.5px solid #C9CEDC}
+.pp .q .ln{height:32px;border-bottom:1.5px solid #9AA3BC}.pp:before{content:'';position:absolute;top:12px;left:12px;right:12px;bottom:12px;border:2px solid #141B3D;border-radius:14px;pointer-events:none}
 .pp.cmp .ban{padding:12px 20px;border-radius:16px}.pp.cmp .ban h1{font-size:24px}.pp.cmp .inf{margin:8px 0 4px}.pp.cmp .inf div{padding:6px 10px}.pp.cmp .ins{margin-bottom:6px}
 .pp.cmp .q{padding:7px 12px;margin-bottom:6px;gap:10px;border-radius:12px}.pp.cmp .q .n{flex-basis:30px;height:30px;font-size:16px}.pp.cmp .q .t{font-size:17px;line-height:1.45}
 .pp.cmp .q .op{gap:5px;margin-top:4px}.pp.cmp .q .op>span{padding:4px 10px;font-size:15px}.pp .q .op.op4{grid-template-columns:repeat(4,1fr)}.pp.cmp .q .ln{height:24px}.pp.cmp .q .tlp,.pp.cmp .q .wh{margin-top:4px}.pp.cmp .dbx{height:105px!important}
@@ -938,7 +938,7 @@ function TWO(){const e=document.getElementById('two'); return !!(e&&e.checked);}
 function CMP(){const e=document.getElementById('cmp'); return !!(e&&e.checked);}
 const SHORTOPTS=o=>o.length===4&&o.every(x=>String(x).length<=18);
 function run(t,o={}){const SZ=Math.round((o.sz||28)*(TWO()?1.3:1)); return `<w:r><w:rPr><w:rFonts w:ascii="Tajawal" w:hAnsi="Tajawal" w:cs="Tajawal"/>${o.b?'<w:b/><w:bCs/>':''}${o.c?`<w:color w:val="${o.c}"/>`:''}<w:sz w:val="${SZ}"/><w:szCs w:val="${SZ}"/><w:rtl/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;}
-function para(runs,o={}){return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.br?'<w:pageBreakBefore/>':''}${o.bd?`<w:pBdr><w:bottom w:val="single" w:sz="${o.bdsz||12}" w:space="1" w:color="${o.bd}"/></w:pBdr>`:''}<w:bidi/><w:spacing w:before="${o.before||0}" w:after="${o.after||0}" w:line="${o.line||276}" w:lineRule="auto"/>${o.center?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`;}
+function para(runs,o={}){return `<w:p><w:pPr>${o.keep?'<w:keepNext/>':''}${o.br?'<w:pageBreakBefore/>':''}${o.bd?`<w:pBdr><w:bottom w:val="single" w:sz="${o.bdsz||12}" w:space="1" w:color="${o.bd}"/>${o.btw?`<w:between w:val="single" w:sz="${o.bdsz||12}" w:space="1" w:color="${o.bd}"/>`:''}</w:pBdr>`:''}<w:bidi/><w:spacing w:before="${o.before||0}" w:after="${o.after||0}" w:line="${o.line||276}" w:lineRule="auto"/>${o.center?'<w:jc w:val="center"/>':''}</w:pPr>${runs}</w:p>`;}
 const NOB='<w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/>';
 function bord(c,sz){return ['top','left','bottom','right','insideH','insideV'].map(k=>`<w:${k} w:val="single" w:sz="${sz||6}" w:space="0" w:color="${c}"/>`).join('');}
 function cell(content,w,o={}){return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${o.span?`<w:gridSpan w:val="${o.span}"/>`:''}${o.bd?`<w:tcBorders>${o.bd}</w:tcBorders>`:''}${o.fill?`<w:shd w:val="clear" w:color="auto" w:fill="${o.fill}"/>`:''}<w:tcMar><w:top w:w="${o.pad??90}" w:type="dxa"/><w:left w:w="${o.padx??140}" w:type="dxa"/><w:bottom w:w="${o.pad??90}" w:type="dxa"/><w:right w:w="${o.padx??140}" w:type="dxa"/></w:tcMar><w:vAlign w:val="${o.v||'center'}"/></w:tcPr>${content}</w:tc>`;}
@@ -968,7 +968,7 @@ function docxSheet(D,first){
       const rows=[]; for(let k=0;k<P.opts.length;k+=2) rows.push(oc(P.opts[k],k)+(P.opts[k+1]!==undefined?oc(P.opts[k+1],k+1):cell(para(''),ow,{})));
       inner+=tbl(rows,[ow,ow],{spacing:C?20:30})+gap(C?20:40);}
     }
-    if(P.type==='short'){ const bf=C?110:200; inner+=para(run(' ',{sz:26}),{bd:'BFC5D6',bdsz:6,before:bf})+para(run(' ',{sz:26}),{bd:'BFC5D6',bdsz:6,before:bf,after:C?30:60}); }
+    if(P.type==='short'){ const bf=C?150:230, nl=C?2:3; for(let k=0;k<nl;k++) inner+=para(run(' ',{sz:26}),{bd:'9AA3BC',bdsz:8,btw:1,before:bf,after:k===nl-1?(C?30:60):0}); }
     if(P.type==='draw'){ inner=para(run('✎ ارسمي لتتذكري',{b:1,sz:22,c:'7B61FF'}),{after:40})+inner+tbl([cell(para(' ')+para(' ')+para(' ')+para(' ')+para(' ')+para(' '),W-760-500,{bd:bord('B9A6F5',12),fill:'FFFFFF'})],[W-760-500])+gap(40); }
     if(w) inner+=para(run('◆ أي قاعدة أو مفهوم سأستخدم؟ ',{sz:22,c:'5B6180'})+run('________________________',{sz:22,c:'BFC5D6'}),{before:80});
     if(tl) inner+=para(run('○ ',{b:1,sz:26,c:'14B8AA'})+run('أعرفها      ',{sz:22,c:'5B6180'})+run('○ ',{b:1,sz:26,c:'E0A21B'})+run('مترددة      ',{sz:22,c:'5B6180'})+run('○ ',{b:1,sz:26,c:'FF6B57'})+run('لا أعرفها',{sz:22,c:'5B6180'}),{before:80});
@@ -999,7 +999,7 @@ function docxExit(D,first){
 function buildDocx(){
   if(!DOCS.length) mix(); let b='';
   DOCS.forEach((D,i)=>{b+=D.kind==='exit'?docxExit(D,i===0):docxSheet(D,i===0);});
-  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/><w:bidi/></w:sectPr></w:body></w:document>`;
+  const doc=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${b}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720" w:header="400" w:footer="400" w:gutter="0"/><w:pgBorders w:offsetFrom="page"><w:top w:val="single" w:sz="12" w:space="18" w:color="141B3D"/><w:left w:val="single" w:sz="12" w:space="18" w:color="141B3D"/><w:bottom w:val="single" w:sz="12" w:space="18" w:color="141B3D"/><w:right w:val="single" w:sz="12" w:space="18" w:color="141B3D"/></w:pgBorders><w:bidi/></w:sectPr></w:body></w:document>`;
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
   const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
   const styles=X+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Tajawal" w:hAnsi="Tajawal" w:eastAsia="Tajawal" w:cs="Tajawal"/><w:sz w:val="28"/><w:szCs w:val="28"/><w:lang w:val="ar-SA" w:bidi="ar-SA"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:bidi/><w:spacing w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
@@ -1033,7 +1033,7 @@ function pdfQ(r,i,w){const P=parseQ(r.q);const [ac,tn]=PAC[i%4];
   let t=supH(bidiP(esc(P.stem))).replace(/(\.{4,}|…{2,}|_{3,}|ـ{4,})/g,'<span class="blank"></span>'); if(P.tf) t+='<span class="tf"></span>';
   let h=`<div class="q" style="--ac:${ac};--tn:${tn}"><div class="n">${i+1}</div><div class="b"><div class="t">${t}</div>`;
   if(P.opts.length) h+='<div class="op'+(CMP()&&SHORTOPTS(P.opts)?' op4':'')+'">'+P.opts.map((o,k)=>`<span><b>${LET[k]||k+1})</b>${supH(bidiP(esc(o)))}</span>`).join('')+'</div>';
-  if(P.type==='short') h+='<div class="ln"></div><div class="ln"></div>';
+  if(P.type==='short') h+='<div class="ln"></div>'.repeat(CMP()?2:3);
   if(P.type==='draw') h+='<div class="dbx" style="border:2.5px dashed #B9A6F5;border-radius:14px;height:150px;margin-top:8px;background:#fff"></div>';
   if(w) h+='<div class="wh">◆ أي قاعدة أو مفهوم سأستخدم؟ <i>&nbsp;</i></div>';
   if($('tl').checked) h+='<div class="tlp"><span><i style="border-color:#14B8AA"></i>أعرفها</span><span><i style="border-color:#E0A21B"></i>مترددة</span><span><i style="border-color:#FF6B57"></i>لا أعرفها</span></div>';

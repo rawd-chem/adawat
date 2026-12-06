@@ -144,7 +144,9 @@ textarea{min-height:76px;resize:vertical}
 .evc .ei i{color:#8aa;font-style:normal;font-size:12px;padding:30px 0}
 .pgbox{border:2.2px solid #0f5c63;outline:1px solid #c9a24b;outline-offset:-6px;padding:7mm 8mm;margin-bottom:14px;border-radius:3px}
 .stampbox{display:flex;justify-content:flex-end;margin-top:6px;min-height:20px}.stampbox img{height:96px}
-@media print{@page{size:A4;margin:9mm}.top,footer,.rbar{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}.rep{border:0;max-width:none;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}.rep .pg2{}.pgbox{height:278mm;overflow:hidden;margin:0;break-after:page}.pgbox:last-child{break-after:auto}.rep tr.ln td{height:19px;padding:1px 9px}.rep td,.rep th{padding:2px 9px}.rep .hd img{height:66px!important}.rep .hd{margin-bottom:8px;padding-bottom:6px}.stampbox img{height:66px}.pgbox{padding:5mm 8mm}.evc .ei img{max-height:104px}.evc .ei{padding:5px}.rep .ev{margin-top:8px}}
+.ev.one{grid-template-columns:1fr}.ev .evc:last-child:nth-child(odd){grid-column:1/-1}.ev.one .evc .ei img{max-height:330px}
+@media screen and (max-width:700px){.rep{padding:8px 6px;border:0}.pgbox{padding:10px 9px}.rep table{font-size:13px}.rep .lb{width:23%}.rep td.gb{font-size:14px!important}.rep .hd div{font-size:12px}.rep td,.rep th{padding:5px 6px}.ev{grid-template-columns:1fr}.evc .ei img{max-height:340px}}
+@media print{@page{size:A4;margin:9mm}.top,footer,.rbar{display:none!important}body{background:#fff}.wrap{padding:0;max-width:none}.rep{border:0;max-width:none;padding:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}tr{break-inside:avoid}.rep .pg2{}.pgbox{height:278mm;overflow:hidden;margin:0;break-after:page}.pgbox:last-child{break-after:auto}.rep tr.ln td{height:27px;padding:3px 9px}.rep td,.rep th{padding:5px 9px}.rep .hd img{height:66px!important}.rep .hd{margin-bottom:8px;padding-bottom:6px}.stampbox img{height:92px}.pgbox{padding:5mm 8mm}.evc .ei img{max-height:104px}.evc .ei{padding:5px}.rep .ev{margin-top:8px}.ev.one .evc .ei img{max-height:236px}.ev.one{gap:8px}}
 #lb{position:fixed;inset:0;background:rgba(5,15,28,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
 #lb.on{display:flex}
 #lb img{max-width:100%;max-height:100%;border-radius:10px}
@@ -298,9 +300,9 @@ function viewReport(S){
     var im=''; if(ev&&ev.imgs&&ev.imgs.length){ ev.imgs.forEach(function(x){ im+='<img src="'+x+'" alt="">'; }); } else im='<i>—</i>';
     evArr.push('<div class="evc"><div class="eh">الحلقة '+(i+1)+': '+esc(L.t)+'<small>تاريخ التطبيق: '+esc(dt)+'</small></div><div class="ei">'+im+'</div></div>');
   });
-  var evPages=''; for(var q=0;q<evArr.length;q+=10){ evPages+='<div class="pgbox"><table><tr><td class="gb">شواهد التطبيق'+(q?' (تابع)':'')+'</td></tr></table><div class="ev">'+evArr.slice(q,q+10).join('')+'</div></div>'; }
+  var evPages=''; for(var q=0;q<evArr.length;q+=10){ evPages+='<div class="pgbox"><table><tr><td class="gb">شواهد التطبيق'+(q?' (تابع)':'')+'</td></tr></table><div class="ev'+(evArr.length<=3?' one':'')+'">'+evArr.slice(q,q+10).join('')+'</div></div>'; }
   var dd=new Date(last||Date.now());
-  var goals=GOALS[S.id]||[]; var gr=''; for(var g=0;g<Math.max(5,goals.length);g++) gr+='<tr class="ln"><td>'+(goals[g]?esc((g+1)+'. '+goals[g]):'&nbsp;')+'</td></tr>';
+  var goals=GOALS[S.id]||[]; var gr=''; for(var g=0;g<Math.max(1,goals.length);g++) gr+='<tr class="ln"><td>'+(goals[g]?esc((g+1)+'. '+goals[g]):'&nbsp;')+'</td></tr>';
   var res=['أتمّت المعلمة '+n+' حلقات من أصل '+n+' حلقات في سلسلة '+S.name+'.','طبّقت المهارات عمليًا على جوالها وأرفقت شاهد التطبيق (صورة الشاشة) لكل حلقة.','نفّذت المهام المطلوبة في نهاية كل حلقة، وتوثيقها في الصفحة التالية.'];
   var rr=''; res.forEach(function(x,i){ rr+='<tr class="ln"><td>'+esc((i+1)+'. '+x)+'</td></tr>'; });
   var r=el('div',{'class':'rep'});

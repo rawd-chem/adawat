@@ -69,7 +69,7 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const norm=s=>String(s||'').replace(/[إأآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[ً-ْـ]/g,'').replace(/\s+/g,' ').trim();
 const sec=x=>(x&&x.seconds)||0;
 const tm=x=>{const s=sec(x);if(!s)return '';const d=new Date(s*1000);return d.toLocaleString('ar-SA-u-nu-arab',{weekday:'short',hour:'numeric',minute:'2-digit',timeZone:'Asia/Riyadh'});};
-let H=[], cur='', sel='w1', S=[], selSet=false;
+let H=[], cur='', sel='w1', S=[], selSet=false, HID=new Set(), HRAW=[], TRAW=[], T=[], tsel='w1';
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('pH').style.display=b.dataset.t==='h'?'':'none';document.getElementById('pS').style.display=b.dataset.t==='s'?'':'none';document.getElementById('pT').style.display=b.dataset.t==='t'?'':'none';});
 async function setCtrl(w){if(!db)return;try{await db.collection(COL_C).add({k:'c',w,at:TS()});}catch(e){alert('تعذّر الحفظ، تأكدي من الإنترنت');}}
 function drawCtrl(){
@@ -77,6 +77,10 @@ function drawCtrl(){
   document.querySelectorAll('#ctrl button').forEach(b=>b.onclick=()=>setCtrl(b.dataset.w));
   document.getElementById('st').textContent=cur?`المعلمات يرين الآن: ${WS[cur].t}`:'التسجيل مغلق لكل الورش.';
 }
+function applyHid(){H=HRAW.filter(x=>!HID.has(x.id));T=TRAW.filter(x=>!HID.has(x.id));drawH();if(typeof drawT==='function')drawT();}
+async function hideRow(w,name){const k=norm(name);if(!confirm('حذف «'+name+'» من حضور هذه الورشة وتقييمها؟'))return;
+  const ids=[...HRAW.filter(x=>x.w===w&&norm(x.name)===k),...TRAW.filter(x=>x.w===w&&norm(x.name)===k)].map(x=>x.id);
+  try{for(const id of ids)await db.collection('warsha_hidden').add({k:'x',id,w,name,at:TS()});}catch(e){alert('تعذّر الحذف، تأكدي من الإنترنت');}}
 function uniq(w){const seen=new Set(),out=[];H.filter(x=>x.w===w).sort((a,b)=>sec(a.at)-sec(b.at)).forEach(x=>{const k=norm(x.name);if(seen.has(k))return;seen.add(k);out.push(x);});return out;}
 function drawH(){
   document.getElementById('chips').innerHTML=Object.entries(WS).map(([k,w])=>`<button class="chip${sel===k?' on':''}" data-w="${k}" style="${sel===k?'background:'+w.c:''}">${w.n}. ${w.t} · ${uniq(k).length}</button>`).join('')+`<button class="chip${sel==='all'?' on':''}" data-w="all" style="${sel==='all'?'background:#0E1A3A':''}">كل السلسلة · ${allRows().length}</button>`;
@@ -85,7 +89,8 @@ function drawH(){
   document.getElementById('dl').onclick=download;
   const T=document.getElementById('tbl');
   if(sel==='all'){const R=allRows();T.innerHTML=R.length?`<table><tr><th>#</th><th>الاسم</th><th>المدرسة</th>${Object.values(WS).map(w=>`<th>${w.n}</th>`).join('')}<th>عدد الورش</th></tr>${R.map((r,i)=>`<tr><td>${i+1}</td><td>${esc(r.name)}</td><td>${esc(r.school)}</td>${Object.keys(WS).map(k=>`<td class="tk">${r[k]?'✓':''}</td>`).join('')}<td class="tk">${r.n}</td></tr>`).join('')}</table>`:'<div class="empty">لا يوجد حضور بعد.</div>';return;}
-  const L=uniq(sel);T.innerHTML=L.length?`<table><tr><th>#</th><th>الاسم</th><th>المدرسة</th><th>وقت التسجيل</th></tr>${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.school)}</td><td>${tm(x.at)}</td></tr>`).join('')}</table>`:'<div class="empty">لا يوجد حضور في هذه الورشة بعد.</div>';
+  const L=uniq(sel);T.innerHTML=L.length?`<table><tr><th>#</th><th>الاسم</th><th>المدرسة</th><th>وقت التسجيل</th><th></th></tr>${L.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.school)}</td><td>${tm(x.at)}</td><td style="text-align:center"><button class="del" data-n="${esc(x.name)}" title="حذف" style="border:0;background:#FDECEA;color:#C4412B;border-radius:10px;padding:5px 10px;font-weight:800;cursor:pointer">🗑 حذف</button></td></tr>`).join('')}</table>`:'<div class="empty">لا يوجد حضور في هذه الورشة بعد.</div>';
+  T.querySelectorAll('.del').forEach(b=>b.onclick=()=>hideRow(sel,b.dataset.n));
 }
 function allRows(){const m=new Map();Object.keys(WS).forEach(k=>uniq(k).forEach(x=>{const key=norm(x.name);if(!m.has(key))m.set(key,{name:x.name,school:x.school,phone:x.phone,n:0});const r=m.get(key);if(!r[k]){r[k]=1;r.n++;}if(x.phone)r.phone=x.phone;if(x.school)r.school=x.school;}));return [...m.values()].sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name,'ar'));}
 function download(){let rows;if(sel==='all'){rows=[['الاسم','المدرسة',...Object.values(WS).map(w=>w.t),'عدد الورش']].concat(allRows().map(r=>[r.name,r.school,...Object.keys(WS).map(k=>r[k]?'حضرت':''),r.n]));}
@@ -99,11 +104,12 @@ function drawS(){const g={};S.forEach(x=>{(g[x.batch]=g[x.batch]||[]).push(x);})
 document.getElementById('zoom').onclick=()=>{document.getElementById('zoom').style.display='none';};
 if(db){
   db.collection(COL_C).where('k','==','c').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=sec(x.at)||9e12;if(!last||t>=last.t)last={t,w:x.w||''};});cur=last?last.w:'';if(!selSet&&cur){sel=cur;selSet=true;drawH();}drawCtrl();document.getElementById('conn').textContent='🟢 متصلة';},()=>{document.getElementById('conn').textContent='🔴 تعذّر الاتصال';});
-  db.collection(COL_H).where('k','==','h').onSnapshot(q=>{H=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>WS[x.w]);drawH();});
+  db.collection(COL_H).where('k','==','h').onSnapshot(q=>{HRAW=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>WS[x.w]);applyHid();});
+  db.collection('warsha_hidden').where('k','==','x').onSnapshot(q=>{HID=new Set(q.docs.map(d=>d.data().id));applyHid();});
   db.collection(COL_S).where('k','==','s').onSnapshot(q=>{S=q.docs.map(d=>({id:d.id,...d.data()}));drawS();});
 }
 const EQ=['وضوح أهداف الورشة','ارتباط المحتوى بما أحتاجه في صفي','أسلوب المدرِّبة في العرض والتفاعل','إمكانية تطبيق ما تعلّمته في حصصي','تنظيم الورشة ووقتها','تقييمي العام للورشة'];
-let T=[],tsel='w1';
+
 function tUniq(w){const m=new Map();T.filter(x=>x.w===w).sort((a,b)=>sec(a.at)-sec(b.at)).forEach(x=>m.set(norm(x.name)||x.id,x));return [...m.values()];}
 function drawT(){const C=document.getElementById('tchips');if(!C)return;
   C.innerHTML=Object.entries(WS).map(([k,w])=>`<button class="chip${tsel===k?' on':''}" data-k="${k}" style="${tsel===k?'background:'+w.c+';color:#fff;border-color:'+w.c:''}">${w.n}. ${w.t} · ${tUniq(k).length}</button>`).join('');
@@ -119,6 +125,6 @@ function drawT(){const C=document.getElementById('tchips');if(!C)return;
    `<h2 style="font-size:17px;margin-top:10px">الاقتراحات</h2>`+(L.filter(x=>x.sugg).map(x=>`<p style="background:#fff;border-radius:12px;padding:8px 12px;margin:6px 0;font-size:15px">${esc(x.sugg)} <small style="color:var(--mut)">· ${esc(x.name)}</small></p>`).join('')||'<div class="empty">—</div>');
   document.getElementById('tdl').onclick=()=>{const rows=[['الاسم','المدرسة',...EQ,'ما أفادها','اقتراح']].concat(L.map(x=>[x.name,x.school,...EQ.map((_,i)=>(x.r||[])[i]||''),x.best||'',x.sugg||'']));
     const csv='﻿'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='تقييم-'+WS[tsel].t+'.csv';a.click();};}
-if(db){db.collection('warsha_taqyim').where('k','==','t').onSnapshot(q=>{T=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>WS[x.w]);drawT();});}
+if(db){db.collection('warsha_taqyim').where('k','==','t').onSnapshot(q=>{TRAW=q.docs.map(d=>({id:d.id,...d.data()})).filter(x=>WS[x.w]);applyHid();});}
 drawCtrl();drawH();drawS();drawT();
 </script></body></html>

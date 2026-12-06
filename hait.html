@@ -163,7 +163,7 @@ const SEC={
   ['كيف كانت الورشة؟',null,null,[{k:'😍',l:'😍',c:'#C4412B',big:1},{k:'🤩',l:'🤩',c:'#5238C9',big:1},{k:'🙂',l:'🙂',c:'#0B7A70',big:1},{k:'🤔',l:'🤔',c:'#E0A21B',big:1}]]]},
  att:{t:'✅ الحضور',c:'#0B7A70',kind:'att',h:'سجّلي حضوركِ',p:'اسمكِ الثلاثي كما تريدينه في الشهادة، ثم اضغطي «حضرتُ»، ثم قيّمي الورشة.'}
 };
-const WSH='w2',COLH='warsha_hudur';let ctrlTab=null,adminOpen=false;
+let HID=new Set();const WSH='w2',COLH='warsha_hudur';let ctrlTab=null,adminOpen=false;
 const within=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('t')),ms))]);
 const ORDER=Object.keys(SEC);
 const qs=new URLSearchParams(location.search);
@@ -271,13 +271,14 @@ function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
 function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e=/^[0-9]+$/.test(d.t)?'🙋‍♀️':'✏️';else if(s.kind==='notes')e='🚀';else if(s.kind==='att')e='✅';else e='☁️';float(e);});}
 function render(){tabs();head();ask();if(unsub)unsub();docs=[];seen=null;shown=new Set();$('view').innerHTML='';
  if(!db){$('view').innerHTML='<div class="empty">تعذّر الاتصال بالحائط، تأكدي من الإنترنت</div>';return;}
- const sec=cur;unsub=(SEC[sec].kind==='att'?db.collection(COLH).where('k','==','h'):db.collection(COL).where('s','==',KEY(sec))).onSnapshot(q=>{if(sec!==cur)return;const all=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>SEC[sec].kind!=='att'||d.w===WSH);
+ const sec=cur;unsub=(SEC[sec].kind==='att'?db.collection(COLH).where('k','==','h'):db.collection(COL).where('s','==',KEY(sec))).onSnapshot(q=>{if(sec!==cur)return;const all=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>SEC[sec].kind!=='att'||(d.w===WSH&&!HID.has(d.id)));
   const ids=new Set(all.map(d=>d.id));const fresh=seen?all.filter(d=>!seen.has(d.id)):[];const gone=seen?[...seen].some(x=>!ids.has(x)):false;const first=seen===null;fxNew(fresh);seen=ids;docs=all;view();if(!SCREEN&&(gone||first)&&SEC[cur].kind!=='cloud'&&SEC[cur].kind!=='notes'&&SEC[cur].kind!=='att')ask();},()=>{$('view').innerHTML='<div class="empty">تعذّر تحميل الحائط</div>';});}
 // participants follow the presenter's screen
 let lastCtrl=null;
 if(!SCREEN&&db){db.collection(COL).where('s','==','r'+DAY+'_ctrl').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e9;if(!last||t>=last.t)last={t,k:x.t,id:d.id};});
  const prev=ctrlTab;ctrlTab=last?last.k:null;if(last&&last.id!==lastCtrl){lastCtrl=last.id;if(SEC[last.k]&&last.k!==cur)go(last.k,false);}if(prev!==ctrlTab&&cur==='att')ask();},()=>{});}
 if(!SCREEN&&db){db.collection('warsha_ctrl').where('k','==','c').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e12;if(!last||t>=last.t)last={t,w:x.w||''};});const o=adminOpen;adminOpen=!!last&&last.w===WSH;if(o!==adminOpen&&cur==='att')ask();},()=>{});}
+if(db){db.collection('warsha_hidden').where('k','==','x').onSnapshot(q=>{HID=new Set(q.docs.map(d=>d.data().id));if(SEC[cur]&&SEC[cur].kind==='att'){docs=docs.filter(d=>!HID.has(d.id));if(SCREEN)view();}},()=>{});}
 async function del(ids){if(!db)return;try{for(let i=0;i<ids.length;i+=400){const b=db.batch();ids.slice(i,i+400).forEach(id=>b.delete(db.collection(COL).doc(id)));await b.commit();}}catch(e){alert('تعذّر الحذف، تأكدي من الإنترنت');}}
 $('wipe').onclick=()=>{if(SEC[cur].kind==='att'){alert('الحضور لا يُمسح من هنا. إدارته من لوحة الحضور.');return;}const n=docs.length;if(!n){alert('لا توجد نتائج في هذا التمرين');return;}if(confirm('مسح كل نتائج «'+SEC[cur].t+'» لليوم؟ ('+n+')'))del(docs.map(d=>d.id));};
 $('rev').onclick=()=>{const on=document.body.classList.toggle('reveal');$('rev').textContent=on?'🙈 إخفاء الإجابات':'👁️ إظهار الإجابات';};

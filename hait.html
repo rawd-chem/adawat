@@ -44,6 +44,10 @@ textarea{min-height:84px;resize:vertical}
 .send{margin-top:10px;width:100%;border:0;border-radius:16px;padding:13px;color:#fff;font-weight:800;font-size:18px;cursor:pointer}
 .send:disabled{opacity:.6}
 .msg{margin-top:8px;font-weight:700;font-size:14px;min-height:18px}
+.dqs{display:flex;flex-direction:column;gap:8px}.dq{border:2px solid var(--c);background:#fff;color:#1D2750;border-radius:14px;padding:10px 12px;text-align:right;font:700 17px Tajawal,sans-serif;cursor:pointer;display:flex;flex-direction:column;gap:2px}.dq small{color:var(--c);font-weight:800;font-size:13px}.dq.on{background:var(--c);color:#fff}.dq.on small{color:#fff}
+.dex{margin-top:10px;background:#ECE8FF;border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.7;color:#3A2E8F}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip2{border:0;background:#5238C9;color:#fff;border-radius:999px;padding:7px 14px;font:800 15px Tajawal,sans-serif;cursor:pointer}
+.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:12px;align-items:start}.dhd{color:#fff;border-radius:16px;padding:10px 14px;font-weight:800;font-size:18px;line-height:1.5;margin-bottom:10px;display:flex;flex-direction:column}.dhd small{font-size:13px;opacity:.9}body.screen .dhd{font-size:24px}
 .grid{columns:260px;column-gap:14px;margin-top:14px}
 .note{break-inside:avoid;margin-bottom:14px;border-radius:18px;padding:14px 16px;border:2px solid var(--line);position:relative}.nw{animation:pop .45s ease both}
 .note .who{font-size:13px;font-weight:800;margin-bottom:6px}
@@ -134,6 +138,8 @@ const CASEQ=[
  ['تحفظ أسماء أجزاء الخلية، ولا تعرف وظيفة كل جزء.',[['حفظ أسماء أجزاء الخلية','ربط كل عضية بوظيفتها','رسم الخلية',1],['أن تفهم درس الخلية جيدًا','أن تحب العلوم','تربط ٤ من ٥ عضيات بوظائفها خلال أسبوع',2],['بطاقات المفاهيم + الاسترجاع المتباعد','نسخ الدرس من الكتاب','إعادة شرح الدرس كاملًا بالطريقة نفسها',0]]],
  ['تقرأ النص بطلاقة، ولا تستطيع تحديد فكرته الرئيسة.',[['القراءة بطلاقة','ضعف عام في القراءة','استنتاج الفكرة الرئيسة',2],['تحدد الفكرة الرئيسة في ٣ من ٤ فقرات خلال ٣ أسابيع','أن تفهم النصوص جيدًا','أن تحب القراءة',0],['قراءة النص بصوت مرتفع مرات أكثر','الخرائط الذهنية + التعلم بالأقران','نسخ النص من الكتاب',1]]]];
 const BL=[SKL,GOL,STR];
+const DQ=[['رياضيات','احسبي: ٣ × ٤','#C4412B'],['علوم','ما وظيفة الميتوكندريا؟','#B5532A'],['لغتي','ما الفكرة الرئيسة للنص؟','#8F5F00']];
+const STARTS=['ماذا لو…؟','قارني بين…','صمّمي…','برّري…','اقترحي…'];let DSEL=0;
 const SEC={
  open:{t:'توقّعات وآمال',c:'#E0A21B',kind:'cloud',h:'توقّعاتك وآمالك',p:'كلمة أو كلمتان فقط، وتتجمّع إجابات الجميع سحابةً على الشاشة ☁️'},
  p1:{t:'لمن الخطة؟',c:'#C4412B',kind:'poll',opts:TYPE,h:'تمرين ١: لمن الخطة؟',p:'اضغطي لكل حالة: علاجية، أو إثرائية، أو متابعة صفية. ضغطة واحدة لكل حالة.',items:[
@@ -156,9 +162,9 @@ const SEC={
   ['أن تفهم الطالبة درس الخلية جيدًا.',['أمنية']],
   ['أن تشارك الطالبة أكثر في الحصة.',['أمنية']]]},
  cases:{t:'شخّصي الحالة',c:'#C4412B',kind:'cases',h:'تمرين ٤: شخّصي الحالة',p:'اختاري الحالة الأقرب لمادتك، ثم املئي الفراغات الثلاثة بضغطة على الإجابة.'},
- chal:{t:'تحديات إثرائية',c:'#5238C9',kind:'notes',h:'تمرين ٥: تحدّيك',p:'سطر واحد يكفي: التحدّي الذي صعدتِ به. وأعطي ❤️ لأجمل تحدٍّ.',ph:'التحدّي: …'},
+ chal:{t:'طوّري السؤال',c:'#5238C9',kind:'dev',h:'تمرين ٥: طوّري السؤال',p:'اختاري سؤالًا مباشرًا، وحوّليه إلى سؤال إثرائي يحتاج تفكيرًا أعمق. وأعطي ❤️ لأجمل سؤال.'},
  exit:{t:'بطاقة الخروج',c:'#0B7A70',kind:'poll',h:'بطاقة الخروج',p:'ضغطتان فقط، وشكرًا لحضورك 🌷',items:[
-  ['أول خطوة ستطبقينها هذا الأسبوع:',null,null,[{k:'تشخيص',l:'🔍 التشخيص الدقيق',c:'#C4412B'},{k:'هدف',l:'🎯 هدف يُقاس',c:'#0B7A70'},{k:'تحدي',l:'🚀 تحدٍّ إثرائي',c:'#5238C9'},{k:'مساعد',l:'🗺️ مساعد الخطط',c:'#E0A21B'}]],
+  ['أول خطوة ستطبقينها هذا الأسبوع:',null,null,[{k:'تشخيص',l:'🔍 التشخيص الدقيق',c:'#C4412B'},{k:'هدف',l:'🎯 هدف يُقاس',c:'#0B7A70'},{k:'تحدي',l:'🚀 سؤال إثرائي',c:'#5238C9'},{k:'مساعد',l:'🗺️ مساعد الخطط',c:'#E0A21B'}]],
   ['كيف كانت الورشة؟',null,null,[{k:'😍',l:'😍',c:'#C4412B',big:1},{k:'🤩',l:'🤩',c:'#5238C9',big:1},{k:'🙂',l:'🙂',c:'#0B7A70',big:1},{k:'🤔',l:'🤔',c:'#E0A21B',big:1}]]]},
  att:{t:'✅ الحضور',c:'#0B7A70',kind:'att',h:'سجّلي حضوركِ',p:'اسمكِ الثلاثي كما تريدينه في الشهادة، ثم اضغطي «حضرتُ»، ثم قيّمي الورشة.'}
 };
@@ -221,6 +227,14 @@ function ask(){const s=SEC[cur];const A=$('ask');A.innerHTML='';
  if(s.kind==='cloud'){A.innerHTML=`<div class="item"><div class="q">ماذا تتوقعين أن تتعلمي؟</div><input class="in" id="ft" maxlength="25" placeholder="كلمة أو كلمتان…" style="margin-top:8px"><div class="q" style="margin-top:12px">وماذا تأملين؟</div><input class="in" id="ft2" maxlength="25" placeholder="كلمة أو كلمتان…" style="margin-top:8px"><button class="send" id="fs" style="background:${s.c}">أرسلي إلى الحائط</button><div class="msg" id="fm"></div></div>`;
   $('fs').onclick=async e=>{const t=$('ft').value.trim(),t2=$('ft2').value.trim();if(!t&&!t2){$('fm').textContent='اكتبي كلمة أولًا';return;}
    $('fs').disabled=true;try{await add({t,t2,who:me()});$('ft').value='';$('ft2').value='';$('fm').style.color=s.c;$('fm').textContent='وصلت ✓';confetti(e.clientX,e.clientY,s.c);}catch(_){$('fm').style.color='#C4412B';$('fm').textContent='لم تُرسل، حاولي مرة ثانية';}$('fs').disabled=false;};return;}
+ if(s.kind==='dev'){A.innerHTML=`<div class="item"><div class="q" style="margin-bottom:8px">١. اختاري سؤالًا مباشرًا:</div><div class="dqs">${DQ.map((q,i)=>`<button class="dq${DSEL===i?' on':''}" data-i="${i}" style="--c:${q[2]}"><small>${q[0]}</small>«${q[1]}»</button>`).join('')}</div>
+  <div class="dex"><b>مثال:</b> «عدّدي حالات المادة الثلاث» ← «لماذا نستطيع ضغط الهواء في المحقنة ولا نستطيع ضغط الماء؟»</div>
+  <div class="q" style="margin:12px 0 6px">٢. ابدئي بإحدى البدايات، ثم أكملي سؤالكِ:</div><div class="chips">${STARTS.map(t=>`<button class="chip2" data-t="${t}">${t}</button>`).join('')}</div>
+  <textarea id="ft" maxlength="220" placeholder="سؤالي الإثرائي: …" style="margin-top:8px"></textarea><button class="send" id="fs" style="background:${s.c}">أرسلي إلى الحائط</button><div class="msg" id="fm"></div></div>`;
+  A.querySelectorAll('.dq').forEach(b=>b.onclick=()=>{DSEL=+b.dataset.i;A.querySelectorAll('.dq').forEach(x=>x.classList.toggle('on',x===b));});
+  A.querySelectorAll('.chip2').forEach(b=>b.onclick=()=>{const T=$('ft');const st=b.dataset.t.replace('…؟','').replace('…','');if(!T.value.trim())T.value=st+' ';else T.value=T.value.replace(/\s*$/,' ')+st+' ';T.focus();T.setSelectionRange(T.value.length,T.value.length);});
+  $('fs').onclick=async e=>{const t=$('ft').value.trim();if(!t||t.split(' ').length<3){$('fm').textContent='اكتبي سؤالكِ المطوّر أولًا';return;}$('fs').disabled=true;
+   try{await add({t,t2:String(DSEL),who:me()});$('ft').value='';$('fm').style.color=s.c;$('fm').textContent='وصل سؤالكِ ✓ أرسلي غيره إن شئتِ';confetti(e.clientX,e.clientY,s.c);}catch(_){$('fm').style.color='#C4412B';$('fm').textContent='لم يُرسل، حاولي مرة ثانية';}$('fs').disabled=false;};return;}
  if(s.kind==='notes'){A.innerHTML=`<div class="item"><textarea id="ft" maxlength="220" placeholder="${s.ph}"></textarea><button class="send" id="fs" style="background:${s.c}">أرسلي إلى الحائط</button><div class="msg" id="fm"></div></div>`;
   $('fs').onclick=async e=>{const t=$('ft').value.trim();if(!t){$('fm').textContent='اكتبي تحدّيك أولًا';return;}$('fs').disabled=true;
    try{await add({t,who:me()});$('ft').value='';$('fm').style.color=s.c;$('fm').textContent='وصل تحدّيك ✓';confetti(e.clientX,e.clientY,s.c);}catch(_){$('fm').style.color='#C4412B';$('fm').textContent='لم يُرسل، حاولي مرة ثانية';}$('fs').disabled=false;};return;}
@@ -250,6 +264,14 @@ function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
  if(s.kind==='cloud'){V.innerHTML=`<div class="cnt live">${n?AR(n)+' مشاركة':''}</div><div class="clouds"><div><h3>ماذا تتوقعين أن تتعلمي؟</h3>${cloud('t')}</div><div><h3>وماذا تأملين؟</h3>${cloud('t2')}</div></div>`;
   if(SCREEN)V.querySelectorAll('.cloud span[data-k]').forEach(sp=>sp.onclick=()=>{const f=sp.dataset.f,k=sp.dataset.k;const ids=docs.filter(d=>{const w=(d[f]||'').replace(/[،,.؟?!:؛"«»]/g,' ').replace(/\s+/g,' ').trim();return w&&w.split(' ').map(norm).join(' ')===k;}).map(d=>d.id);
    if(ids.length&&confirm('حذف «'+sp.textContent+'» من السحابة؟ ('+ids.length+')'))del(ids);});return;}
+ if(s.kind==='dev'){if(!n){V.innerHTML='<div class="empty">الحائط ينتظر أول سؤال مطوّر ✨</div>';return;}const liked=JSON.parse(store('wall_likes')||'[]');
+  const col=i=>{const L=docs.filter(d=>String(d.t2||0)===String(i)).sort((a,b)=>(b.likes||0)-(a.likes||0));const q=DQ[i];
+   return `<div class="dcol"><div class="dhd" style="background:${q[2]}"><small>${q[0]} — ${L.length?AR(L.length)+' ✍️':'لا أسئلة بعد'}</small>«${q[1]}»</div>${L.map(d=>`<div class="note${shown.has(d.id)?'':' nw'}" style="background:${['#FFE6DF','#DDF4F0','#ECE8FF','#FFF1CF'][hs(d.id)%4]}"><button class="x" data-id="${d.id}" title="حذف">✕</button>${d.who?`<div class="who" style="color:${q[2]}">${esc(d.who)}</div>`:''}<div class="tx">${esc(d.t)}</div><div class="ft"><button class="heart${liked.includes(d.id)?' on':''}" data-id="${d.id}">❤️ ${AR(d.likes||0)}</button></div></div>`).join('')||'<div class="empty" style="padding:14px">—</div>'}</div>`;};
+  V.innerHTML=`<div class="cnt">${n===1?'سؤال مطوّر واحد':n===2?'سؤالان مطوّران':n<=10?AR(n)+' أسئلة مطوّرة':AR(n)+' سؤالًا مطوّرًا'} · الأكثر ❤️ في الأعلى</div><div class="dcols">${DQ.map((_,i)=>col(i)).join('')}</div>`;
+  docs.forEach(d=>shown.add(d.id));
+  V.querySelectorAll('.x').forEach(b=>b.onclick=()=>{if(confirm('حذف هذا السؤال؟'))del([b.dataset.id]);});
+  V.querySelectorAll('.heart').forEach(b=>b.onclick=e=>{const id=b.dataset.id,L=JSON.parse(store('wall_likes')||'[]'),on=L.includes(id);
+   db.collection(COL).doc(id).update({likes:firebase.firestore.FieldValue.increment(on?-1:1)}).catch(()=>{});store('wall_likes',JSON.stringify(on?L.filter(x=>x!==id):[...L,id]));if(!on)confetti(e.clientX,e.clientY,'#C4412B');});return;}
  if(s.kind==='notes'){if(!n){V.innerHTML='<div class="empty">الحائط ينتظر أول تحدٍّ ✨</div>';return;}const liked=JSON.parse(store('wall_likes')||'[]');
   const sorted=[...docs].sort((a,b)=>(b.likes||0)-(a.likes||0));
   V.innerHTML=`<div class="cnt">${AR(n)} تحدٍّ · الأكثر ❤️ في الأعلى</div><div class="grid">${sorted.map((d,i)=>`<div class="note${shown.has(d.id)?'':' nw'}" style="background:${['#FFE6DF','#DDF4F0','#ECE8FF','#FFF1CF'][hs(d.id)%4]}"><button class="x" data-id="${d.id}" title="حذف">✕</button>${d.who?`<div class="who" style="color:${s.c}">${esc(d.who)}</div>`:''}<div class="tx">${esc(d.t)}</div><div class="ft"><button class="heart${liked.includes(d.id)?' on':''}" data-id="${d.id}">❤️ ${AR(d.likes||0)}</button></div></div>`).join('')}</div>`;
@@ -275,11 +297,11 @@ function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
   V.innerHTML=`<div class="live">${leg}<div class="pgrid">${s.items.map((it,i)=>{const opts=it[3]||s.opts;const tot=opts.reduce((a,o)=>a+(cnt[i+'|'+o.k]||0),0);
    const ok=it[1]&&!(it[3]&&!it[3][0].big)?`<div class="ok" style="color:${s.c}">✓ ${it[2]||it[1].map(k=>opts.find(o=>o.k===k).l).join(' + ')}</div>`:'';
    return `<div class="item"><div class="q"><span class="n" style="background:${s.c}">${AR(i+1)}</span><span>${esc(it[0])}</span></div>${it[3]&&!it[3][0].big?`<div class="orows">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;const good=it[1]&&it[1].includes(o.k);return `<div class="orow${good?' good':''}"><span class="ol">${esc(o.l)}</span><span class="ob"><i style="width:${tot?Math.round(c/tot*100):0}%;background:${o.c}"></i></span><b>${AR(c)}</b></div>`;}).join('')}</div>`:`<div class="bar">${opts.map(o=>{const c=cnt[i+'|'+o.k]||0;return `<div style="flex-grow:${tot?c:0};background:${o.c}">${c?(o.big?o.l+' ':'')+AR(c):''}</div>`;}).join('')}</div>`}${ok}</div>`;}).join('')}</div></div>`;}}
-function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e=/^[0-9]+$/.test(d.t)?'🙋‍♀️':'✏️';else if(s.kind==='notes')e='🚀';else if(s.kind==='att')e='✅';else e='☁️';float(e);});}
+function fxNew(list){if(!SCREEN||seen===null)return;const s=SEC[cur];list.forEach(d=>{let e='✨';if(s.kind==='poll'){const it=s.items[+d.t];const o=it&&(it[3]||s.opts).find(x=>x.k===d.t2);e=o&&o.big?o.l:['⭐','✨','💫','🌟'][hs(d.id)%4];}else if(s.kind==='cases')e=/^[0-9]+$/.test(d.t)?'🙋‍♀️':'✏️';else if(s.kind==='notes'||s.kind==='dev')e='🚀';else if(s.kind==='att')e='✅';else e='☁️';float(e);});}
 function render(){tabs();head();ask();if(unsub)unsub();docs=[];seen=null;shown=new Set();$('view').innerHTML='';
  if(!db){$('view').innerHTML='<div class="empty">تعذّر الاتصال بالحائط، تأكدي من الإنترنت</div>';return;}
  const sec=cur;unsub=(SEC[sec].kind==='att'?db.collection(COLH).where('k','==','h'):db.collection(COL).where('s','==',KEY(sec))).onSnapshot(q=>{if(sec!==cur)return;const all=q.docs.map(d=>({id:d.id,...d.data()})).filter(d=>SEC[sec].kind!=='att'||(d.w===WSH&&!HID.has(d.id)));
-  const ids=new Set(all.map(d=>d.id));const fresh=seen?all.filter(d=>!seen.has(d.id)):[];const gone=seen?[...seen].some(x=>!ids.has(x)):false;const first=seen===null;fxNew(fresh);seen=ids;docs=all;view();if(!SCREEN&&(gone||first)&&SEC[cur].kind!=='cloud'&&SEC[cur].kind!=='notes'&&SEC[cur].kind!=='att')ask();},()=>{$('view').innerHTML='<div class="empty">تعذّر تحميل الحائط</div>';});}
+  const ids=new Set(all.map(d=>d.id));const fresh=seen?all.filter(d=>!seen.has(d.id)):[];const gone=seen?[...seen].some(x=>!ids.has(x)):false;const first=seen===null;fxNew(fresh);seen=ids;docs=all;view();if(!SCREEN&&(gone||first)&&SEC[cur].kind!=='cloud'&&SEC[cur].kind!=='notes'&&SEC[cur].kind!=='dev'&&SEC[cur].kind!=='att')ask();},()=>{$('view').innerHTML='<div class="empty">تعذّر تحميل الحائط</div>';});}
 // participants follow the presenter's screen
 let lastCtrl=null;
 if(!SCREEN&&db){db.collection(COL).where('s','==','r'+DAY+'_ctrl').onSnapshot(q=>{let last=null;q.docs.forEach(d=>{const x=d.data();const t=(x.at&&x.at.seconds)||9e9;if(!last||t>=last.t)last={t,k:x.t,id:d.id};});

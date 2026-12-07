@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مساعد الاسترجاع · سلسلة الفيديوهات</title>
+<title>أدوات المساعد · فيديوهات قصيرة للمعلمات</title>
 <style>
 @font-face{font-family:'Tajawal';font-weight:400;font-display:swap;src:url(fonts/tajawal-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:'Tajawal';font-weight:400;font-display:swap;src:url(fonts/tajawal-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:'Tajawal';font-weight:700;font-display:swap;src:url(fonts/tajawal-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:'Tajawal';font-weight:700;font-display:swap;src:url(fonts/tajawal-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}@font-face{font-family:'Tajawal';font-weight:800;font-display:swap;src:url(fonts/tajawal-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+FB50-FDFF,U+FE70-FEFF}@font-face{font-family:'Tajawal';font-weight:800;font-display:swap;src:url(fonts/tajawal-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
 *{box-sizing:border-box;margin:0;padding:0}body{font-family:'Tajawal',sans-serif;background:#F5F8FC;color:#123D66;line-height:1.6}
@@ -30,11 +30,30 @@ footer{background:#123D66;color:#DCE8F5;border-top:5px solid #F2B33D;padding:18p
 .share .ic{font-size:58px;flex:none}.share h2{font-weight:800;font-size:22px}.share p{margin:4px 0 12px;font-size:15.5px;color:#33496B}
 .share a{display:inline-block;background:linear-gradient(135deg,#22356E,#0E1A3A);color:#fff;font-weight:800;font-size:17px;border-radius:40px;padding:10px 24px;text-decoration:none}
 .share small{display:block;margin-top:10px;font-size:13.5px;color:#33496B}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px}
+.tb{font-family:inherit;text-align:right;background:#fff;border:2px solid #DCE4F2;border-radius:16px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:2px;color:#123D66;position:relative}
+.tb .tn{width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:4px}
+.tb .tt{font-weight:800;font-size:14.5px;line-height:1.35}.tb .ts{font-size:12.5px;color:#6B7C99}
+.tb.on{border-color:var(--c);box-shadow:0 8px 20px rgba(18,61,102,.12)}.tb.on .ts{color:var(--c);font-weight:700}
+.tb:not([data-t="1"]){opacity:.85}
+@media (max-width:640px){.tabs{grid-template-columns:repeat(2,1fr)}}
+.ptitle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:22px}.sb{background:var(--c);color:#fff;font-weight:800;border-radius:30px;padding:4px 14px;font-size:14px}.pk{color:#6B7C99;font-weight:700;font-size:15px}
+.ptitle+.tool{margin-top:12px}
+.soon{margin-top:24px;background:#fff;border-radius:22px;padding:34px 24px;text-align:center;border:2px dashed #C9D7F5}
+.soon .si{font-size:64px}.soon .sb{display:inline-block;margin-top:8px}.soon h2{font-weight:800;font-size:24px;margin-top:10px}.soon p{color:#33496B;margin:8px auto 0;max-width:520px}
+.lock{display:inline-block;margin-top:16px;background:#EEF3FB;color:#123D66;font-weight:700;border-radius:30px;padding:8px 18px}
 </style></head><body>
-<header><div class="wrap"><div class="kick">ملحق ورشة «لماذا تنسى الطالبات؟»</div><h1>مساعد الاسترجاع<br>في خمس حلقات قصيرة</h1>
-<div class="badges"><span class="badge">🧩 الأداة رقم ١</span><span class="badge o">من تصميم المعلمة عبير الخماش</span></div>
-<p>لمن حضرت الورشة ولمن فاتها: شاهدي الحلقات هنا، ثم افتحي الأداة وجرّبيها في حصتك.</p></div></header>
+<header><div class="wrap"><div class="kick">سلسلة ورش «من البذرة إلى الحصاد»</div><h1>أدوات المساعد<br>في فيديوهات قصيرة</h1>
+<div class="badges"><span class="badge">🧩 أدوات مجانية للمعلمات</span><span class="badge o">من تصميم المعلمة عبير الخماش</span></div>
+<p>لمن حضرت الورش ولمن فاتتها: اختاري الأداة، وشاهدي حلقاتها، ثم جرّبيها في حصتك.</p></div></header>
 <main class="wrap">
+<nav class="tabs" id="tabs">
+<button class="tb on" data-t="1" style="--c:#14B8AA"><span class="tn">١</span><span class="tt">مساعد الاسترجاع</span><span class="ts">٥ حلقات</span></button>
+<button class="tb" data-t="2" style="--c:#C4412B"><span class="tn">٢</span><span class="tt">مساعد الخطط العلاجية والإثرائية</span><span class="ts">قريبًا</span></button>
+<button class="tb" data-t="3" style="--c:#5238C9"><span class="tn">٣</span><span class="tt">مساعد المراجعة النهائية</span><span class="ts">قريبًا</span></button>
+<button class="tb" data-t="4" style="--c:#B07800"><span class="tn">٤</span><span class="tt">مساعد قوالب الاختبارات</span><span class="ts">قريبًا</span></button>
+</nav>
+<section class="panel" id="t1"><div class="ptitle"><span class="sb" style="--c:#14B8AA">الأداة رقم ١</span><span class="pk">ملحق ورشة «لماذا تنسى الطالبات؟»</span></div>
 <section class="tool"><img src="data:image/png;base64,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" alt="رمز رابط مساعد الاسترجاع"><div><h2>🧩 مساعد الاسترجاع</h2>
 <p>أداة مجانية تعمل من الجوال أو الحاسب، فيها بنوك أسئلة جاهزة من الكتب، وتجهّز لكِ أنشطة الاسترجاع في دقيقة.</p>
 <a class="btn" href="istirjaa.html" target="_blank" rel="noopener">افتحي الأداة ◀</a><div class="by">الأداة رقم ١ · تصميم المعلمة عبير الخماش</div></div></section>
@@ -49,6 +68,13 @@ footer{background:#123D66;color:#DCE8F5;border-top:5px solid #F2B33D;padding:18p
 <p>أرسلي صورة من استخدامكِ لمساعد الاسترجاع مع طالباتكِ، وسطرًا عن تجربتكِ.</p>
 <a href="hudur.html#shawahid" target="_blank" rel="noopener">شاركي تطبيقكِ ◀</a><small>🔒 بدون وجوه الطالبات ولا أسمائهن: صوّري الورقة أو الشاشة فقط.</small></div></section>
 <div class="tip">💡 ابدئي بالحلقة التعريفية، ثم طبّقي «الاسترجاع 1-1-1» في حصتك القادمة.</div>
+</section>
+<section class="panel" id="t2" hidden><div class="soon" style="--c:#C4412B"><div class="si">🗺️</div><span class="sb">الأداة رقم ٢</span><h2>مساعد الخطط العلاجية والإثرائية</h2><p>اختاري الدروس، واحصلي على خطة علاجية أو إثرائية جاهزة للطباعة، أسئلتها من المنهج نفسه.</p>
+<div class="lock">🔒 حلقاتها قريبًا، بعد ورشة «خارطة الطريق»</div></div></section>
+<section class="panel" id="t3" hidden><div class="soon" style="--c:#5238C9"><div class="si">📚</div><span class="sb">الأداة رقم ٣</span><h2>مساعد المراجعة النهائية</h2><p>خطة مراجعة واختبار تجريبي في دقيقة، مع ورقة مراجعة شاملة ومفتاح الحل.</p>
+<div class="lock">🔒 حلقاتها قريبًا، بعد ورشة «الحصاد»</div></div></section>
+<section class="panel" id="t4" hidden><div class="soon" style="--c:#B07800"><div class="si">📝</div><span class="sb">الأداة رقم ٤</span><h2>مساعد قوالب الاختبارات</h2><p>اختاري أنواع الأسئلة وأعدادها، ثم نزّلي ملف Word جاهزًا، أو حوّليه إلى اختبار إلكتروني.</p>
+<div class="lock">🔒 حلقاتها قريبًا</div></div></section>
 </main>
 <footer>تصميم وإعداد: المعلمة عبير الخماش · مجمع الفيضة التعليمي</footer>
 <div class="modal" id="m"><button class="x" id="x" aria-label="إغلاق">✕</button><div class="box" id="bx"></div></div>
@@ -58,4 +84,9 @@ function close(){m.classList.remove('on');bx.innerHTML='';}
 document.getElementById('x').onclick=close;m.onclick=e=>{if(e.target===m)close();};document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
 document.querySelectorAll('.player').forEach(p=>p.addEventListener('click',()=>{
 bx.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/'+p.dataset.id+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="فيديو"></iframe>';m.classList.add('on');}));
-</script></body></html>
+</script><script>
+function showT(n){document.querySelectorAll('.tb').forEach(b=>b.classList.toggle('on',b.dataset.t==n));document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!=='t'+n);}
+document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{showT(b.dataset.t);history.replaceState(null,'','#'+b.dataset.t);});
+function fromHash(){const h=location.hash.slice(1);if(['1','2','3','4'].includes(h))showT(h);}fromHash();addEventListener('hashchange',fromHash);
+</script>
+</body></html>

@@ -62,6 +62,14 @@ textarea{min-height:84px;resize:vertical}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-left:5px}
 .ok{display:none;margin-top:6px;font-weight:800;font-size:15px}
 body.reveal .ok{display:block}.orows{display:flex;flex-direction:column;gap:5px;margin-top:8px}.orow{display:grid;grid-template-columns:1fr 120px 34px;gap:8px;align-items:center;font-size:15px;font-weight:700}.orow .ob{height:16px;background:#EFE8D6;border-radius:8px;overflow:hidden;display:block}.orow .ob i{display:block;height:100%;transition:width .6s}body.reveal .orow.good .ol{color:#0B7A70}body.reveal .orow.good .ol:after{content:' ✓'}body.screen .orow{font-size:19px;grid-template-columns:1fr 200px 40px}body.screen .orow .ob{height:22px}.brows{margin-top:10px;display:flex;flex-direction:column;gap:4px}.brow{display:flex;justify-content:space-between;background:rgba(255,255,255,.16);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:700}body.screen .brow{font-size:17px}body.reveal .brow .ans{display:none}body.reveal .brow .ok{display:inline!important;margin:0;color:#fff}
+.cdet{display:none}body.screen.reveal .cdet{display:block}body.screen.reveal .ccol.live,body.screen.reveal .ccnt{display:none!important}
+.ctabs{display:flex;gap:10px;justify-content:center;margin-bottom:12px}.ctabs button{border:0;border-radius:999px;padding:8px 22px;font:800 20px Tajawal,sans-serif;color:#fff;opacity:.45;cursor:pointer}.ctabs button.on{opacity:1;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.cdq{background:#fff;border:3px solid;border-radius:18px;padding:12px 18px;font-size:26px;font-weight:800;line-height:1.5;margin-bottom:12px;text-align:center}
+.cdg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.cdb{background:#fff;border-radius:16px;padding:12px;border:2px solid var(--line)}
+.cdb h4{font-size:22px;margin:0 0 4px}.cdb .sc{font-size:16px;font-weight:800;color:#4B5578;margin-bottom:8px}
+.cdo{border-radius:12px;padding:8px 10px;margin-bottom:8px;background:#F4F1EA}.cdo .l{font-size:19px;font-weight:700;line-height:1.45}
+.cdo .r{display:flex;align-items:center;gap:8px;margin-top:6px}.cdo .ob{flex:1;height:14px;background:#E6DFCC;border-radius:7px;overflow:hidden}.cdo .ob i{display:block;height:100%;background:#A8A08A;transition:width .6s}
+.cdo .r b{font-size:20px;min-width:28px;text-align:center}.cdo.good{background:#DDF4EC;outline:3px solid #0B7A70}.cdo.good .l:before{content:'✓ ';color:#0B7A70;font-weight:800}.cdo.good .ob i{background:#0B7A70}
 .ccol{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .ccard{border-radius:18px;padding:12px;color:#fff;min-height:120px}
 .ccard .t{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:20px}
@@ -235,6 +243,7 @@ function cloud(f){const m={};docs.forEach(d=>{const w=(d[f]||'').replace(/[،,.�
  let arr=Object.values(m).sort((a,b)=>b.n-a.n||hs(a.w)-hs(b.w));const mx=arr[0]?arr[0].n:1;const mid=[];arr.forEach((o,i)=>{i%2?mid.push(o):mid.unshift(o);});
  const cols=['#C4412B','#0B7A70','#5238C9','#E0A21B','#0E1A3A'];const base=SCREEN?26:17,span=SCREEN?52:26;
  return mid.length?`<div class="cloud">${mid.map(o=>`<span data-f="${f}" data-k="${esc(o.k)}" title="اضغطي للحذف" style="white-space:nowrap;font-size:${base+Math.round(((o.n/mx)*0.75+(hs(o.w)%4)/14)*span)}px;color:${cols[hs(o.w)%cols.length]}">${esc(o.w)}</span>`).join('')}</div>`:'<div class="cloud" style="color:#8a8fa3">بانتظار الإجابات…</div>';}
+let CSEL=1;
 function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
  if(s.kind==='att'){const sn=new Set(),L=[];[...docs].sort((a,b)=>((a.at&&a.at.seconds)||9e12)-((b.at&&b.at.seconds)||9e12)).forEach(d=>{const k=(d.name||'').replace(/\s+/g,' ').trim();if(!k||sn.has(k))return;sn.add(k);L.push(d);});
   V.innerHTML=`<div class="live"><div class="attn"><b style="color:${s.c}">${AR(L.length)}</b><span>معلمة سجّلت حضورها ✅</span></div><div class="attl">${L.map(d=>`<span>${esc(d.name)}</span>`).join('')}</div></div>`;return;}
@@ -250,9 +259,16 @@ function view(){const s=SEC[cur];const V=$('view');const n=docs.length;
    db.collection(COL).doc(id).update({likes:firebase.firestore.FieldValue.increment(on?-1:1)}).catch(()=>{});store('wall_likes',JSON.stringify(on?L.filter(x=>x!==id):[...L,id]));if(!on)confetti(e.clientX,e.clientY,'#C4412B');});return;}
  if(s.kind==='cases'){const picks=docs.filter(d=>/^[0-9]+$/.test(d.t));const by2={};picks.forEach(d=>{(by2[d.t]=by2[d.t]||[]).push(d);});
   const ans={};docs.filter(d=>d.t[0]==='c').forEach(d=>{const k=d.t;(ans[k]=ans[k]||[]).push(d.t2);});
-  V.innerHTML=`<div class="cnt live">${picks.length?AR(picks.length)+' معلمة اختارت حالتها':''}</div><div class="ccol live">${CASES.map((c,i)=>{const P=by2[String(i+1)]||[];
+  const NW=n=>n===1?'معلمة واحدة':n===2?'معلمتان':n<=10?AR(n)+' معلمات':AR(n)+' معلمة';
+  const ci=CSEL-1,CC=CASES[ci],CQ=CASEQ[ci],cP=(by2[String(CSEL)]||[]).length;
+  const det=`<div class="cdet"><div class="ctabs">${CASES.map((c,i)=>`<button class="${i===ci?'on':''}" data-c="${i+1}" style="background:${c[2]}">${AR(i+1)} ${c[0]} <small style="font-weight:700">(${(by2[String(i+1)]||[]).length?NW((by2[String(i+1)]||[]).length):'لا أحد'})</small></button>`).join('')}</div>
+   <div class="cdq" style="border-color:${CC[2]}"><span style="color:${CC[2]}">${CC[1]}:</span> «${CQ[0]}»</div>
+   <div class="cdg">${CQ[1].map((bl,b)=>{const A=ans['c'+CSEL+'_'+b]||[];const tot=A.length;const ok=A.filter(x=>+x===bl[3]).length;
+    return `<div class="cdb"><h4 style="color:${CC[2]}">${BL[b]}</h4><div class="sc">${tot?'أصابت '+AR(ok)+' من '+AR(tot):'لا إجابات بعد'}</div>${bl.slice(0,3).map((o,k)=>{const c=A.filter(x=>+x===k).length;return `<div class="cdo${k===bl[3]?' good':''}"><div class="l">${esc(o)}</div><div class="r"><span class="ob"><i style="width:${tot?Math.round(c/tot*100):0}%"></i></span><b>${AR(c)}</b></div></div>`;}).join('')}</div>`;}).join('')}</div></div>`;
+  V.innerHTML=det+`<div class="cnt live ccnt">${picks.length?NW(picks.length)+' اخترن حالاتهن':''}</div><div class="ccol live">${CASES.map((c,i)=>{const P=by2[String(i+1)]||[];
    const rows=CASEQ[i][1].map((bl,b)=>{const A=ans['c'+(i+1)+'_'+b]||[];const ok=A.filter(x=>+x===bl[3]).length;return `<div class="brow"><span>${['المهارة','الهدف','الاستراتيجية'][b]}</span><b class="ans">${A.length?'✎ '+AR(A.length):'—'}</b><b class="ok" style="display:none">${A.length?'✓ '+AR(ok)+'/'+AR(A.length):'—'}</b></div>`;}).join('');
    return `<div class="ccard" style="background:${c[2]}"><div class="t"><span>${AR(i+1)} ${c[0]}</span><span class="c">${AR(P.length)}</span></div><div class="names">${P.filter(d=>d.who).map(d=>`<span data-id="${d.id}" title="اضغطي للحذف">${esc(d.who)}</span>`).join('')}</div><div class="brows">${rows}</div></div>`;}).join('')}</div>`;
+  V.querySelectorAll('.ctabs button').forEach(b=>b.onclick=()=>{CSEL=+b.dataset.c;view();});
   if(SCREEN)V.querySelectorAll('.names span[data-id]').forEach(sp=>sp.onclick=()=>{if(confirm('حذف اختيار «'+sp.textContent+'»؟'))del([sp.dataset.id]);});return;}
  if(s.kind==='poll'){const cnt={};docs.forEach(d=>{const k=d.t+'|'+d.t2;cnt[k]=(cnt[k]||0)+1;});const voters=new Set(docs.map(d=>d.who||d.id)).size;
   const leg=s.opts?`<div class="legend">${s.opts.map(o=>`<span><i style="background:${o.c}"></i>${o.l}</span>`).join('')}</div>`:'';

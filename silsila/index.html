@@ -91,7 +91,9 @@ p.subsec{color:var(--mute);margin-bottom:16px}
 .lay{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;margin-top:6px}
 @media(max-width:820px){.lay{grid-template-columns:1fr}}
 .vbox{background:#0b2238;border-radius:26px;overflow:hidden;position:sticky;top:76px;align-self:start}
-@media(max-width:820px){.vbox{position:static}}
+@media(max-width:820px){.vbox{position:static;width:min(100%,calc(58vh*9/16));margin:0 auto}.vbox video{aspect-ratio:9/16;object-fit:cover}}
+.below{display:none}
+@media(max-width:820px){.below{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px auto 4px;padding:10px 14px;background:#fff7e0;border:1px solid #f0d58a;border-radius:14px;color:#6b4a00;font-weight:800;font-size:14px;text-align:center;cursor:pointer}}
 .intro{margin:18px 0 6px;text-align:center}.intro h2{font-size:18px;color:var(--navy);margin:0 0 10px}.intro .ifr{max-width:min(260px,70vw);margin:0 auto;border-radius:22px;overflow:hidden;background:#0b2238}.intro video{display:block;width:100%;aspect-ratio:9/16;background:#0b2238;object-fit:cover}
 .intro iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
 .vbox iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
@@ -440,6 +442,9 @@ function viewLesson(S,L){
     var pl=el('div',{'class':'pl'}); pl.appendChild(el('span',null,'سيُضاف الفيديو هنا')); ph.appendChild(pl); vb.appendChild(ph);
   }
   lay.appendChild(vb);
+  var bl=el('div',{'class':'below'},'⬇ تحت الفيديو: ما ستتعلمينه، والمهمة، وإرسال حضورك');
+  bl.addEventListener('click',function(){ var t=document.querySelector('.lt'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); });
+  lay.appendChild(bl);
 
   var side=el('div',{'class':'lt'});
   var head=el('div'); head.innerHTML='<h1>'+esc(L.t)+(ls('sl_done_'+L.id)==='1'?'<span class="done-b">✓ أنجزتِها</span>':'')+'</h1><div class="m">الحلقة '+(idx+1)+' من '+S.lessons.length+(L.dur?' • '+esc(L.dur)+' دقيقة':'')+'</div>';

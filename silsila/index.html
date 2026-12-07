@@ -91,6 +91,7 @@ p.subsec{color:var(--mute);margin-bottom:16px}
 @media(max-width:820px){.lay{grid-template-columns:1fr}}
 .vbox{background:#0b2238;border-radius:26px;overflow:hidden;position:sticky;top:76px;align-self:start}
 @media(max-width:820px){.vbox{position:static}}
+.intro{margin:18px 0 6px;text-align:center}.intro h2{font-size:18px;color:var(--navy);margin:0 0 10px}.intro .ifr{max-width:340px;margin:0 auto;border-radius:22px;overflow:hidden;background:#0b2238}.intro iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
 .vbox iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
 .ph{position:relative;cursor:default}
 .ph img{display:block;width:100%}
@@ -204,7 +205,7 @@ try{ firebase.initializeApp(CFG); db=firebase.firestore(); }catch(e){ db=null; }
 var TS=function(){ return firebase.firestore.FieldValue.serverTimestamp(); };
 
 /* ضعي معرّف فيديو يوتيوب لكل حلقة (الجزء بعد v= في الرابط) */
-var YTID={d1:'',d2:'',d3:'',d4:'',d5:'',d6:'',d7:'',d8:'',d9:'',d10:'',f1:'',f2:'',f3:''};
+var YTID={d1:'',d2:'',d3:'',d4:'',d5:'',d6:'',d7:'',d8:'',d9:'',d10:'',f1:'',f2:'',f3:'',r1:'uDJ7VmfkpZQ',r2:'e55-Y8y-MQ8',r3:'SKgBnuJbjs8',r4:'XM9b5WNEnUA'};
 
 var VIDEOS={d1:'videos/lesson1.mp4',d2:'videos/lesson2.mp4',d3:'videos/lesson3.mp4',d4:'videos/lesson4.mp4',d5:'videos/lesson5.mp4',d6:'videos/lesson6.mp4',d7:'videos/lesson7.mp4',d8:'videos/lesson8.mp4',d9:'videos/lesson9.mp4',d10:'videos/lesson10.mp4',f1:'videos/forms1.mp4',f2:'videos/forms2.mp4',f3:'videos/forms3.mp4'};
 var SERIES=[
@@ -229,13 +230,21 @@ var SERIES=[
    {id:'f2',t:'سؤال الاختيار من متعدد',dur:'0:26',learn:['كيف تكتبين نص السؤال والخيارات','كيف تحدّدين الإجابة الصحيحة','كيف تضبطين درجة السؤال'],task:'أضيفي سؤال اختيار من متعدد بثلاثة خيارات وحدّدي إجابته الصحيحة ودرجته، ثم صوّري شاشة السؤال.'},
    {id:'f3',t:'السؤال النصي وسؤال الترتيب والمعاينة',dur:'0:45',learn:['كيف تضيفين سؤالًا نصيًا إجابته كتابة','كيف تضيفين سؤال ترتيب «تصنيف»','كيف تعاينين الاختبار كما تراه الطالبة'],task:'أضيفي سؤالًا نصيًا وسؤال ترتيب، ثم افتحي المعاينة وصوّري شاشتها.'}
   ]},
+ {id:'recall',name:'مساعد الاسترجاع',tile:'م',color:'linear-gradient(135deg,#b3446b,#e0788f)',on:true,intro:'TMgkNVu-tbM',
+  desc:'أداة تبني لكِ أسئلة استرجاع لبداية الحصة، وورقة مراجعة مخلوطة وبطاقات خروج وسؤال اليوم.',
+  lessons:[
+   {id:'r1',t:'أسئلتك وبنكك',dur:'',learn:['كيف تحمّلين بنك أسئلة مادتك','كيف تضيفين أسئلتك إلى البنك','أين تظهر الأسئلة في جدول «البنك»'],task:'افتحي مساعد الاسترجاع وحمّلي بنك أسئلة مادتك، ثم صوّري شاشة البنك بعد التحميل.'},
+   {id:'r2',t:'الاسترجاع ١١١',dur:'',learn:['كيف تختارين «درس اليوم»','ما البطاقات الثلاث: الحصة السابقة وقبل أسبوع وقبل شهر','كيف تكشفين الإجابة وتغيّرين السؤال'],task:'افتحي تبويب «الاسترجاع» واختاري درس اليوم، ثم اكشفي إجابة سؤال وصوّري الشاشة.'},
+   {id:'r3',t:'اختبار الذاكرة وسؤال اليوم',dur:'',learn:['ما «اختبار الذاكرة»: اكتبي كل ما تتذكرينه عن الدرس','كيف تكشفين النقاط الأساسية بعد المؤقت','كيف تفتحين «سؤال اليوم» وتحفظينه صورة'],task:'جرّبي «اختبار الذاكرة» ثم افتحي «سؤال اليوم»، وصوّري الشاشة.'},
+   {id:'r4',t:'الورقة المخلوطة',dur:'',learn:['كيف تحدّدين الدروس التي تريدين مراجعتها','كيف تختارين المستوى ونوع الطباعة','كيف تُنشئين ورقة مراجعة مخلوطة وتحفظينها PDF'],task:'أنشئي ورقة مراجعة مخلوطة من درسين على الأقل، ثم صوّري الورقة بعد ظهورها.'}
+  ]},
  {id:'notebook',name:'NotebookLM',tile:'N',color:'linear-gradient(135deg,#143f68,#2f6fa8)',on:false,desc:'ادرسي من مصادرك بمساعدة الذكاء الاصطناعي.'},
  {id:'word',name:'Word',tile:'W',color:'linear-gradient(135deg,#2b5fb4,#5b8fe0)',on:false,desc:'تنسيق المستندات والجداول والرؤوس.'},
  {id:'ppt',name:'PowerPoint',tile:'P',color:'linear-gradient(135deg,#d1572e,#ee8a5e)',on:false,desc:'تصميم العروض وتضمين الخط في الملف.'},
  {id:'teams',name:'Teams',tile:'T',color:'linear-gradient(135deg,#5558af,#8284d4)',on:false,desc:'الاجتماعات والمهام والفصول الافتراضية.'},
  {id:'canva',name:'Canva',tile:'C',color:'linear-gradient(135deg,#119bb0,#4cc9d6)',on:false,desc:'تصميم المنشورات والعروض والأوراق.'}
 ];
-var POSTERS={d1:'posters/lesson1.jpg',d2:'posters/lesson2.jpg',d3:'posters/lesson3.jpg',d4:'posters/lesson4.jpg',d5:'posters/lesson5.jpg',d6:'posters/lesson6.jpg',d7:'posters/lesson7.jpg',d8:'posters/lesson8.jpg',d9:'posters/lesson9.jpg',d10:'posters/lesson10.jpg',f1:'posters/forms1.jpg',f2:'posters/forms2.jpg',f3:'posters/forms3.jpg'};
+var POSTERS={d1:'posters/lesson1.jpg',d2:'posters/lesson2.jpg',d3:'posters/lesson3.jpg',d4:'posters/lesson4.jpg',d5:'posters/lesson5.jpg',d6:'posters/lesson6.jpg',d7:'posters/lesson7.jpg',d8:'posters/lesson8.jpg',d9:'posters/lesson9.jpg',d10:'posters/lesson10.jpg',f1:'posters/forms1.jpg',f2:'posters/forms2.jpg',f3:'posters/forms3.jpg',r1:'https://i.ytimg.com/vi/uDJ7VmfkpZQ/hqdefault.jpg',r2:'https://i.ytimg.com/vi/e55-Y8y-MQ8/hqdefault.jpg',r3:'https://i.ytimg.com/vi/SKgBnuJbjs8/hqdefault.jpg',r4:'https://i.ytimg.com/vi/XM9b5WNEnUA/hqdefault.jpg'};
 
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function el(tag,attrs,txt){ var n=document.createElement(tag); if(attrs){ for(var k in attrs){ n.setAttribute(k,attrs[k]); } } if(txt!==undefined) n.textContent=txt; return n; }
@@ -312,7 +321,7 @@ function getEv(id){ try{ return JSON.parse(localStorage.getItem('sl_ev_'+id)||'n
 /* ============ تقرير حضور مجتمع التعلم المهني ============ */
 function hij(d){ try{ var t=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d); return /هـ/.test(t)?t:t+' هـ'; }catch(e){ return ''; } }
 function wk(d){ try{ return new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(d); }catch(e){ return ''; } }
-var GOALS={forms:['تفتح المعلمة Microsoft Forms وتنشئ اختبارًا جديدًا بعنوان واضح.','تضيف سؤال اختيار من متعدد وتحدّد إجابته الصحيحة ودرجته.','تضيف سؤالًا نصيًا وسؤال ترتيب إلى الاختبار.','تعاين الاختبار كما تراه الطالبة قبل إرساله.'],drive:['تتعرّف المعلمة على واجهة Drive وتتنقل بين تبويباتها.','ترفع الملفات من جوالها وتسمّيها بأسماء واضحة.','تنظّم ملفاتها في مجلدات وتميّزها بالألوان.','تشارك الملفات بالرابط وتضبط صلاحيات الوصول.','تبحث عن الملفات وتضيّق النتائج بنوعها.','تمسح المستندات الورقية ضوئيًا وتحفظها بصيغة PDF.','تستعيد الملفات المحذوفة من المهملات إلى مكانها.','تعيد تسمية الملفات وتميّز المهم منها بنجمة للوصول السريع.','تنسخ الملفات وتنزّلها على الجوال.','تنسخ رابط الملف وتحوّله إلى باركود QR وتحفظه صورة.']};
+var GOALS={recall:['تحمّل المعلمة بنك أسئلة مادتها في مساعد الاسترجاع.','تختار درس اليوم وتعرض بطاقات الاسترجاع وتكشف الإجابات.','تجرّب اختبار الذاكرة وتفتح سؤال اليوم.','تُنشئ ورقة مراجعة مخلوطة من دروس تحدّدها وتحفظها PDF.'],forms:['تفتح المعلمة Microsoft Forms وتنشئ اختبارًا جديدًا بعنوان واضح.','تضيف سؤال اختيار من متعدد وتحدّد إجابته الصحيحة ودرجته.','تضيف سؤالًا نصيًا وسؤال ترتيب إلى الاختبار.','تعاين الاختبار كما تراه الطالبة قبل إرساله.'],drive:['تتعرّف المعلمة على واجهة Drive وتتنقل بين تبويباتها.','ترفع الملفات من جوالها وتسمّيها بأسماء واضحة.','تنظّم ملفاتها في مجلدات وتميّزها بالألوان.','تشارك الملفات بالرابط وتضبط صلاحيات الوصول.','تبحث عن الملفات وتضيّق النتائج بنوعها.','تمسح المستندات الورقية ضوئيًا وتحفظها بصيغة PDF.','تستعيد الملفات المحذوفة من المهملات إلى مكانها.','تعيد تسمية الملفات وتميّز المهم منها بنجمة للوصول السريع.','تنسخ الملفات وتنزّلها على الجوال.','تنسخ رابط الملف وتحوّله إلى باركود QR وتحفظه صورة.']};
 function viewReport(S){
   var n=S.lessons.length;
   if(doneCount(S)<n){ go('#/s/'+S.id); return; }
@@ -361,10 +370,11 @@ function viewSeries(S){
   var h=el('div',{'class':'shead'});
   h.innerHTML='<div class="tile" style="background:'+S.color+'">'+esc(S.tile)+'</div><div class="tx"><h1>سلسلة '+esc(S.name)+'</h1><p>'+esc(S.desc)+'</p><div class="prog"><div class="t"><span>أنجزتِ '+dn+' من '+n+'</span><span>'+Math.round(100*dn/n)+'%</span></div><div class="bar"><i style="width:'+(100*dn/n)+'%"></i></div></div></div>';
   w.appendChild(h);
+  if(S.intro){ var ib=el('div',{'class':'intro'}); ib.innerHTML='<h2>تعريف بالسلسلة</h2><div class="ifr"><iframe src="https://www.youtube-nocookie.com/embed/'+S.intro+'?rel=0&playsinline=1&hl=ar" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'; w.appendChild(ib); }
   var list=el('div',{'class':'lessons'});
   S.lessons.forEach(function(L,i){
     var r=el('div',{'class':'lrow'+(ls('sl_done_'+L.id)==='1'?' done':'')});
-    r.innerHTML='<div class="th"><img src="'+POSTERS[L.id]+'" alt=""></div><div class="nm"><div class="n">الحلقة '+(i+1)+'</div><h3>'+esc(L.t)+'</h3><div class="d">'+esc(L.dur)+' دقيقة</div></div><div class="ck">'+(ls('sl_done_'+L.id)==='1'?'✓':'')+'</div>';
+    r.innerHTML='<div class="th"><img src="'+POSTERS[L.id]+'" alt=""'+(/^http/.test(POSTERS[L.id])?' style="object-position:center"':'')+'></div><div class="nm"><div class="n">الحلقة '+(i+1)+'</div><h3>'+esc(L.t)+'</h3>'+(L.dur?'<div class="d">'+esc(L.dur)+' دقيقة</div>':'')+'</div><div class="ck">'+(ls('sl_done_'+L.id)==='1'?'✓':'')+'</div>';
     r.addEventListener('click',function(){ go('#/s/'+S.id+'/'+L.id); });
     list.appendChild(r);
   });
@@ -429,7 +439,7 @@ function viewLesson(S,L){
   lay.appendChild(vb);
 
   var side=el('div',{'class':'lt'});
-  var head=el('div'); head.innerHTML='<h1>'+esc(L.t)+(ls('sl_done_'+L.id)==='1'?'<span class="done-b">✓ أنجزتِها</span>':'')+'</h1><div class="m">الحلقة '+(idx+1)+' من '+S.lessons.length+' • '+esc(L.dur)+' دقيقة</div>';
+  var head=el('div'); head.innerHTML='<h1>'+esc(L.t)+(ls('sl_done_'+L.id)==='1'?'<span class="done-b">✓ أنجزتِها</span>':'')+'</h1><div class="m">الحلقة '+(idx+1)+' من '+S.lessons.length+(L.dur?' • '+esc(L.dur)+' دقيقة':'')+'</div>';
   side.appendChild(head);
   var c1=el('div',{'class':'card'}); var ul='<h2>ما ستتعلمينه</h2><ul class="learn">'; L.learn.forEach(function(x){ ul+='<li>'+esc(x)+'</li>'; }); c1.innerHTML=ul+'</ul>'; side.appendChild(c1);
   var tk=el('div',{'class':'task'}); tk.innerHTML='<h2>المهمة</h2><p>'+esc(L.task)+'</p>'; side.appendChild(tk);

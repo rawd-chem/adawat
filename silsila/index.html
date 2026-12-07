@@ -92,7 +92,8 @@ p.subsec{color:var(--mute);margin-bottom:16px}
 @media(max-width:820px){.lay{grid-template-columns:1fr}}
 .vbox{background:#0b2238;border-radius:26px;overflow:hidden;position:sticky;top:76px;align-self:start}
 @media(max-width:820px){.vbox{position:static}}
-.intro{margin:18px 0 6px;text-align:center}.intro h2{font-size:18px;color:var(--navy);margin:0 0 10px}.intro .ifr{max-width:min(260px,70vw);margin:0 auto;border-radius:22px;overflow:hidden;background:#0b2238}.intro iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
+.intro{margin:18px 0 6px;text-align:center}.intro h2{font-size:18px;color:var(--navy);margin:0 0 10px}.intro .ifr{max-width:min(260px,70vw);margin:0 auto;border-radius:22px;overflow:hidden;background:#0b2238}.intro video{display:block;width:100%;aspect-ratio:9/16;background:#0b2238;object-fit:cover}
+.intro iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
 .vbox iframe{display:block;width:100%;aspect-ratio:9/16;border:0}
 .ph{position:relative;cursor:default}
 .ph img{display:block;width:100%}
@@ -269,7 +270,8 @@ function viewHome(){
    '<div class="stats"><div class="stat"><b>'+SERIES.length+'</b><span>سلاسل</span></div><div class="stat"><b>'+total+'</b><span>حلقات متاحة</span></div><div class="stat"><b>&lt; 2</b><span>دقيقة للحلقة</span></div></div></div>';
   d.appendChild(hero);
   var w=el('div',{'class':'wrap'});
-  w.innerHTML='<h2 class="sec">السلاسل</h2><p class="subsec">اختاري السلسلة التي تحتاجينها، وتأتي سلاسل جديدة تباعًا.</p>';
+  w.innerHTML='<div class="intro"><h2>تعرّفي على الفكرة</h2><div class="ifr"><video controls playsinline preload="metadata" poster="posters/series-intro.jpg" src="videos/series-intro.mp4"></video></div></div>'+
+   '<h2 class="sec">السلاسل</h2><p class="subsec">اختاري السلسلة التي تحتاجينها، وتأتي سلاسل جديدة تباعًا.</p>';
   var g=el('div',{'class':'grid'});
   SERIES.forEach(function(S){
     var c=el('div',{'class':'scard'+(S.on?'':' off')});

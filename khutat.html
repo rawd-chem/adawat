@@ -2792,7 +2792,7 @@ function paginate(groups,wrap){const pages=[];const LIM=1123-54;
     B.forEach((b,i)=>{const t=document.createElement('div');t.innerHTML=b.h;const el=t.firstElementChild&&t.children.length===1?t.firstElementChild:t;pg.appendChild(el);
       let over=el.offsetTop+el.offsetHeight>LIM;
       if(!over&&b.keep&&B[i+1]){const t2=document.createElement('div');t2.innerHTML=B[i+1].h;pg.appendChild(t2);over=t2.offsetTop+t2.offsetHeight>LIM;pg.removeChild(t2);}
-      if(over&&pg.children.length>1){pg.removeChild(el);pg=newPage();if(b.row){pg.insertAdjacentHTML('beforeend',b.row);}pg.appendChild(el);}});});
+      if(over&&pg.children.length>1){pg.removeChild(el);let carry=null;if(i===B.length-1&&i>0&&pg.children.length>1){carry=pg.lastElementChild;pg.removeChild(carry);}pg=newPage();const hr=carry?B[i-1].row:b.row;if(hr){pg.insertAdjacentHTML('beforeend',hr);}if(carry)pg.appendChild(carry);pg.appendChild(el);}});});
   pages.forEach((p,i)=>p.insertAdjacentHTML('beforeend',`<div class="ft"><span>${esc($('school').value)}</span><span>${i+1} / ${pages.length}</span></div>`));
   return pages;}
 function groups(){const G=[];['rem','enr'].forEach(k=>{if(!M[k])return;G.push(blocksFor(k));if(M[k].sheet&&M[k].qs.length)G.push(sheetBlocks(k));if(k==='rem'&&M.rem.cardsOn&&M.rem.cards.length)G.push(cardBlocks());});return G;}
@@ -2892,9 +2892,9 @@ function dPlan(kind,first){const P=M[kind];const col=kind==='rem'?'FF6B57':'7B61
   if(kind==='rem') b+=dSec('متابعة الطالبات',col)+dGrid(['#','الطالبة','قبل الخطة','بعد الخطة','تحقق الهدف','ملاحظات'],nm.map((n,i)=>[String(i+1),n,'','','✓ / ✗','']),[0.4,1.6,1,1,1,1.4],col);
   else{b+=dSec('متابعة الطالبات',col)+dGrid(['#','الطالبة','الناتج','التقدير','ملاحظات'],nm.map((n,i)=>[String(i+1),n,'','','']),[0.4,1.6,1.3,1,1.6],col);
     b+=dSec('سلّم تقدير الناتج',col)+dGrid(['المعيار','متميز (٣)','جيد (٢)','يحتاج تحسين (١)'],[['دقة المحتوى العلمي','صحيح وشامل','صحيح مع نقص بسيط','فيه أخطاء'],['الإبداع والأصالة','فكرة جديدة ومبتكرة','فكرة جيدة','فكرة منقولة'],['التنظيم والإخراج','منظم وجذاب','منظم','يحتاج تنظيمًا'],['العرض والالتزام بالوقت','واضح وفي الوقت','واضح مع تأخير بسيط','غير واضح أو متأخر']],[1.6,1,1,1],col);}
-  if(kind==='rem') b+=dSec('التواصل مع ولي الأمر',col)+para(run('تم التواصل مع ولي الأمر بتاريخ: ................   عن طريق: ☐ رسالة  ☐ اتصال  ☐ زيارة',{sz:22}))+para(run('ملاحظة ولي الأمر: ..........................................................',{sz:22}));
+  if(kind==='rem') b+=dSec('التواصل مع ولي الأمر',col)+para(run('تم التواصل مع ولي الأمر بتاريخ: ................   عن طريق: ☐ رسالة  ☐ اتصال  ☐ زيارة',{sz:22}))+para(run('ملاحظة ولي الأمر: ..........................................................',{sz:22}),{keep:1});
   const sg=['المعلمة','وكيلة الشؤون التعليمية'];const sw=Math.round(FW/sg.length);
-  b+=para('',{before:300})+tbl([sg.map(t=>cell(para(run('...................................',{c:'9AA0B8'}),{center:1})+para(run(t,{b:1,c:'6B7191',sz:21}),{center:1}),sw)).join('')],sg.map(()=>sw));
+  b+=para('',{before:300,keep:1})+tbl([sg.map(t=>cell(para(run('...................................',{c:'9AA0B8'}),{center:1})+para(run(t,{b:1,c:'6B7191',sz:21}),{center:1}),sw)).join('')],sg.map(()=>sw));
   if(P.sheet&&P.qs.length){b+=para(run(kind==='rem'?'أسئلة علاجية':'تحدّي الإثراء',{b:1,sz:36,c:col}),{br:1,after:40})+para(run(`${M.subject} · ${M.grade}`,{sz:22,c:'6B7191'}),{after:80});
     b+=para(run('الاسم: ................................   الصف: ............   الدرجة:      / '+P.qs.length,{b:1,sz:22}),{after:120});
     if(P.qs.some(r=>hasJ(r[1])))b+=para(run(JNOTE,{b:1,c:'B7791F',sz:20}));

@@ -209,7 +209,7 @@ try{ firebase.initializeApp(CFG); db=firebase.firestore(); }catch(e){ db=null; }
 var TS=function(){ return firebase.firestore.FieldValue.serverTimestamp(); };
 
 /* ضعي معرّف فيديو يوتيوب لكل حلقة (الجزء بعد v= في الرابط) */
-var YTID={d1:'',d2:'',d3:'',d4:'',d5:'',d6:'',d7:'',d8:'',d9:'',d10:'',f1:'',f2:'',f3:'',r1:'uDJ7VmfkpZQ',r2:'e55-Y8y-MQ8',r3:'SKgBnuJbjs8',r4:'XM9b5WNEnUA'};
+var YTID={d1:'',d2:'',d3:'',d4:'',d5:'',d6:'',d7:'',d8:'',d9:'',d10:'',f1:'',f2:'',f3:'',r1:'uDJ7VmfkpZQ',r2:'e55-Y8y-MQ8',r3:'SKgBnuJbjs8',r4:'XM9b5WNEnUA',k1:'KcNkvUBj6lw',k2:'Z08noW5-fLs',k3:'UzPrXLFrILw',k4:'3OfdIOoYqHA'};
 
 var VIDEOS={d1:'videos/lesson1.mp4',d2:'videos/lesson2.mp4',d3:'videos/lesson3.mp4',d4:'videos/lesson4.mp4',d5:'videos/lesson5.mp4',d6:'videos/lesson6.mp4',d7:'videos/lesson7.mp4',d8:'videos/lesson8.mp4',d9:'videos/lesson9.mp4',d10:'videos/lesson10.mp4',f1:'videos/forms1.mp4',f2:'videos/forms2.mp4',f3:'videos/forms3.mp4'};
 var SERIES=[
@@ -242,13 +242,21 @@ var SERIES=[
    {id:'r3',t:'اختبار الذاكرة وسؤال اليوم',dur:'',learn:['ما «اختبار الذاكرة»: اكتبي كل ما تتذكرينه عن الدرس','كيف تكشفين النقاط الأساسية بعد المؤقت','كيف تفتحين «سؤال اليوم» وتحفظينه صورة'],task:'جرّبي «اختبار الذاكرة» ثم افتحي «سؤال اليوم»، وصوّري الشاشة.'},
    {id:'r4',t:'الورقة المخلوطة',dur:'',learn:['كيف تحدّدين الدروس التي تريدين مراجعتها','كيف تختارين المستوى ونوع الطباعة','كيف تُنشئين ورقة مراجعة مخلوطة وتحفظينها PDF'],task:'أنشئي ورقة مراجعة مخلوطة من درسين على الأقل، ثم صوّري الورقة بعد ظهورها.'}
   ]},
+ {id:'khutat',name:'مساعد الخطط العلاجية والإثرائية',tile:'خ',color:'linear-gradient(135deg,#c4412b,#ff8a73)',on:true,intro:'dcMxVdeA7ZY',
+  desc:'أداة تجهّز لكِ الخطة العلاجية والإثرائية جاهزة للطباعة، بأسئلة من المنهج نفسه وأوراق للطالبات.',
+  lessons:[
+   {id:'k1',t:'بيانات الخطة والدروس',dur:'',learn:['كيف تكتبين بيانات الخطة ومدتها','كيف تختارين الصف والمادة','كيف تحدّدين الدروس وتبحثين عن درس'],task:'افتحي مساعد الخطط واكتبي بيانات خطتك وحدّدي دروسها، ثم صوّري الشاشة.'},
+   {id:'k2',t:'الخطة العلاجية',dur:'',learn:['كيف تكتبين أسماء الطالبات ومصدر التشخيص','ماذا تضيف كل استراتيجية إلى ورقة الطالبة','ما الذي تخرجه الخطة: الأسئلة والمتابعة وبطاقات الباركود'],task:'جهّزي خطة علاجية لطالباتك، ثم صوّري صفحة من الخطة أو ورقة الطالبة.'},
+   {id:'k3',t:'الخطة الإثرائية',dur:'',learn:['كيف تختارين معيار اختيار المتميزات','كيف تحدّدين نوع الناتج','ما الذي تخرجه الخطة: الأسئلة المتقدمة وسلّم التقدير وتحدّي الإثراء'],task:'جهّزي خطة إثرائية للمتميزات، ثم صوّري صفحة من الخطة أو ورقة التحدّي.'},
+   {id:'k4',t:'راجعي وعدّلي ونزّلي',dur:'',learn:['كيف تعدّلين الأهداف والتنفيذ الأسبوعي','كيف تبدّلين سؤالًا لا يناسبك','كيف تنزّلين الخطة PDF أو Word ملوّنة أو موفّرة للحبر'],task:'عدّلي شيئًا في خطتك ثم نزّليها PDF أو Word، وصوّري الملف بعد فتحه.'}
+  ]},
  {id:'notebook',name:'NotebookLM',tile:'N',color:'linear-gradient(135deg,#143f68,#2f6fa8)',on:false,desc:'ادرسي من مصادرك بمساعدة الذكاء الاصطناعي.'},
  {id:'word',name:'Word',tile:'W',color:'linear-gradient(135deg,#2b5fb4,#5b8fe0)',on:false,desc:'تنسيق المستندات والجداول والرؤوس.'},
  {id:'ppt',name:'PowerPoint',tile:'P',color:'linear-gradient(135deg,#d1572e,#ee8a5e)',on:false,desc:'تصميم العروض وتضمين الخط في الملف.'},
  {id:'teams',name:'Teams',tile:'T',color:'linear-gradient(135deg,#5558af,#8284d4)',on:false,desc:'الاجتماعات والمهام والفصول الافتراضية.'},
  {id:'canva',name:'Canva',tile:'C',color:'linear-gradient(135deg,#119bb0,#4cc9d6)',on:false,desc:'تصميم المنشورات والعروض والأوراق.'}
 ];
-var POSTERS={d1:'posters/lesson1.jpg',d2:'posters/lesson2.jpg',d3:'posters/lesson3.jpg',d4:'posters/lesson4.jpg',d5:'posters/lesson5.jpg',d6:'posters/lesson6.jpg',d7:'posters/lesson7.jpg',d8:'posters/lesson8.jpg',d9:'posters/lesson9.jpg',d10:'posters/lesson10.jpg',f1:'posters/forms1.jpg',f2:'posters/forms2.jpg',f3:'posters/forms3.jpg',r1:'https://i.ytimg.com/vi/uDJ7VmfkpZQ/hqdefault.jpg',r2:'https://i.ytimg.com/vi/e55-Y8y-MQ8/hqdefault.jpg',r3:'https://i.ytimg.com/vi/SKgBnuJbjs8/hqdefault.jpg',r4:'https://i.ytimg.com/vi/XM9b5WNEnUA/hqdefault.jpg'};
+var POSTERS={d1:'posters/lesson1.jpg',d2:'posters/lesson2.jpg',d3:'posters/lesson3.jpg',d4:'posters/lesson4.jpg',d5:'posters/lesson5.jpg',d6:'posters/lesson6.jpg',d7:'posters/lesson7.jpg',d8:'posters/lesson8.jpg',d9:'posters/lesson9.jpg',d10:'posters/lesson10.jpg',f1:'posters/forms1.jpg',f2:'posters/forms2.jpg',f3:'posters/forms3.jpg',r1:'https://i.ytimg.com/vi/uDJ7VmfkpZQ/hqdefault.jpg',r2:'https://i.ytimg.com/vi/e55-Y8y-MQ8/hqdefault.jpg',r3:'https://i.ytimg.com/vi/SKgBnuJbjs8/hqdefault.jpg',r4:'https://i.ytimg.com/vi/XM9b5WNEnUA/hqdefault.jpg',k1:'https://i.ytimg.com/vi/KcNkvUBj6lw/hqdefault.jpg',k2:'https://i.ytimg.com/vi/Z08noW5-fLs/hqdefault.jpg',k3:'https://i.ytimg.com/vi/UzPrXLFrILw/hqdefault.jpg',k4:'https://i.ytimg.com/vi/3OfdIOoYqHA/hqdefault.jpg'};
 
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
 function el(tag,attrs,txt){ var n=document.createElement(tag); if(attrs){ for(var k in attrs){ n.setAttribute(k,attrs[k]); } } if(txt!==undefined) n.textContent=txt; return n; }
@@ -326,7 +334,7 @@ function getEv(id){ try{ return JSON.parse(localStorage.getItem('sl_ev_'+id)||'n
 /* ============ تقرير حضور مجتمع التعلم المهني ============ */
 function hij(d){ try{ var t=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'}).format(d); return /هـ/.test(t)?t:t+' هـ'; }catch(e){ return ''; } }
 function wk(d){ try{ return new Intl.DateTimeFormat('ar-SA',{weekday:'long'}).format(d); }catch(e){ return ''; } }
-var GOALS={recall:['تحمّل المعلمة بنك أسئلة مادتها في مساعد الاسترجاع.','تختار درس اليوم وتعرض بطاقات الاسترجاع وتكشف الإجابات.','تجرّب اختبار الذاكرة وتفتح سؤال اليوم.','تُنشئ ورقة مراجعة مخلوطة من دروس تحدّدها وتحفظها PDF.'],forms:['تفتح المعلمة Microsoft Forms وتنشئ اختبارًا جديدًا بعنوان واضح.','تضيف سؤال اختيار من متعدد وتحدّد إجابته الصحيحة ودرجته.','تضيف سؤالًا نصيًا وسؤال ترتيب إلى الاختبار.','تعاين الاختبار كما تراه الطالبة قبل إرساله.'],drive:['تتعرّف المعلمة على واجهة Drive وتتنقل بين تبويباتها.','ترفع الملفات من جوالها وتسمّيها بأسماء واضحة.','تنظّم ملفاتها في مجلدات وتميّزها بالألوان.','تشارك الملفات بالرابط وتضبط صلاحيات الوصول.','تبحث عن الملفات وتضيّق النتائج بنوعها.','تمسح المستندات الورقية ضوئيًا وتحفظها بصيغة PDF.','تستعيد الملفات المحذوفة من المهملات إلى مكانها.','تعيد تسمية الملفات وتميّز المهم منها بنجمة للوصول السريع.','تنسخ الملفات وتنزّلها على الجوال.','تنسخ رابط الملف وتحوّله إلى باركود QR وتحفظه صورة.']};
+var GOALS={khutat:['تكتب المعلمة بيانات الخطة وتحدّد دروسها في مساعد الخطط.','تجهّز خطة علاجية بالاستراتيجيات التي تختارها، مع ورقة الطالبة وبطاقات الباركود.','تجهّز خطة إثرائية بمعيار وناتج وأسئلة متقدمة.','تراجع الخطة وتعدّلها وتنزّلها PDF أو Word.'],recall:['تحمّل المعلمة بنك أسئلة مادتها في مساعد الاسترجاع.','تختار درس اليوم وتعرض بطاقات الاسترجاع وتكشف الإجابات.','تجرّب اختبار الذاكرة وتفتح سؤال اليوم.','تُنشئ ورقة مراجعة مخلوطة من دروس تحدّدها وتحفظها PDF.'],forms:['تفتح المعلمة Microsoft Forms وتنشئ اختبارًا جديدًا بعنوان واضح.','تضيف سؤال اختيار من متعدد وتحدّد إجابته الصحيحة ودرجته.','تضيف سؤالًا نصيًا وسؤال ترتيب إلى الاختبار.','تعاين الاختبار كما تراه الطالبة قبل إرساله.'],drive:['تتعرّف المعلمة على واجهة Drive وتتنقل بين تبويباتها.','ترفع الملفات من جوالها وتسمّيها بأسماء واضحة.','تنظّم ملفاتها في مجلدات وتميّزها بالألوان.','تشارك الملفات بالرابط وتضبط صلاحيات الوصول.','تبحث عن الملفات وتضيّق النتائج بنوعها.','تمسح المستندات الورقية ضوئيًا وتحفظها بصيغة PDF.','تستعيد الملفات المحذوفة من المهملات إلى مكانها.','تعيد تسمية الملفات وتميّز المهم منها بنجمة للوصول السريع.','تنسخ الملفات وتنزّلها على الجوال.','تنسخ رابط الملف وتحوّله إلى باركود QR وتحفظه صورة.']};
 function viewReport(S){
   var n=S.lessons.length;
   if(doneCount(S)<n){ go('#/s/'+S.id); return; }

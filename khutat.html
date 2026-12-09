@@ -2588,19 +2588,20 @@ $('grade').innerHTML=gl.map(g=>`<option>${esc(g)}</option>`).join('');
 function fillSubj(){const ks=keysBy($('grade').value);$('subj').innerHTML=ks.map(k=>`<option value="${k}">${esc(DATA[k].s)}</option>`).join('');fillLessons();}
 const clean=l=>String(l).replace(/^\s*\d+\s*-\s*\d+\s*/,'').trim();
 function unitOf(l){const m=String(l).match(/^\s*(\d+)\s*-/);return m?+m[1]:0;}
-function fillLessons(){const D=DATA[$('subj').value]; if(!D){$('lessons').innerHTML='';return;}
+let SEL=new Set(),SELK='';
+function fillLessons(){const D=DATA[$('subj').value]; const k=$('subj').value+'|'+$('sem').selectedIndex; if(k!==SELK){SEL=new Set();SELK=k;} if(!D){$('lessons').innerHTML='';return;}
   const q=$('lsearch').value.trim(); let h='',lastU=-1;
   const sm=SEM[$('subj').value],cs=$('sem').selectedIndex+1,useS=Array.isArray(sm)&&sm.includes(cs);
   D.l.forEach((l,i)=>{ if(q&&!l.includes(q)) return; if(useS&&sm[i]!==cs) return; const u=unitOf(l); if(u!==lastU&&u){h+=`<div class="u">الوحدة / الفصل ${u}</div>`;lastU=u;}
-    h+=`<label><input type="checkbox" value="${i}"><span>${esc(l)}</span></label>`;});
+    h+=`<label><input type="checkbox" value="${i}"${SEL.has(i)?' checked':''}><span>${esc(l)}</span></label>`;});
   $('lessons').innerHTML=h||'<div class="muted" style="padding:10px">لا توجد نتائج</div>'; countL();}
-function selIdx(){return [...$('lessons').querySelectorAll('input:checked')].map(x=>+x.value);}
+function selIdx(){return [...SEL].sort((a,b)=>a-b);}
 function countL(){const n=selIdx().length;$('lcount').textContent=n?`(${n} مختارة)`:'';}
 $('grade').onchange=()=>{store.set('grade',$('grade').value);fillSubj();};
 $('subj').onchange=()=>{store.set('subj',$('subj').value);fillLessons();};
 $('lsearch').oninput=fillLessons;
 $('sem').addEventListener('change',fillLessons);
-$('lessons').onchange=countL;
+$('lessons').onchange=e=>{const x=e.target;if(x&&x.type==='checkbox'){x.checked?SEL.add(+x.value):SEL.delete(+x.value);}countL();};
 {const g=store.get('grade');if(g&&gl.includes(g))$('grade').value=g;fillSubj();const s=store.get('subj');if(s&&DATA[s]&&DATA[s].g===$('grade').value){$('subj').value=s;fillLessons();}}
 
 // ---- kind

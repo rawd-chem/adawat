@@ -712,12 +712,12 @@ var ExamKit = (function () {
     /* رقم الصفحة، وتحته «تابعي الإجابة في الصفحة التالية» إلا في آخر صفحة من الأسئلة */
     function xe(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
     var RPR = '<w:rPr><w:rFonts w:ascii="' + xe(FONT) + '" w:hAnsi="' + xe(FONT) + '" w:cs="' + xe(FONT) + '"/><w:b/><w:bCs/><w:sz w:val="20"/><w:szCs w:val="20"/><w:rtl/></w:rPr>';
-    function fc(t) { return '<w:r>' + RPR + '<w:fldChar w:fldCharType="' + t + '"/></w:r>'; }
-    function it(t) { return '<w:r>' + RPR + '<w:instrText xml:space="preserve">' + xe(t) + '</w:instrText></w:r>'; }
+    function fc(t) { return '<w:r><w:fldChar w:fldCharType="' + t + '"/></w:r>'; }
+    function it(t) { return '<w:r><w:instrText xml:space="preserve">' + xe(t) + '</w:instrText></w:r>'; }
     var CONT = "تابعي الإجابة في الصفحة التالية ←";
-    var contXml = '<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:pPr><w:bidi/><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>' +
-      fc("begin") + it(" IF ") + fc("begin") + it(" PAGE ") + fc("separate") + '<w:r>' + RPR + '<w:t>1</w:t></w:r>' + fc("end") +
-      it(" < ") + fc("begin") + it(" SECTIONPAGES ") + fc("separate") + '<w:r>' + RPR + '<w:t>2</w:t></w:r>' + fc("end") +
+    var contXml = '<w:p><w:pPr><w:bidi/><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>' +
+      fc("begin") + it(" IF ") + fc("begin") + it(" PAGE ") + fc("separate") + '<w:r><w:t>1</w:t></w:r>' + fc("end") +
+      it(" < ") + fc("begin") + it(" SECTIONPAGES ") + fc("separate") + '<w:r><w:t>2</w:t></w:r>' + fc("end") +
       it(' "' + CONT + '" "" ') + fc("separate") + '<w:r>' + RPR + '<w:t>' + xe(CONT) + '</w:t></w:r>' + fc("end") + '</w:p>';
     function pageNo() { return new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: true, spacing: { before: 0, after: 0 }, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], font: FONT, size: 20 })] }); }
     /* fromXmlString يلفّ الفقرة بعنصر جذر بلا اسم (<undefined>) فيرفض وورد فتح الملف؛ نأخذ الفقرة نفسها */
@@ -1373,6 +1373,6 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   };
 })();
 adawatAutoTrack("templates",{"go": "preview", "pvDl": "docx", "impGo": "img_read", "gkSave": "key_saved"});</script><!--/TRACK-->
-<footer class="adw-ft" style="padding-bottom:130px"><div>تصميم وإعداد: <span class="adw-nm">المعلمة عبير الخماش</span> — مجمع الفيضة التعليمي</div><div class="adw-lk"><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener">١ مساعد الاسترجاع</a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener">٢ مساعد الخطط</a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener">٣ مساعد المراجعة</a><a href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 فيديوهات تعريفية بالأدوات</a><a href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي تطبيقكِ</a><a class="adw-ml" href="mailto:t9569272@mkhg.moe.gov.sa">✉️ t9569272@mkhg.moe.gov.sa</a></div><div>جميع الحقوق محفوظة © ١٤٤٨هـ</div></footer>
+<footer class="adw-ft" style="padding-bottom:130px"><div style="font-size:12px;color:#8A93AD">الإصدار: ١٣ ديسمبر · ١٠ م</div><div>تصميم وإعداد: <span class="adw-nm">المعلمة عبير الخماش</span> — مجمع الفيضة التعليمي</div><div class="adw-lk"><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener">١ مساعد الاسترجاع</a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener">٢ مساعد الخطط</a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener">٣ مساعد المراجعة</a><a href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 فيديوهات تعريفية بالأدوات</a><a href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي تطبيقكِ</a><a class="adw-ml" href="mailto:t9569272@mkhg.moe.gov.sa">✉️ t9569272@mkhg.moe.gov.sa</a></div><div>جميع الحقوق محفوظة © ١٤٤٨هـ</div></footer>
 </body>
 </html>

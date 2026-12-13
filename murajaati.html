@@ -205,11 +205,12 @@ function home(){
   h+=`<div class="note">💡 في كل يوم: أجيبي من ذاكرتكِ أولًا قبل أن تفتحي الكتاب، ثم ارجعي إلى الكتاب فيما أخطأتِ فيه فقط.</div><div class="sec">جدول المراجعة</div>`;
   DAYS.forEach(d=>{const [a,,tn]=KIND[d.k]; const dd=S.done.includes(d.i);
     h+=`<button class="day${dd?' done':''}${c&&c.i===d.i?' cur':''}" data-d="${d.i}" style="--c:${a};--tn:${tn}"><div class="dn">${AR(d.i+1)}</div><div class="dt"><b>${KIND[d.k][3]}</b>${d.date?'<span style="color:'+a+';font-weight:700">'+dateTxt(d)+'</span>':''}<span>${esc(dayLine(d))}</span></div><div class="st">${dd?'✅':'○'}</div></button>`;});
-  if(XS.length) h+=`<button class="day" id="exb" style="--c:#C2412D;--tn:#FFF0EC;margin-top:4px"><div class="dn">📝</div><div class="dt"><b>الاختبار التجريبي</b><span>${S.ex?(S.ex.pend?'سلّمتِه · بقي أن تصحّحي '+(S.ex.pend===1?'سؤالًا واحدًا':S.ex.pend===2?'سؤالين':AR(S.ex.pend)+' أسئلة')+' بنفسكِ':'درجتكِ: '+AR(S.ex.sc)+' من '+AR(S.ex.tot)+' · يمكنكِ إعادته'):'حلّيه في اليوم الأخير، بعد مراجعة أخطائكِ'}</span></div><div class="st">${S.ex?(S.ex.pend?'⏳':'✅'):'○'}</div></button>`;
+  if(P.XE) h+=`<button class="day" id="exg" style="--c:#C2412D;--tn:#FFF0EC;margin-top:4px"><div class="dn">📝</div><div class="dt"><b>الاختبار التجريبي</b><span>${S.exg?'فتحتِه · درجتكِ تصل لمعلمتكِ مباشرة':'اختبار إلكتروني تصل درجته لمعلمتكِ · مرة واحدة'}</span></div><div class="st">${S.exg?'↗':'○'}</div></button>`;
+  else if(XS.length) h+=`<button class="day" id="exb" style="--c:#C2412D;--tn:#FFF0EC;margin-top:4px"><div class="dn">📝</div><div class="dt"><b>الاختبار التجريبي</b><span>${S.ex?(S.ex.pend?'سلّمتِه · بقي أن تصحّحي '+(S.ex.pend===1?'سؤالًا واحدًا':S.ex.pend===2?'سؤالين':AR(S.ex.pend)+' أسئلة')+' بنفسكِ':'درجتكِ: '+AR(S.ex.sc)+' من '+AR(S.ex.tot)+' · يمكنكِ إعادته'):'حلّيه في اليوم الأخير، بعد مراجعة أخطائكِ'}</span></div><div class="st">${S.ex?(S.ex.pend?'⏳':'✅'):'○'}</div></button>`;
   h+=`<button class="cardbtn" id="card">🏅 بطاقة إنجازي</button>`;
   $('app').innerHTML=h;
   if($('go')) $('go').onclick=()=>c?startDay(c):card();
-  $('card').onclick=card; if($('exb')) $('exb').onclick=exam;
+  $('card').onclick=card; if($('exb')) $('exb').onclick=exam; if($('exg')) $('exg').onclick=openXE;
   document.querySelectorAll('.day[data-d]').forEach(b=>b.onclick=()=>startDay(DAYS[+b.dataset.d]));
 }
 let RUN=null;
@@ -258,9 +259,9 @@ function endDay(){
   if(!qs.length) h+=`<div class="big">🌟</div><h2 style="margin:6px 0">لا توجد أخطاء لتراجعيها</h2><div>أحسنتِ! أجبتِ عن كل الأسئلة السابقة إجابة صحيحة.</div>`;
   else h+=`<div class="big">${AR(ok)} <span style="font-size:24px">من</span> ${AR(qs.length)}</div><h2 style="margin:6px 0">${ok===qs.length?'ممتاز! عرفتِ كل الأسئلة 🌟':ok>=qs.length/2?'أحسنتِ، بقي القليل 💪':'لا بأس، الأخطاء طريق التعلّم 🌱'}</h2>`;
   if(wrong.length){h+='<div style="font-weight:800;margin-top:8px">ارجعي إلى الكتاب في هذه الأسئلة:</div><ul>'+wrong.map(q=>{const pg=pgOf(q.q)||pgOf(q.a); return `<li>سؤال ${AR(q.n)} · ${esc(P.L[q.li])}${pg?' · ص '+AR(pg):''}</li>`;}).join('')+'</ul>';}
-  if(d.k==='e') h+=XS.length?'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي في الوقت المحدد'+(P.X.t?' ('+esc(P.X.t)+')':'')+'.</div><button class="next" id="gx" style="background:#C2412D;margin-top:4px">ابدئي الاختبار التجريبي ←</button>':'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي الذي أعطتكِ إياه معلمتكِ، في الوقت المحدد.</div>';
+  if(d.k==='e') h+=P.XE?'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: الاختبار التجريبي الإلكتروني. تحلّينه مرة واحدة، وتصل درجتكِ لمعلمتكِ مباشرة.</div><button class="next" id="gxe" style="background:#C2412D;margin-top:4px">افتحي الاختبار الإلكتروني ↗</button>':XS.length?'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي في الوقت المحدد'+(P.X.t?' ('+esc(P.X.t)+')':'')+'.</div><button class="next" id="gx" style="background:#C2412D;margin-top:4px">ابدئي الاختبار التجريبي ←</button>':'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي الذي أعطتكِ إياه معلمتكِ، في الوقت المحدد.</div>';
   h+=`<button class="next" id="hm">${S.done.length===DAYS.length?'🏅 افتحي بطاقة إنجازي':'✓ أنهيت مراجعة اليوم'}</button></div>`;
-  $('app').innerHTML=h; $('bk').onclick=home; $('hm').onclick=()=>S.done.length===DAYS.length?card():home(); if($('gx')) $('gx').onclick=exam;
+  $('app').innerHTML=h; $('bk').onclick=home; $('hm').onclick=()=>S.done.length===DAYS.length?card():home(); if($('gx')) $('gx').onclick=exam; if($('gxe')) $('gxe').onclick=openXE;
 }
 function spreadLine(){const ds=[...new Set(Object.values(S.dd||{}))].sort(); if(!ds.length) return '';
   const n=ds.length, nd=S.done.length; const rng=n===1?DM(ds[0]):'من '+DM(ds[0])+' إلى '+DM(ds[n-1]);
@@ -274,7 +275,7 @@ function card(){
   <div class="ach"><div class="in"><div class="badge">${all?'🏅':'⏳'}</div><div class="k1">${all?'أتمّت مراجعة الاختبار النهائي':'مراجعتي قيد الإنجاز'}</div>
   <div class="nm">${esc(S.name)}</div><div class="sj">${esc(P.s||'')}</div>
   <div class="st3"><div><b>${AR(dn)} <small>من</small> ${AR(N)}</b><span>أيام أنجزتها</span></div><div><b>${AR(st.ok)} <small>من</small> ${AR(st.tried)}</b><span>أسئلة عرفتها من ذاكرتي</span></div><div><b>${AR(pct)}٪</b><span>نسبة التذكّر</span></div></div>
-  ${spreadLine()}${XS.length?`<div style="background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;margin:0 0 12px;font-size:14.5px">📝 الاختبار التجريبي: ${S.ex?'<b style="color:#FFD36B;font-size:18px">'+AR(S.ex.sc)+' من '+AR(S.ex.tot)+'</b>'+(S.ex.pend?' <span style="color:#FFB4A8">(بقي تصحيح '+(S.ex.pend===1?'سؤال واحد':S.ex.pend===2?'سؤالين':AR(S.ex.pend)+' أسئلة')+')</span>':'')+(S.ex.min?' <span style="color:#C8D3E8">في '+(S.ex.min===1?'دقيقة واحدة':S.ex.min===2?'دقيقتين':AR(S.ex.min)+(S.ex.min<=10?' دقائق':' دقيقة'))+'</span>':''):'<span style="color:#C8D3E8">لم أحلّه بعد</span>'}</div>`:''}
+  ${spreadLine()}${P.XE?`<div style="background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;margin:0 0 12px;font-size:14.5px">📝 الاختبار التجريبي: ${S.exg?'<b style="color:#FFD36B">فتحتُه، ودرجته عند معلمتي</b>':'<span style="color:#C8D3E8">لم أفتحه بعد</span>'}</div>`:XS.length?`<div style="background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;margin:0 0 12px;font-size:14.5px">📝 الاختبار التجريبي: ${S.ex?'<b style="color:#FFD36B;font-size:18px">'+AR(S.ex.sc)+' من '+AR(S.ex.tot)+'</b>'+(S.ex.pend?' <span style="color:#FFB4A8">(بقي تصحيح '+(S.ex.pend===1?'سؤال واحد':S.ex.pend===2?'سؤالين':AR(S.ex.pend)+' أسئلة')+')</span>':'')+(S.ex.min?' <span style="color:#C8D3E8">في '+(S.ex.min===1?'دقيقة واحدة':S.ex.min===2?'دقيقتين':AR(S.ex.min)+(S.ex.min<=10?' دقائق':' دقيقة'))+'</span>':''):'<span style="color:#C8D3E8">لم أحلّه بعد</span>'}</div>`:''}
   <div class="dots">${DAYS.map(d=>`<i class="${S.done.includes(d.i)?'on':''}">${S.done.includes(d.i)?'✓':AR(d.i+1)}</i>`).join('')}</div>`;
   h+='<div class="rv">'+(st.weak.length?'<b>دروس أحتاج مراجعتها:</b><br>'+st.weak.slice(0,4).map(w=>'• '+esc(P.L[w.li])+' ('+(w.c===1?'سؤال واحد':w.c===2?'سؤالان':AR(w.c)+' أسئلة')+')').join('<br>'):st.tried?'🌟 لا توجد دروس أحتاج مراجعتها، عرفت كل الأسئلة.':'لم أبدأ المراجعة بعد.')+'</div>';
   h+=`<div class="ft"><span>${esc(P.sc||'')}</span><span>${AR(dtx)}</span></div></div></div>
@@ -282,6 +283,7 @@ function card(){
   <div style="text-align:center;margin-top:10px"><button class="back" id="ed">✏️ تعديل الاسم</button></div>`;
   $('app').innerHTML=h; $('bk').onclick=home; $('ed').onclick=askName;
 }
+function openXE(){S.exg=new Date().toISOString().slice(0,10); save(); window.open(P.XE,'_blank'); home();}
 // ---------- الاختبار التجريبي ----------
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس'];
 const XT={mcq:'اختاري الإجابة الصحيحة',tf:'اختاري: صح أم خطأ',bl:'أكملي الفراغات الآتية',mt:'صِلي كل عبارة بما يناسبها',sh:'أجيبي عن الأسئلة الآتية'};

@@ -3052,37 +3052,57 @@ $('ink').onchange=()=>{if(built) gen();};
 $('etest').onclick=etModal; setTimeout(etList,0);
 // ---- مراجعة إلكترونية: رابط واحد للطالبات، والتقدّم يُحفظ في جهاز كل طالبة
 const qhT=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36).slice(-4);};
-function revLink(){const R=DATA[KEY]; const items=(window.__REVI||[]).filter(it=>it.qs.length); const pos=new Map(items.map((it,k)=>[it.i,k]));
+function revLink(o){o=o||{}; const R=DATA[KEY]; const items=(window.__REVI||[]).filter(it=>it.qs.length); const pos=new Map(items.map((it,k)=>[it.i,k]));
   const kc={learn:'l',hard:'h',mix:'m',exam:'e'};
   const D=(window.__SCHR||[]).map(r=>[kc[r.kind]||'m',r.ls.filter(i=>pos.has(i)).map(i=>pos.get(i))]).filter(x=>x[0]==='e'||x[1].length);
   const P={v:1,k:KEY,s:subLine(),sc:schoolLine(),L:items.map(it=>R.l[it.i]),H:items.map(it=>HARD.has(it.i)?1:0),Q:items.map(it=>it.qs.map(q=>[q.ri,qhT(R.r[q.ri][1])])),D,ed:$('edate').value||''};
-  if(window.__EX&&__EX.length){const E=__EX[0][0]; const rf=arr=>arr.filter(r=>r.ri!=null).map(r=>[r.ri,qhT(R.r[r.ri][1])]); P.X={t:$('etime').value||'',m:E.mts||1,s:[['mcq',rf(E.mcq)],['tf',rf(E.tf)],['bl',rf(E.bl)],['mt',rf(E.mt)],['sh',rf(E.sh)]].filter(x=>x[1].length)};}
+  if(o.xe) P.XE=o.xe; else if(window.__EX&&__EX.length){const E=__EX[0][0]; const rf=arr=>arr.filter(r=>r.ri!=null).map(r=>[r.ri,qhT(R.r[r.ri][1])]); P.X={t:$('etime').value||'',m:E.mts||1,s:[['mcq',rf(E.mcq)],['tf',rf(E.tf)],['bl',rf(E.bl)],['mt',rf(E.mt)],['sh',rf(E.sh)]].filter(x=>x[1].length)};}
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(P)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return 'https://rawd-chem.github.io/adawat/murajaati.html#p='+b;}
 function elModal(){
   if(!window.__REVI||!window.__SCHR){alertBox('فعّلي «ورقة المراجعة الشاملة» ثم جهّزي المراجعة');return;}
-  const url=revLink(); const R=DATA[KEY]; const nd=window.__SCHR.length;
+  const R=DATA[KEY]; const nd=window.__SCHR.length; const hasEx=!!(window.__EX&&__EX.length);
   const w=document.createElement('div'); w.id='etm';
   w.innerHTML=`<div class="etc"><button class="etx" id="elX">✕</button><h3>🔗 مراجعة إلكترونية للطالبات</h3>
-  <p class="etp">رابط واحد لكل الطالبات، فيه ورقة المراجعة نفسها وجدولها (${nd} أيام)، بالأسئلة وأرقامها نفسها.</p>
-  <ul class="etp" style="padding-inline-start:18px;margin:6px 0">
-  <li>تفتح الطالبة الرابط من جوالها، فترى مراجعة اليوم فقط.</li>
-  <li>تجيب من ذاكرتها، ثم تظهر لها الإجابة ورقم الصفحة إن أخطأت.</li>
-  <li>يُحفظ تقدّمها في جوالها، فتكمل من حيث توقفت.</li>
-  <li>${window.__EX&&__EX.length?'في اليوم الأخير تحل <b>الاختبار التجريبي</b> نفسه إلكترونيًا، وتظهر لها درجتها.':'<span style="color:#C2412D">لإضافة الاختبار التجريبي إلى الرابط: فعّلي «الاختبار التجريبي» ثم جهّزي المراجعة مرة أخرى.</span>'}</li>
-  <li>في النهاية تظهر لها <b>بطاقة إنجاز</b> باسمها: تصوّرها وترسلها لكِ.</li></ul>
-  <p class="etp" style="color:#C2412D">تنبيه للطالبات: افتحن الرابط كل مرة من الجوال نفسه والمتصفح نفسه.</p>
-  <textarea id="elU" readonly dir="ltr" style="width:100%;height:84px;font-size:12px;border:1.5px solid #E3E7F2;border-radius:12px;padding:8px;margin-top:6px">${url}</textarea>
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
-  <button class="btn teal" id="elC">📋 نسخ الرابط</button><button class="btn" id="elS" style="background:#25D366">📤 مشاركة</button>
-  <a class="btn ghost" href="${url}" target="_blank" rel="noopener" style="grid-column:1/-1;text-align:center;text-decoration:none">👀 جرّبيها كطالبة</a></div>
-  <p class="etp" style="margin-top:10px">نص مقترح للطالبات: «هذه مراجعة ${esc(R.s)} اليومية. افتحي الرابط كل يوم وحلّي مراجعة اليوم، وفي النهاية صوّري بطاقة إنجازكِ وأرسليها لي.»</p></div>`;
+  <p class="etp">رابط واحد لكل الطالبات، فيه ورقة المراجعة نفسها وجدولها (${nd} أيام)، بالأسئلة وأرقامها نفسها. تفتحه الطالبة من جوالها فترى مراجعة اليوم، ويُحفظ تقدّمها في جوالها، وفي النهاية تظهر لها <b>بطاقة إنجاز</b> باسمها تصوّرها وترسلها لكِ.</p>
+  <div style="font-weight:800;margin:10px 0 6px">📝 الاختبار التجريبي في اليوم الأخير:</div>
+  ${hasEx?`<div class="etmode" style="display:grid;gap:8px">
+   <label style="display:block;border:2px solid #E3E7F2;border-radius:12px;padding:8px 10px"><input type="radio" name="elMode" value="practice" checked> <b>تدريب للطالبة</b><div class="etp" style="margin:2px 0 0">تحلّه داخل الرابط، وتعرف درجتها، وتقدر تعيده. درجاتها لا تصلك، إلا في صورة بطاقة الإنجاز.</div></label>
+   <label style="display:block;border:2px solid #E3E7F2;border-radius:12px;padding:8px 10px"><input type="radio" name="elMode" value="graded"> <b>اختبار إلكتروني تصلك درجاته</b><div class="etp" style="margin:2px 0 0">تحلّه الطالبة مرة واحدة، ويُصحَّح تلقائيًا، وتظهر لكِ درجة كل طالبة في صفحة النتائج. (الأسئلة المقالية لا تدخل فيه.)</div></label></div>`
+   :'<p class="etp" style="color:#C2412D">لإضافة الاختبار التجريبي: فعّلي «الاختبار التجريبي» ثم جهّزي المراجعة مرة أخرى.</p>'}
+  <button class="btn teal" id="elGo" style="width:100%;margin-top:12px">أنشئي الرابط</button>
+  <div id="elOut"></div></div>`;
   document.body.appendChild(w);
   $('elX').onclick=()=>w.remove(); w.onclick=e=>{if(e.target===w) w.remove();};
-  const msg='مراجعة '+R.s+' اليومية 📚\nافتحي الرابط كل يوم وحلّي مراجعة اليوم، وفي النهاية صوّري بطاقة إنجازكِ وأرسليها لي:\n'+url;
-  $('elC').onclick=async()=>{try{await navigator.clipboard.writeText(url);alertBox('تم نسخ الرابط');}catch(e){$('elU').select();document.execCommand('copy');alertBox('تم نسخ الرابط');}};
-  $('elS').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'مراجعتي اليومية',text:msg});}catch(e){}} else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');};
+  const cp=(t,m)=>navigator.clipboard.writeText(t).then(()=>alertBox(m)).catch(()=>{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');alertBox(m);}catch(x){alertBox('تعذّر النسخ');}ta.remove();});
+  $('elGo').onclick=async()=>{const b=$('elGo'); const graded=hasEx&&(document.querySelector('input[name=elMode]:checked')||{}).value==='graded';
+    let su='',tu='';
+    if(graded){b.disabled=true; b.textContent='جارٍ إنشاء الاختبار الإلكتروني…';
+      try{const E=__EX[0][0]; const B=etBuild(E); if(B.qs.length<3) throw new Error('few');
+        const db=await etDb(); const id=etRand(10), k=etRand(14);
+        const doc={title:'اختبار تجريبي · '+R.s,subj:subLine(),teacher:$('teacher').value.trim(),school:$('school').value.trim(),mins:Math.min(60,Math.max(10,Math.round(B.qs.length*1.2))),showScore:true,showKey:false,askCls:true,open:true,mode:'exam',th:await etSha(k),qs:B.qs,n:B.qs.length,created:firebase.firestore.FieldValue.serverTimestamp()};
+        await db.collection('etests').doc(id).set(doc); await db.collection('etests_key').doc(id).set({a:B.a}); try{adawatTrack('etest','created')}catch(x){}
+        su=ET_URL+'?t='+id; tu=su+'&k='+k;
+        const L=LS.get('tests',[]); L.unshift({id,k,title:doc.title,subj:doc.subj,at:Date.now()}); LS.set('tests',L.slice(0,40)); try{etList()}catch(x){}
+      }catch(e){b.disabled=false; b.textContent='أنشئي الرابط'; alertBox(e&&e.message==='few'?'أسئلة الاختبار التجريبي قليلة جدًا للاختبار الإلكتروني':'تعذّر إنشاء الاختبار الإلكتروني. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return;}}
+    const url=revLink(graded?{xe:su}:{});
+    b.style.display='none'; w.querySelectorAll('input[name=elMode]').forEach(r=>r.disabled=true);
+    const msg='مراجعة '+R.s+' اليومية 📚\nافتحي الرابط كل يوم وحلّي مراجعة اليوم، وفي النهاية صوّري بطاقة إنجازكِ وأرسليها لي:\n'+url;
+    $('elOut').innerHTML=`<div class="etl"><b>رابط المراجعة للطالبات</b>
+     <textarea id="elU" readonly dir="ltr" style="width:100%;height:76px;font-size:12px;border:1.5px solid #E3E7F2;border-radius:12px;padding:8px;margin-top:6px">${url}</textarea>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px"><button class="btn teal" id="elC">📋 نسخ الرابط</button><button class="btn" id="elS" style="background:#25D366">📤 مشاركة</button>
+     <a class="btn ghost" href="${url}" target="_blank" rel="noopener" style="grid-column:1/-1;text-align:center;text-decoration:none">👀 جرّبيها كطالبة</a></div>
+     <p class="etp" style="color:#C2412D;margin:8px 0 0">تنبيه للطالبات: افتحن الرابط كل مرة من الجوال نفسه والمتصفح نفسه.</p></div>
+     ${graded?`<div class="etl" style="background:#FFF1EE;border-color:#FFB3A8"><b>رابط نتائج الاختبار (لكِ أنتِ فقط)</b><div class="etu">${esc(tu)}</div><button class="btn coral" id="elC2">انسخي رابط النتائج</button><button class="btn ghost" id="elO">افتحي النتائج</button></div>
+     <div class="etl" style="background:#FFF6D6;border-color:#E0A21B"><b>⚠️ احفظي رابط النتائج الآن</b><p class="etp" style="margin:4px 0 8px">لا يمكن استرجاعه من جهاز آخر، أو بعد مسح بيانات المتصفح. على هذا الجهاز يبقى في قائمة «اختباراتي الإلكترونية».</p><button class="btn teal" id="elSh">📩 أرسلي الروابط لنفسك</button></div>`:''}`;
+    $('elC').onclick=()=>cp(url,'تم نسخ الرابط');
+    $('elS').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'مراجعتي اليومية',text:msg});}catch(e){}} else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');};
+    if(graded){$('elC2').onclick=()=>cp(tu,'تم نسخ رابط النتائج'); $('elO').onclick=()=>window.open(tu,'_blank');
+      const sh='مراجعة إلكترونية: '+R.s+'\n\nرابط المراجعة للطالبات:\n'+url+'\n\nرابط نتائج الاختبار (لي فقط، لا يُرسل للطالبات):\n'+tu;
+      $('elSh').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'روابط المراجعة',text:sh});return;}}catch(e){if(e&&e.name==='AbortError')return;} window.open('https://wa.me/?text='+encodeURIComponent(sh),'_blank');};}
+  };
 }
+
 $('elink').onclick=elModal;
 
 // ---- عرض PowerPoint للمراجعة: سؤال، ثم الإجابة والتغذية الراجعة بالنقر

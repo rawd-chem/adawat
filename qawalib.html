@@ -305,11 +305,19 @@ var ExamKit = (function () {
   function sectionTotal(s) { return Math.round(effCount(s) * s.mark * 100) / 100; }
   function subify(t) { return String(t).replace(/([A-Za-z\)\]])(\d+)/g, function (m, a, d) { return a + d.replace(/\d/g, function (c) { return "₀₁₂₃₄₅₆₇₈₉"[c]; }); }); }
   function fmt(n) { return String(Math.round(n * 100) / 100); }
+  /* الأرقام العربية للنص العادي، أما الصيغ والمعادلات والوحدات اللاتينية (N₂ + 3H₂ → 2NH₃ ، 6.0 mol)
+     فتبقى أرقامها إنجليزية كما كتبتها المعلمة، وتُعرض من اليسار لليمين حتى لا تنقلب المعادلة */
+  var LTRSPAN = /[A-Za-z0-9(\[][A-Za-z0-9\u2080-\u2089\u2070-\u2079\u00B9\u00B2\u00B3\u207A\u207B+\-\u2212\u2192\u21CC\u21C4\u2190=\u00D7\u00B7.,\/()\[\]\u00B0 ]*[A-Za-z0-9\u2080-\u2089\u2070-\u2079\u00B9\u00B2\u00B3\u207A\u207B)\]\u00B0]/g;
+  function arDigits(t) { return t.replace(/(\d)\.(\d)/g, "$1\u066B$2").replace(/[0-9]/g, function (d) { return "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669"[d]; }); }
   function toAr(x) {
-    return String(x).split(/([A-Za-z][A-Za-z0-9]*)/).map(function (part, i) {
-      if (i % 2) return part;
-      return part.replace(/(\d)\.(\d)/g, "$1٫$2").replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; });
-    }).join("");
+    var s = String(x), out = "", last = 0, m;
+    LTRSPAN.lastIndex = 0;
+    while ((m = LTRSPAN.exec(s))) {
+      if (!/[A-Za-z]/.test(m[0])) continue;
+      out += arDigits(s.slice(last, m.index)) + "\u202A" + m[0] + "\u202C";
+      last = m.index + m[0].length;
+    }
+    return out + arDigits(s.slice(last));
   }
   function lamGrade(g) { if (!g) return ""; return g.indexOf("ال") === 0 ? "لل" + g.slice(2) : "ل" + g; }
 

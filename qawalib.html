@@ -46,6 +46,7 @@ input:focus,select:focus{outline:3px solid #C9E5B6;border-color:var(--g2)}
 .bar{position:fixed;inset-inline:0;bottom:0;background:#fff;border-top:1.5px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(60,90,40,.12)}
 .bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .sum{flex:1;font-weight:700;line-height:1.3}
+.thm{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.thm button{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--l);color:var(--a);border-radius:999px;padding:7px 14px 7px 12px;font:inherit;font-weight:800;font-size:15px;cursor:pointer}.thm button i{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);flex:0 0 22px}.thm button.on{border-color:var(--a);box-shadow:0 0 0 3px var(--l),0 0 0 5px var(--a)}
 .sum small{display:block;color:var(--mut);font-weight:400;font-size:13px}
 @media(max-width:700px){.bar-in{flex-wrap:wrap;gap:8px}.bar-in .sum{flex:1 0 100%;font-size:14px;text-align:center}.bar-in .sum small{display:none}.bar-in .go{flex:1 1 0;min-width:0;padding:12px 8px;font-size:15px}}
 .go{border:0;background:linear-gradient(135deg,var(--g),var(--g2));color:#fff;font:inherit;font-weight:800;font-size:17px;padding:13px 20px;border-radius:13px;cursor:pointer;white-space:nowrap}
@@ -216,6 +217,15 @@ var ExamKit = (function () {
   var ORD = ["الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس", "السابع", "الثامن", "التاسع", "العاشر", "الحادي عشر", "الثاني عشر"];
   var LETTERS = ["أ", "ب", "ج", "د", "هـ"];
   var GREEN = "538135", GREEN_B = "70AD47", GREEN_L = "E2F0D9";
+  /* ألوان الملف: [العناوين، الحدود، التظليل، التظليل الفاتح] */
+  var THEMES = {
+    green:  { name: "أخضر",        c: ["538135", "70AD47", "E2F0D9", "F4FAF0"] },
+    blue:   { name: "أزرق",        c: ["1F4E79", "5B9BD5", "DEEBF7", "F3F8FD"] },
+    purple: { name: "بنفسجي",      c: ["5B3A8C", "8E6CC4", "EBE3F6", "F7F3FC"] },
+    pink:   { name: "وردي",        c: ["A23A6B", "D9719F", "FBE2EE", "FDF4F8"] },
+    teal:   { name: "تركوازي",     c: ["0E6E6E", "2BA8A8", "D6F1F1", "F1FAFA"] },
+    navy:   { name: "كحلي وذهبي", c: ["1F2A44", "C9A227", "F5EDD3", "FBF8EE"] }
+  };
 
   var TYPES = {
     mcq:     { name: "اختيار من متعدد", icon: "①", color: "#DCEBFA", title: "اختاري الإجابة الصحيحة فيما يلي:", count: 5, mark: 1, options: 4, layout: "row" },
@@ -289,7 +299,8 @@ var ExamKit = (function () {
   function buildExam(docx, cfg) {
     var D = docx;
     /* طباعة أبيض وأسود: الأسود بدل الأخضر، ورمادي فاتح بدل التظليل الأخضر */
-    var GREEN = cfg.bw ? "000000" : "538135", GREEN_B = cfg.bw ? "000000" : "70AD47", GREEN_L = cfg.bw ? "F2F2F2" : "E2F0D9";
+    var TH = (THEMES[cfg.theme] || THEMES.green).c;
+    var GREEN = cfg.bw ? "000000" : TH[0], GREEN_B = cfg.bw ? "000000" : TH[1], GREEN_L = cfg.bw ? "F2F2F2" : TH[2], GREEN_XL = cfg.bw ? "FFFFFF" : TH[3];
     var FONT = cfg.font || "Tajawal";
     var SC = { s: 0.9, m: 1, l: 1.2 }[cfg.fsize] || 1, NOSC = false; /* حجم الخط، والغلاف ثابت الحجم */
     var W = 9906; // عرض النص بالتوكيت: A4 بهوامش جانبية 1000
@@ -512,7 +523,7 @@ var ExamKit = (function () {
       } else if (s.type === "term") {
         var terms = String(s.textB || "").split(/\r?\n|\s+-\s+|،|؛|;/).map(function (x) { return x.trim(); }).filter(Boolean);
         children.push(table([new D.TableRow({ cantSplit: true, children: [
-          cell([T("( " + (terms.length ? terms.map(U).join("  -  ") : "اكتبي المصطلحات هنا  -  المصطلح الثاني  -  المصطلح الثالث") + " )", { bold: true, center: true, after: 0 })], { w: W - 600, borders: allLine, fill: "F4FAF0", mt: 70, mb: 70 })
+          cell([T("( " + (terms.length ? terms.map(U).join("  -  ") : "اكتبي المصطلحات هنا  -  المصطلح الثاني  -  المصطلح الثالث") + " )", { bold: true, center: true, after: 0 })], { w: W - 600, borders: allLine, fill: GREEN_XL, mt: 70, mb: 70 })
         ] })], [W - 600], { borders: allLine }));
         children.push(gap(70));
         for (i = 1; i <= n; i++) children.push(P([R(i + ". ", { bold: true }), R("( " + NB.repeat(20) + " ) " + (txt[i - 1] ? U(txt[i - 1]) : "اكتبي التعريف هنا."))], { after: 70 }));
@@ -710,7 +721,7 @@ var ExamKit = (function () {
     (cfg.questions || []).forEach(function (q) { need["s:" + fmt(questionTotal(q))] = 1; if (q.parts.length > 1) q.parts.forEach(function (p) { need["c:" + fmt(sectionTotal(p))] = 1; }); });
     return Object.keys(need);
   }
-  return { effCount: effCount, parseMcq: parseMcq, parseLines: parseLines, subify: subify, toAr: toAr, TYPES: TYPES, ORD: ORD, PL: ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح", "ط", "ي"], buildExam: buildExam, sectionTotal: sectionTotal, questionTotal: questionTotal, badgeNeeds: badgeNeeds, arabicMarks: arabicMarks, fmt: fmt };
+  return { THEMES: THEMES,  effCount: effCount, parseMcq: parseMcq, parseLines: parseLines, subify: subify, toAr: toAr, TYPES: TYPES, ORD: ORD, PL: ["أ", "ب", "ج", "د", "هـ", "و", "ز", "ح", "ط", "ي"], buildExam: buildExam, sectionTotal: sectionTotal, questionTotal: questionTotal, badgeNeeds: badgeNeeds, arabicMarks: arabicMarks, fmt: fmt };
 })();
 
 
@@ -734,7 +745,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["teacher","اسم المعلمة (اختياري)","",1]
   ];
   var DEF_INFO={school:"مجمع الفيضة التعليمي",dept:"الإدارة العامة للتعليم بمحافظة الطائف",subject:"",grade:"",period:"الفترة الدراسية الأولى",role:"",year:"1448هـ",day:"",date:"",time:"",sheets:"",teacher:""};
-  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal",fsize:"m",cont:true,answerSheet:false,modelB:false};
+  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal",theme:"green",fsize:"m",cont:true,answerSheet:false,modelB:false};
   var info=Object.assign({},DEF_INFO), opts=Object.assign({},DEF_OPTS), qs=[], uid=1;
   var KEY="examtool-v2";
 
@@ -878,11 +889,15 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["bw","طباعة أبيض وأسود","الحدود والعناوين والشعار بالأسود والرمادي بدل الأخضر، للطابعات غير الملونة"]
   ];
   optsEl.innerHTML=OPT.map(function(o){return '<label class="opt"><input type="checkbox" data-o="'+o[0]+'"'+(opts[o[0]]?" checked":"")+'><span><b>'+o[1]+'</b>'+(o[2]?'<small>'+o[2]+'</small>':'')+'</span></label>'}).join("")+
+    '<div style="margin-top:10px"><label>لون الملف</label><div class="thm" id="thm">'+Object.keys(K.THEMES).map(function(k){var c=K.THEMES[k].c;return '<button type="button" data-th="'+k+'" style="--a:#'+c[0]+';--b:#'+c[1]+';--l:#'+c[2]+'"><i></i>'+K.THEMES[k].name+'</button>'}).join("")+'</div></div>'+
     '<div style="margin-top:10px"><label for="fsize">حجم الخط</label><select id="fsize"><option value="s">صغير (يوفّر الأوراق)</option><option value="m">متوسط</option><option value="l">كبير (للصفوف الأولية)</option></select></div>'+
     '<div style="margin-top:10px"><label for="font">الخط داخل ملف الوورد</label><select id="font"><option>Tajawal</option><option>Simplified Arabic</option><option>Traditional Arabic</option><option>Arial</option><option>Calibri</option></select>'+
     '<div class="note">إن لم يكن الخط مثبّتًا على الجهاز يستبدله وورد بخط قريب. «Simplified Arabic» متوفر في أغلب أجهزة وورد.</div></div>';
   document.getElementById("font").value=opts.font;
   document.getElementById("fsize").value=opts.fsize||"m";
+  function markTh(){document.querySelectorAll("#thm button").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-th")===(opts.theme||"green"))})}
+  markTh();
+  document.getElementById("thm").addEventListener("click",function(e){var b=e.target.closest("button[data-th]");if(!b)return;opts.theme=b.getAttribute("data-th");markTh();save()});
   optsEl.addEventListener("change",function(e){var el=e.target;if(el.hasAttribute("data-o")){opts[el.getAttribute("data-o")]=el.checked}else if(el.id==="font"){opts.font=el.value}else if(el.id==="fsize"){opts.fsize=el.value}save()});
 
   /* الملخص */
@@ -897,7 +912,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   function drawBadge(key){
     var kind=key.charAt(0), total=key.slice(2), S=3, w=(kind==="c"?50:62)*S, h=(kind==="c"?50:52)*S;
     var c=document.createElement("canvas");c.width=w;c.height=h;var x=c.getContext("2d");
-    x.strokeStyle=opts.bw?"#000000":"#70AD47";x.lineWidth=3;x.beginPath();
+    x.strokeStyle=opts.bw?"#000000":"#"+(K.THEMES[opts.theme]||K.THEMES.green).c[1];x.lineWidth=3;x.beginPath();
     if(kind==="c")x.ellipse(w/2,h/2,w/2-5,h/2-5,0,0,Math.PI*2);
     else{var r=22,a=4,b=w-4,t=4,d=h-4;x.moveTo(a+r,t);x.arcTo(b,t,b,d,r);x.arcTo(b,d,a,d,r);x.arcTo(a,d,a,t,r);x.arcTo(a,t,b,t,r)}
     x.closePath();x.stroke();

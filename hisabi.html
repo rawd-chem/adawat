@@ -77,7 +77,7 @@ function loginView(tab){
   tab=tab||'in';
   $('app').innerHTML=`<div class="card">
    <div class="tabs"><button id="tIn" class="${tab==='in'?'on':''}">دخول</button><button id="tUp" class="${tab==='up'?'on':''}">حساب جديد</button></div>
-   ${tab==='up'?`<label class="f">الاسم الرباعي<input id="nm" autocomplete="name" placeholder="كما تريدينه أن يظهر"></label>`:''}
+   ${tab==='up'?`<label class="f">الاسم<input id="nm" autocomplete="name" placeholder="الاسم الثلاثي أو الرباعي، كما تريدينه أن يظهر"></label>`:''}
    <label class="f">البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"></label>
    <label class="f">كلمة المرور<input id="pw" type="password" dir="ltr" autocomplete="${tab==='up'?'new-password':'current-password'}" placeholder="${tab==='up'?'٦ أحرف أو أرقام على الأقل':''}"></label>
    ${tab==='up'?`<label class="f">تأكيد كلمة المرور<input id="pw2" type="password" dir="ltr" autocomplete="new-password"></label>`:''}
@@ -90,7 +90,7 @@ function loginView(tab){
   $('app').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('go').click();});
   $('go').onclick=async()=>{const b=$('go'); const e=$('em').value.trim(), p=$('pw').value;
     if(tab==='up'){const n=$('nm').value.trim().replace(/\s+/g,' ');
-      if(n.split(' ').length<4) return ms('اكتبي الاسم الرباعي.');
+      if(n.split(' ').length<2) return ms('اكتبي اسمكِ مع اسم العائلة على الأقل.');
       if(p!==$('pw2').value) return ms('كلمتا المرور غير متطابقتين.');
       b.disabled=true; b.textContent='جارٍ الإنشاء…';
       try{const c=await auth.createUserWithEmailAndPassword(e,p); await c.user.updateProfile({displayName:n});

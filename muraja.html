@@ -332,7 +332,7 @@ function makePdf(imgs){ // imgs: [{bytes,w,h}]
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
 function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
 function zip(files){const enc=new TextEncoder();const parts=[],cen=[];let off=0;
-  files.forEach(([name,txt])=>{const nb=enc.encode(name),db=enc.encode(txt),c=crc32(db);
+  files.forEach(([name,txt])=>{const nb=enc.encode(name),db=typeof txt==='string'?enc.encode(txt):txt,c=crc32(db);
     const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(10,0x6000,true);h.setUint16(12,0x5C21,true);h.setUint16(26,nb.length,true);
     parts.push(new Uint8Array(h.buffer),nb,db);
     const ce=new DataView(new ArrayBuffer(46));ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint32(16,c,true);ce.setUint32(20,db.length,true);ce.setUint32(24,db.length,true);ce.setUint16(12,0x6000,true);ce.setUint16(14,0x5C21,true);ce.setUint16(28,nb.length,true);ce.setUint32(42,off,true);
@@ -3047,15 +3047,29 @@ function buildReviewPptx(groups,meta){
     return {id,xml:`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${o.name||'شكل '+id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="${geom}">${av}</a:prstGeom>${fill}${ln}</p:spPr>${tx}</p:sp>`};};
   // حجم الخط بحسب طول النص
   const fit=(s,steps)=>{const n=String(s).length; for(const [lim,sz] of steps) if(n<=lim) return sz; return steps[steps.length-1][1];};
-  const anim=ids=>{ if(!ids.length) return '';
-    let c=3; const eff=ids.map((id,k)=>{const a=c++,b=c++,d=c++; return `<p:par><p:cTn id="${a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${k?'withEffect':'clickEffect'}"><p:stCondLst><p:cond delay="${k?250:0}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${d}" dur="500"/><p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`;}).join('');
-    const g1=c++, g2=c++;
-    return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="${g1}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${g2}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${eff}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${ids.map(id=>`<p:bldP spid="${id}" grpId="0" animBg="1"/>`).join('')}</p:bldLst></p:timing>`;};
-  const slide=(bg,shapes,ids)=>X+`<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.map(s=>s.xml).join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr><p:transition spd="med"><p:fade/></p:transition>${anim(ids||[])}</p:sld>`;
+  /* الحركة: مؤقت يبدأ وحده مع الشريحة، ثم نقرة تكشف الإجابة مع صوت */
+  const anim=(ids,timerId,snd)=>{ if(!ids.length&&!timerId) return '';
+    let c=3; const N=()=>c++; const tg=id=>`<p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl>`;
+    const entr=(id,k)=>{const a=N(),b=N(),d=N(); const sound=(k===0&&snd)?`<p:subTnLst><p:audio><p:cMediaNode vol="80000"><p:cTn id="${N()}" display="0" masterRel="sameClick"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:sndTgt r:embed="${snd}" name="ding"/></p:tgtEl></p:cMediaNode></p:audio></p:subTnLst>`:'';
+      return `<p:par><p:cTn id="${a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${k?'withEffect':'clickEffect'}"><p:stCondLst><p:cond delay="${k?250:0}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn>${tg(id)}<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${d}" dur="500"/>${tg(id)}</p:cBhvr></p:animEffect></p:childTnLst>${sound}</p:cTn></p:par>`;};
+    let groups='';
+    if(timerId){const g1=N(),g2=N(),e=N(),f=N(),h=N();
+      groups+=`<p:par><p:cTn id="${g1}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/><p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond></p:stCondLst><p:childTnLst><p:par><p:cTn id="${g2}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${e}" presetID="22" presetClass="exit" presetSubtype="8" fill="hold" grpId="1" nodeType="withEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst><p:animEffect transition="out" filter="wipe(left)"><p:cBhvr><p:cTn id="${f}" dur="20000"/>${tg(timerId)}</p:cBhvr></p:animEffect><p:set><p:cBhvr><p:cTn id="${h}" dur="1" fill="hold"><p:stCondLst><p:cond delay="19999"/></p:stCondLst></p:cTn>${tg(timerId)}<p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="hidden"/></p:to></p:set></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;}
+    if(ids.length){const g1=N(),g2=N(); const eff=ids.map((id,k)=>entr(id,k)).join('');
+      groups+=`<p:par><p:cTn id="${g1}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${g2}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${eff}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>`;}
+    const bld=ids.map(id=>`<p:bldP spid="${id}" grpId="0" animBg="1"/>`).join('')+(timerId?`<p:bldP spid="${timerId}" grpId="1" animBg="1"/>`:'');
+    return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>${groups}</p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${bld}</p:bldLst></p:timing>`;};
+  const slide=(bg,shapes,ids,o={})=>X+`<p:sld ${NS}${o.hide?' show="0"':''}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.map(s=>s.xml).join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr><p:transition spd="med"><p:fade/></p:transition>${anim(ids||[],o.timer,o.snd)}</p:sld>`;
   const COL=['14B8AA','FF6B57','7B61FF','E0A21B','2D9CDB'], LIGHT=['E9F8F6','FFF0EC','F1EEFF','FFF6E0','EAF5FC'];
-  const PRAISE=['أحسنتِ لمن أصابت! 🌟','ممتاز! ثبّتي المعلومة بكتابتها 📝','من أخطأت فهذه فرصتها لتتعلّم 💪','رائع! اشرحيها لزميلتك بكلماتك 🤝','أحسنتِ! هذه من أسئلة الاختبار المتوقعة 🎯'];
+  const OPC=['FF6B57','2D9CDB','7B61FF','E0A21B','14B8AA','C2412D']; /* لون كل حرف، ويطابق بطاقات الطالبات */
+  const LVL={'سهل':['سهل','1FA77A','E6F7EF'],'متوسط':['متوسط','B7791F','FFF4DB'],'متقدم':['متقدم','C2412D','FDE8E4']};
   const LETA=['أ','ب','ج','د','هـ','و'];
   const norm=s=>String(s).replace(/[\s.:،,؛]+/g,' ').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْ]/g,'').trim();
+  /* صوت «تِنْ» قصير يُولَّد هنا (بدون موسيقى) */
+  function dingWav(){const sr=22050,n=Math.round(sr*0.6),b=new Uint8Array(44+n*2),v=new DataView(b.buffer);const W=(o,t)=>{for(let i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)};
+    W(0,'RIFF');v.setUint32(4,36+n*2,true);W(8,'WAVE');W(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);W(36,'data');v.setUint32(40,n*2,true);
+    for(let i=0;i<n;i++){const t=i/sr,env=Math.min(1,t/0.005)*Math.exp(-t*6.5);const x=(Math.sin(2*Math.PI*1318.5*t)*0.6+Math.sin(2*Math.PI*1975.5*t)*0.3+Math.sin(2*Math.PI*2637*t)*0.1)*env*0.55;v.setInt16(44+i*2,Math.max(-1,Math.min(1,x))*32767,true)}
+    return b;}
   const slides=[];
   const total=groups.reduce((a,g)=>a+g.qs.length,0);
   // الغلاف
@@ -3065,7 +3079,7 @@ function buildReviewPptx(groups,meta){
     sp(140,280,1000,70,{paras:[para([{t:meta.sub,sz:26,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
     sp(390,380,500,64,{fill:'2A3366',rad:50000,paras:[para([{t:QN(total)+' · '+LN(groups.length),sz:22,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
     sp(140,500,1000,60,{paras:[para([{t:meta.school||'',sz:20,c:'C9CFE8'}],{al:'ctr'})]}),
-    sp(140,600,1000,60,{paras:[para([{t:'فكّري في الإجابة أولًا، ثم اضغطي لتظهر الإجابة الصحيحة 👆',sz:18,c:'C9CFE8'}],{al:'ctr'})]})
+    sp(140,600,1000,60,{paras:[para([{t:'لكل سؤال ٢٠ ثانية للتفكير، ثم اضغطي لتظهر الإجابة · بطاقات (أ ب ج د) للطباعة في آخر الملف',sz:18,c:'C9CFE8'}],{al:'ctr'})]})
   ]));
   let qn=0;
   const DIV=groups.length<=6; /* شرائح فاصلة للدروس إن كانت قليلة */
@@ -3075,45 +3089,62 @@ function buildReviewPptx(groups,meta){
       sp(100,260,1080,170,{paras:[para([{t:g.lesson,sz:fit(g.lesson,[[30,54],[60,44],[999,34]]),b:1,c:'FFFFFF'}],{al:'ctr'})]}),
       sp(490,470,300,60,{fill:'FFFFFF',rad:50000,paras:[para([{t:QN(g.qs.length),sz:22,b:1,c:C}],{al:'ctr'})]})
     ]));}
-    g.qs.forEach(q=>{qn++; sid=1;
+    const ORDL={'سهل':0,'متوسط':1,'متقدم':2}; const qsL=[...g.qs].sort((x,y)=>(ORDL[x.lv]??1)-(ORDL[y.lv]??1));
+    qsL.forEach((q,qi)=>{qn++; sid=1;
       const P=parseQ(noPg(q.q)), page=pgOf(q.a)||pgOf(q.q), ans=noPg(q.a);
       const sh=[], rev=[];
+      const chal=q.lv==='متقدم'&&qi===qsL.length-1;
+      const lv=chal?['تحدٍّ ⭐','8A5A00','FFE58A']:(LVL[q.lv]||null);
       sh.push(sp(0,0,1280,86,{geom:'rect',fill:C,paras:[]}));
-      sh.push(sp(380,10,860,66,{paras:[para([{t:'الدرس '+AR(gi+1)+': ',sz:fit(g.lesson,[[40,22],[999,18]]),b:1,c:'FFFFFF'},{t:g.lesson,sz:fit(g.lesson,[[40,22],[999,18]]),b:1,c:'FFFFFF'}])]}));
-      sh.push(sp(40,16,300,54,{fill:'FFFFFF',rad:50000,paras:[para([{t:'سؤال '+AR(qn)+' من '+AR(total),sz:18,b:1,c:C}],{al:'ctr'})]}));
+      sh.push(sp(470,10,770,66,{paras:[para([{t:'الدرس '+AR(gi+1)+': ',sz:fit(g.lesson,[[36,22],[999,18]]),b:1,c:'FFFFFF'},{t:g.lesson,sz:fit(g.lesson,[[36,22],[999,18]]),b:1,c:'FFFFFF'}])]}));
+      sh.push(sp(40,16,230,54,{fill:'FFFFFF',rad:50000,paras:[para([{t:'سؤال '+AR(qn)+' من '+AR(total),sz:17,b:1,c:C}],{al:'ctr'})]}));
+      if(lv) sh.push(sp(282,16,170,54,{fill:lv[2],line:lv[1],lw:2,rad:50000,paras:[para([{t:lv[0],sz:18,b:1,c:lv[1]}],{al:'ctr'})]}));
+      // مؤقت التفكير: ٢٠ ثانية
+      sh.push(sp(0,86,1280,12,{geom:'rect',fill:'E4E2F0'}));
+      const tm=sp(0,86,1280,12,{geom:'rect',fill:'FFC145',name:'مؤقت التفكير'}); sh.push(tm);
       let stem=P.stem.replace(BLRE,' ………… ');
-      const kind=P.type==='mcq'?'mcq':P.type==='tf'||/^(صح|خطأ|صواب)$/.test(norm(ans))?'tf':'open';
-      const stemH=kind==='open'?210:180;
-      sh.push(sp(80,112,1120,stemH,{fill:'FFFFFF',line:L==='FFFFFF'?'E4E8EC':C,lw:2,paras:[para([{t:(kind==='tf'?'صح أم خطأ؟ ':''),sz:fit(stem,[[60,36],[120,30],[200,26],[999,22]]),b:1,c:C},{t:stem,sz:fit(stem,[[60,36],[120,30],[200,26],[999,22]]),b:1}])]}));
-      let fbAns=ans;
+      const isTF=P.type==='tf'||/^(صح|خطأ|صواب)$/.test(norm(ans));
+      const kind=P.type==='mcq'?'mcq':isTF?'tf':'open';
+      const stemH=kind==='open'?210:180, ssz=fit(stem,[[60,36],[120,30],[200,26],[999,22]]);
+      sh.push(sp(80,114,1120,stemH,{fill:'FFFFFF',line:C,lw:2,paras:[para([{t:(kind==='tf'?'صح أم خطأ؟ ':''),sz:ssz,b:1,c:C},{t:stem,sz:ssz,b:1}])]}));
+      let fbAns=ans, ok=null;
       if(kind==='mcq'){
-        const n=P.opts.length, two=n<=4, rows=two?Math.ceil(n/2):Math.ceil(n/2);
-        const bw=545, bh=rows>2?72:(n<=2?110:96), gx=30, top=318;
+        const n=P.opts.length, rows=Math.ceil(n/2);
+        const bw=545, bh=rows>2?66:(n<=2?110:96), gx=30, top=318;
         const ci=P.opts.findIndex(o=>norm(o)===norm(ans));
-        P.opts.forEach((o,k)=>{const col=k%2, row=Math.floor(k/2); const x=col===0?80+bw+gx:80, y=top+row*(bh+18);
-          const t=LETA[k]+') '+o, s=fit(t,[[24,28],[45,24],[80,20],[999,17]]);
-          sh.push(sp(x,y,bw,bh,{fill:'FFFFFF',line:C,lw:2.5,paras:[para([{t:LETA[k]+') ',sz:s,b:1,c:C},{t:o,sz:s,b:1}])]}));
-          if(k===ci){const ov=sp(x,y,bw,bh,{name:'الإجابة الصحيحة',fill:'1FA77A',line:'0F7D59',lw:3,paras:[para([{t:'✔ '+LETA[k]+') ',sz:s,b:1,c:'FFFFFF'},{t:o,sz:s,b:1,c:'FFFFFF'}])]}); sh.push(ov); rev.push(ov.id);}
+        P.opts.forEach((o,k)=>{const col=k%2, row=Math.floor(k/2); const x=col===0?80+bw+gx:80, y=top+row*(bh+16);
+          const t=LETA[k]+') '+o, sz=fit(t,[[24,28],[45,24],[80,20],[999,17]]), oc=OPC[k%OPC.length];
+          sh.push(sp(x,y,bw,bh,{fill:'FFFFFF',line:oc,lw:3,paras:[para([{t:LETA[k]+') ',sz,b:1,c:oc},{t:o,sz,b:1}])]}));
+          if(k===ci){const ov=sp(x,y,bw,bh,{name:'الإجابة الصحيحة',fill:'1FA77A',line:'0F7D59',lw:3,paras:[para([{t:'✔ '+LETA[k]+') ',sz,b:1,c:'FFFFFF'},{t:o,sz,b:1,c:'FFFFFF'}])]}); sh.push(ov); rev.push(ov.id);}
         });
         if(ci>=0) fbAns=LETA[ci]+') '+P.opts[ci];
       } else if(kind==='tf'){
-        const ok=/^(صح|صواب)/.test(norm(ans));
-        [['صح ✔',true],['خطأ ✘',false]].forEach(([t,v],k)=>{const x=k===0?660:260, y=345;
-          sh.push(sp(x,y,360,120,{fill:'FFFFFF',line:C,lw:2.5,paras:[para([{t,sz:34,b:1,c:C}],{al:'ctr'})]}));
+        ok=/^(صح|صواب)/.test(norm(ans));
+        [['صح ✔',true,'14B8AA'],['خطأ ✘',false,'FF6B57']].forEach(([t,v,oc],k)=>{const x=k===0?660:260, y=340;
+          sh.push(sp(x,y,360,120,{fill:'FFFFFF',line:oc,lw:3,paras:[para([{t,sz:34,b:1,c:oc}],{al:'ctr'})]}));
           if(v===ok){const ov=sp(x,y,360,120,{name:'الإجابة الصحيحة',fill:'1FA77A',line:'0F7D59',lw:3,paras:[para([{t,sz:34,b:1,c:'FFFFFF'}],{al:'ctr'})]}); sh.push(ov); rev.push(ov.id);}
         });
         fbAns=ok?'صح':'خطأ';
       } else {
         sh.push(sp(240,360,800,120,{paras:[para([{t:'💭 فكّري في الإجابة، ثم اضغطي لتظهر',sz:24,b:1,c:'8A90AE'}],{al:'ctr'})]}));
-        const card=sp(160,345,960,150,{name:'الإجابة',fill:'E9F8F2',line:'1FA77A',lw:3,paras:[para([{t:'الإجابة: ',sz:fit(ans,[[40,30],[90,26],[999,22]]),b:1,c:'0F7D59'},{t:ans,sz:fit(ans,[[40,30],[90,26],[999,22]]),b:1}])]});
+        const asz=fit(ans,[[40,30],[90,26],[999,22]]);
+        const card=sp(160,345,960,150,{name:'الإجابة',fill:'E9F8F2',line:'1FA77A',lw:3,paras:[para([{t:'الإجابة: ',sz:asz,b:1,c:'0F7D59'},{t:ans,sz:asz,b:1}])]});
         sh.push(card); rev.push(card.id);
       }
-      const pr=PRAISE[qn%PRAISE.length];
-      const l1=[{t:'✔ ',sz:22,b:1,c:'0F7D59'},{t:(kind==='open'?pr:'الإجابة الصحيحة: '+fbAns),sz:22,b:1,c:'1F2340'}];
-      const l2txt=(page?'للمراجعة: الكتاب ص '+AR(page):'')+(kind!=='open'?(page?'  —  ':'')+pr:'');
-      const fb=sp(80,598,1120,96,{name:'التغذية الراجعة',fill:'FFF6D6',line:'E0A21B',lw:2,paras:[para(l1),...(l2txt?[para([{t:l2txt,sz:18,b:1,c:page?'C2412D':'6B5A1E'}])]:[])]});
+      // التغذية الراجعة: المعلومة كاملة، أو نشاط قصير، مع صفحة الكتاب
+      const hasBlank=BLRE.test(P.stem); BLRE.lastIndex=0;
+      const full=hasBlank?P.stem.replace(BLRE,'«'+ans+'»').replace(/\s*[:：]\s*$/,'').trim():'';
+      const L1=[]; let L2='';
+      if(full) L1.push({t:'📌 المعلومة كاملة: ',sz:fit(full,[[70,21],[120,19],[999,17]]),b:1,c:'0F7D59'},{t:full,sz:fit(full,[[70,21],[120,19],[999,17]]),b:1,c:'1F2340'});
+      else if(kind==='open') L1.push({t:'✎ ',sz:21,b:1,c:'0F7D59'},{t:'قارني إجابتكِ بالإجابة النموذجية، وصحّحي ما ينقصها.',sz:21,b:1,c:'1F2340'});
+      else L1.push({t:'✔ الإجابة الصحيحة: ',sz:21,b:1,c:'0F7D59'},{t:fbAns,sz:21,b:1,c:'1F2340'});
+      if(kind==='tf') L2=ok?'العبارة صحيحة: احفظيها كما هي.':'العبارة خاطئة: صحّحيها شفهيًا قبل الانتقال.';
+      else if(kind==='mcq'&&!full) L2='ناقشي: لماذا الخيارات الأخرى خاطئة؟';
+      else if(kind==='mcq'&&full) L2='الإجابة الصحيحة: '+fbAns;
+      if(page) L2=(L2?L2+'  —  ':'')+'للمراجعة: الكتاب ص '+AR(page);
+      const fb=sp(80,578,1120,116,{name:'التغذية الراجعة',fill:'FFF6D6',line:'E0A21B',lw:2,paras:[para(L1),...(L2?[para([{t:L2,sz:18,b:1,c:'C2412D'}],{sp:4})]:[])]});
       sh.push(fb); rev.push(fb.id);
-      slides.push(slide('F7F6FC',sh,rev));
+      slides.push(slide('F7F6FC',sh,rev,{timer:tm.id,snd:'rId2'}));
     });
   });
   sid=1; slides.push(slide('141B3D',[
@@ -3122,6 +3153,16 @@ function buildReviewPptx(groups,meta){
     sp(140,370,1000,70,{paras:[para([{t:'راجعي ما أخطأتِ فيه من الكتاب قبل الاختبار',sz:26,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
     sp(140,600,1000,50,{paras:[para([{t:'أُعدّ بمساعد المراجعة النهائية',sz:16,c:'8A90AE'}],{al:'ctr'})]})
   ]));
+  // بطاقات الإجابة للطباعة بعد شريحة الختام
+  sid=1; slides.push(slide('FFFFFF',[
+    sp(40,10,1200,50,{paras:[para([{t:'بطاقات الإجابة: اطبعي هذه الشريحة وقصّيها، لكل طالبة مجموعة (بعد شريحة الختام)',sz:16,b:1,c:'6B7191'}],{al:'ctr'})]}),
+    ...[0,1,2,3].map(k=>sp(k<2?(k===0?655:40):(k===2?655:40),k<2?70:395,585,315,{fill:OPC[k],rad:8000,paras:[para([{t:LETA[k],sz:140,b:1,c:'FFFFFF'}],{al:'ctr'})]}))
+  ],[]));
+  sid=1; slides.push(slide('FFFFFF',[
+    sp(40,10,1200,50,{paras:[para([{t:'بطاقتا صح وخطأ: اطبعي هذه الشريحة وقصّيها (بعد شريحة الختام)',sz:16,b:1,c:'6B7191'}],{al:'ctr'})]}),
+    sp(655,90,585,600,{fill:'14B8AA',rad:8000,paras:[para([{t:'صح',sz:150,b:1,c:'FFFFFF'}],{al:'ctr'}),para([{t:'✔',sz:110,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
+    sp(40,90,585,600,{fill:'FF6B57',rad:8000,paras:[para([{t:'خطأ',sz:150,b:1,c:'FFFFFF'}],{al:'ctr'}),para([{t:'✘',sz:110,b:1,c:'FFFFFF'}],{al:'ctr'})]})
+  ],[]));
   // ملفات الحزمة
   const theme=X+`<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Rawd"><a:themeElements><a:clrScheme name="Rawd"><a:dk1><a:srgbClr val="1F2340"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="141B3D"/></a:dk2><a:lt2><a:srgbClr val="F7F6FC"/></a:lt2><a:accent1><a:srgbClr val="14B8AA"/></a:accent1><a:accent2><a:srgbClr val="FF6B57"/></a:accent2><a:accent3><a:srgbClr val="7B61FF"/></a:accent3><a:accent4><a:srgbClr val="E0A21B"/></a:accent4><a:accent5><a:srgbClr val="2D9CDB"/></a:accent5><a:accent6><a:srgbClr val="1FA77A"/></a:accent6><a:hlink><a:srgbClr val="2D9CDB"/></a:hlink><a:folHlink><a:srgbClr val="7B61FF"/></a:folHlink></a:clrScheme><a:fontScheme name="Rawd"><a:majorFont><a:latin typeface="${FONT}"/><a:ea typeface=""/><a:cs typeface="${FONT}"/></a:majorFont><a:minorFont><a:latin typeface="${FONT}"/><a:ea typeface=""/><a:cs typeface="${FONT}"/></a:minorFont></a:fontScheme><a:fmtScheme name="Rawd"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
   const tree='<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree>';
@@ -3133,7 +3174,7 @@ function buildReviewPptx(groups,meta){
   const CT='application/vnd.openxmlformats-officedocument.presentationml.';
   const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
   const files=[
-    ['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+    ['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="wav" ContentType="audio/wav"/>'+
       `<Override PartName="/ppt/presentation.xml" ContentType="${CT}presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${CT}slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${CT}slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="${CT}presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="${CT}viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="${CT}tableStyles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>`+
       slides.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="${CT}slide+xml"/>`).join('')+'</Types>'],
     ['_rels/.rels',rels([['rId1','officeDocument','ppt/presentation.xml'],['rId2','http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties','docProps/core.xml'],['rId3','extended-properties','docProps/app.xml']])],
@@ -3149,7 +3190,8 @@ function buildReviewPptx(groups,meta){
     ['ppt/slideMasters/_rels/slideMaster1.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],['rId2','theme','../theme/theme1.xml']])],
     ['ppt/slideLayouts/slideLayout1.xml',layout],
     ['ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels([['rId1','slideMaster','../slideMasters/slideMaster1.xml']])],
-    ...slides.flatMap((s,i)=>[['ppt/slides/slide'+(i+1)+'.xml',s],['ppt/slides/_rels/slide'+(i+1)+'.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml']])]])
+    ['ppt/media/ding.wav',dingWav()],
+    ...slides.flatMap((s,i)=>[['ppt/slides/slide'+(i+1)+'.xml',s],['ppt/slides/_rels/slide'+(i+1)+'.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],...(s.includes('r:embed="rId2"')?[['rId2','audio','../media/ding.wav']]:[])])]])
   ];
   return zip(files);
 }

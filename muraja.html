@@ -3056,6 +3056,7 @@ function revLink(){const R=DATA[KEY]; const items=(window.__REVI||[]).filter(it=
   const kc={learn:'l',hard:'h',mix:'m',exam:'e'};
   const D=(window.__SCHR||[]).map(r=>[kc[r.kind]||'m',r.ls.filter(i=>pos.has(i)).map(i=>pos.get(i))]).filter(x=>x[0]==='e'||x[1].length);
   const P={v:1,k:KEY,s:subLine(),sc:schoolLine(),L:items.map(it=>R.l[it.i]),H:items.map(it=>HARD.has(it.i)?1:0),Q:items.map(it=>it.qs.map(q=>[q.ri,qhT(R.r[q.ri][1])])),D,ed:$('edate').value||''};
+  if(window.__EX&&__EX.length){const E=__EX[0][0]; const rf=arr=>arr.filter(r=>r.ri!=null).map(r=>[r.ri,qhT(R.r[r.ri][1])]); P.X={t:$('etime').value||'',m:E.mts||1,s:[['mcq',rf(E.mcq)],['tf',rf(E.tf)],['bl',rf(E.bl)],['mt',rf(E.mt)],['sh',rf(E.sh)]].filter(x=>x[1].length)};}
   const b=btoa(unescape(encodeURIComponent(JSON.stringify(P)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return 'https://rawd-chem.github.io/adawat/murajaati.html#p='+b;}
 function elModal(){
@@ -3068,6 +3069,7 @@ function elModal(){
   <li>تفتح الطالبة الرابط من جوالها، فترى مراجعة اليوم فقط.</li>
   <li>تجيب من ذاكرتها، ثم تظهر لها الإجابة ورقم الصفحة إن أخطأت.</li>
   <li>يُحفظ تقدّمها في جوالها، فتكمل من حيث توقفت.</li>
+  <li>${window.__EX&&__EX.length?'في اليوم الأخير تحل <b>الاختبار التجريبي</b> نفسه إلكترونيًا، وتظهر لها درجتها.':'<span style="color:#C2412D">لإضافة الاختبار التجريبي إلى الرابط: فعّلي «الاختبار التجريبي» ثم جهّزي المراجعة مرة أخرى.</span>'}</li>
   <li>في النهاية تظهر لها <b>بطاقة إنجاز</b> باسمها: تصوّرها وترسلها لكِ.</li></ul>
   <p class="etp" style="color:#C2412D">تنبيه للطالبات: افتحن الرابط كل مرة من الجوال نفسه والمتصفح نفسه.</p>
   <textarea id="elU" readonly dir="ltr" style="width:100%;height:84px;font-size:12px;border:1.5px solid #E3E7F2;border-radius:12px;padding:8px;margin-top:6px">${url}</textarea>

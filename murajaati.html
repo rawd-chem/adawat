@@ -65,6 +65,9 @@ header .sub{color:#ffda78;font-weight:700;font-size:13.5px;line-height:1.5}
 .opt.no{border-color:#E5484D;background:#FFF0F0}.opt.no b{background:#E5484D;color:#fff}
 .opt:disabled{cursor:default}
 .tf2{grid-template-columns:1fr 1fr}
+.opt.sel{border-color:var(--c);background:var(--tn)}.opt.sel b{background:var(--c);color:#fff}
+.xs,.xt{width:100%;font-family:inherit;font-size:16.5px;border:2px solid var(--line);border-radius:14px;padding:10px 12px;margin-top:10px;background:#fff;color:var(--ink)}
+.xt{resize:vertical}
 .tip{color:var(--mut);font-size:14.5px;margin-top:12px}
 .reveal{margin-top:14px;width:100%;border:0;border-radius:16px;padding:13px;font-size:18px;font-weight:800;color:#fff;background:var(--c)}
 .ans{margin-top:14px;border-radius:16px;padding:12px 14px;background:#E9F9EF;border:1.5px solid #A7E3BD;font-size:17px;line-height:1.85}
@@ -135,12 +138,15 @@ function parseQ(q){q=String(q||''); let tf=false;
   return {stem,opts,tf,type:opts.length?'mcq':tf?'tf':blank?'blank':'short'};}
 const LET=['أ','ب','ج','د','هـ','و'];
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const TD=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const DM=s=>{const [y,m,d]=s.split('-');return AR(+d+'/'+(+m));};
+const DAYW=n=>n===1?'يوم واحد':n===2?'يومين':n<=10?AR(n)+' أيام':AR(n)+' يومًا';
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const qh=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36).slice(-4);};
 const KIND={l:['#14B8AA','#0E9488','#E9F8F6','مراجعة دروس'],h:['#E0A21B','#C7860B','#FFF6E0','الدروس الصعبة مرة أخرى ⭐'],m:['#7B61FF','#5B43D6','#F1EEFF','مراجعة متراكمة'],e:['#FF6B57','#E8553F','#FFF0EC','أخطائي + الاختبار التجريبي']};
 const LV={'سهل':'سهل','متوسط':'متوسط','متقدم':'متقدم'};
 
-let P=null, Q=[], DAYS=[], S=null, SKEY='';
+let P=null, Q=[], DAYS=[], S=null, SKEY='', XS=[];
 function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return decodeURIComponent(escape(atob(s)));}
 function load(){try{return JSON.parse(localStorage.getItem(SKEY))||null;}catch(e){return null;}}
 function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
@@ -150,13 +156,14 @@ async function init(){
   const h=location.hash.replace(/^#/,''); const raw=(h.match(/(?:^|&)p=([^&]+)/)||[])[1];
   if(!raw){fail('😊 افتحي رابط المراجعة الذي أرسلته لكِ معلمتكِ.');return;}
   try{P=JSON.parse(b64d(raw));}catch(e){fail('الرابط غير مكتمل. اطلبي من معلمتكِ إرساله مرة أخرى، وانسخيه كاملًا.');return;}
-  SKEY='mrt_'+qh(raw); S=load()||{name:'',done:[],st:{},first:{}};
+  SKEY='mrt_'+qh(raw); S=load()||{name:'',done:[],st:{},first:{}}; S.dd=S.dd||{};
   $('hsub').textContent=P.s||'';
   let bank;
   try{const r=await fetch('banks_r/'+encodeURIComponent(P.k)+'.json',{cache:'force-cache'}); if(!r.ok) throw 0; bank=await r.json();}
   catch(e){fail('تعذّر تحميل الأسئلة. تأكدي من الإنترنت، ثم حدّثي الصفحة.');return;}
   // resolve questions in sheet order (same numbering as the printed sheet)
   let n=0; P.Q.forEach((arr,li)=>arr.forEach(([ri,hh])=>{let row=bank[ri]; if(!row||qh(row[1])!==hh) row=bank.find(r=>qh(r[1])===hh); if(!row) return; n++; Q.push({n,li,q:row[1],a:row[2],lv:row[3]});}));
+  if(P.X){XS=P.X.s.map(([t,arr])=>[t,arr.map(([ri,hh])=>{let row=bank[ri]; if(!row||qh(row[1])!==hh) row=bank.find(r=>qh(r[1])===hh); return row?{q:row[1],a:row[2],lv:row[3]}:null;}).filter(Boolean)]).filter(x=>x[1].length);}
   if(!Q.length){fail('لم أجد أسئلة هذه المراجعة. اطلبي من معلمتكِ رابطًا جديدًا.');return;}
   const ed=P.ed?new Date(P.ed+'T00:00:00'):null;
   DAYS=P.D.map(([k,ls],i)=>{let date=null; if(ed){date=new Date(ed); date.setDate(date.getDate()-(P.D.length-i));} return {i,k,ls,date};});
@@ -191,17 +198,19 @@ function home(){
   const dn=S.done.length, N=DAYS.length, c=curDay();
   let h=`<div class="hi">أهلًا ${esc(S.name.split(' ')[0])} 👋<small>${esc(P.sc||'')}</small></div>
   <div class="prog"><div class="bar"><i style="width:${Math.round(dn/N*100)}%"></i></div><b>${AR(dn)} من ${AR(N)}</b></div>`;
+  const doneToday=Object.values(S.dd).filter(x=>x===TD()).length;
   if(c){const [a,b]=KIND[c.k];
-    h+=`<div class="today" style="--c:${a};--c2:${b}"><div class="k">${dn?'مراجعتكِ التالية':'ابدئي من هنا'}${c.date?' · '+dateTxt(c):''}</div><h2>اليوم ${AR(c.i+1)}: ${KIND[c.k][3]}</h2><div class="ls">${esc(dayLine(c))}</div><button id="go">ابدئي مراجعة اليوم ←</button></div>`;}
+    h+=`<div class="today" style="--c:${a};--c2:${b}"><div class="k">${dn?'مراجعتكِ التالية':'ابدئي من هنا'}${c.date?' · '+dateTxt(c):''}</div><h2>اليوم ${AR(c.i+1)}: ${KIND[c.k][3]}</h2><div class="ls">${esc(dayLine(c))}</div>${doneToday?'<div style="background:rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;margin-top:10px;font-size:14.5px;line-height:1.7">👏 أنهيتِ مراجعة اليوم. الأفضل أن تكملي غدًا، فالمراجعة الموزعة على الأيام أثبت في الذاكرة. وإن أكملتِ الآن فسيُكتب في بطاقتكِ عدد الأيام التي أنجزتِ فيها المراجعة فعلًا.</div>':''}<button id="go">${doneToday?'أكملي الآن على أي حال ←':'ابدئي مراجعة اليوم ←'}</button></div>`;}
   else h+=`<div class="today" style="--c:#16A34A;--c2:#0F7A38"><div class="k">أحسنتِ</div><h2>أنهيتِ المراجعة كلها 🎉</h2><div class="ls">افتحي بطاقة إنجازكِ، وصوّريها، وأرسليها لمعلمتكِ.</div><button id="go">🏅 بطاقة إنجازي</button></div>`;
   h+=`<div class="note">💡 في كل يوم: أجيبي من ذاكرتكِ أولًا قبل أن تفتحي الكتاب، ثم ارجعي إلى الكتاب فيما أخطأتِ فيه فقط.</div><div class="sec">جدول المراجعة</div>`;
   DAYS.forEach(d=>{const [a,,tn]=KIND[d.k]; const dd=S.done.includes(d.i);
     h+=`<button class="day${dd?' done':''}${c&&c.i===d.i?' cur':''}" data-d="${d.i}" style="--c:${a};--tn:${tn}"><div class="dn">${AR(d.i+1)}</div><div class="dt"><b>${KIND[d.k][3]}</b>${d.date?'<span style="color:'+a+';font-weight:700">'+dateTxt(d)+'</span>':''}<span>${esc(dayLine(d))}</span></div><div class="st">${dd?'✅':'○'}</div></button>`;});
+  if(XS.length) h+=`<button class="day" id="exb" style="--c:#C2412D;--tn:#FFF0EC;margin-top:4px"><div class="dn">📝</div><div class="dt"><b>الاختبار التجريبي</b><span>${S.ex?'درجتكِ: '+AR(S.ex.sc)+' من '+AR(S.ex.tot)+' · يمكنكِ إعادته':'حلّيه في اليوم الأخير، بعد مراجعة أخطائكِ'}</span></div><div class="st">${S.ex?'✅':'○'}</div></button>`;
   h+=`<button class="cardbtn" id="card">🏅 بطاقة إنجازي</button>`;
   $('app').innerHTML=h;
   if($('go')) $('go').onclick=()=>c?startDay(c):card();
-  $('card').onclick=card;
-  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>startDay(DAYS[+b.dataset.d]));
+  $('card').onclick=card; if($('exb')) $('exb').onclick=exam;
+  document.querySelectorAll('.day[data-d]').forEach(b=>b.onclick=()=>startDay(DAYS[+b.dataset.d]));
 }
 let RUN=null;
 function startDay(d){const qs=qsOf(d); RUN={d,qs,i:0,res:[]};
@@ -243,16 +252,20 @@ function showQ(){
 function endDay(){
   scrollTo(0,0);
   const {d,qs,res}=RUN, [a,,tn]=KIND[d.k]; const ok=res.filter(Boolean).length;
-  if(!S.done.includes(d.i)) S.done.push(d.i); if(S.done.length===DAYS.length&&!S.fin) S.fin=new Date().toISOString().slice(0,10); save();
+  if(!S.done.includes(d.i)){S.done.push(d.i); S.dd[d.i]=TD();} if(S.done.length===DAYS.length&&!S.fin) S.fin=new Date().toISOString().slice(0,10); save();
   const wrong=qs.filter((q,k)=>res[k]===false);
   let h=`<div class="top"><button class="back" id="bk">→ الجدول</button><div class="ttl">اليوم ${AR(d.i+1)}</div></div><div class="sum" style="--c:${a}">`;
   if(!qs.length) h+=`<div class="big">🌟</div><h2 style="margin:6px 0">لا توجد أخطاء لتراجعيها</h2><div>أحسنتِ! أجبتِ عن كل الأسئلة السابقة إجابة صحيحة.</div>`;
   else h+=`<div class="big">${AR(ok)} <span style="font-size:24px">من</span> ${AR(qs.length)}</div><h2 style="margin:6px 0">${ok===qs.length?'ممتاز! عرفتِ كل الأسئلة 🌟':ok>=qs.length/2?'أحسنتِ، بقي القليل 💪':'لا بأس، الأخطاء طريق التعلّم 🌱'}</h2>`;
   if(wrong.length){h+='<div style="font-weight:800;margin-top:8px">ارجعي إلى الكتاب في هذه الأسئلة:</div><ul>'+wrong.map(q=>{const pg=pgOf(q.q)||pgOf(q.a); return `<li>سؤال ${AR(q.n)} · ${esc(P.L[q.li])}${pg?' · ص '+AR(pg):''}</li>`;}).join('')+'</ul>';}
-  if(d.k==='e') h+='<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي الذي أعطتكِ إياه معلمتكِ، في الوقت المحدد.</div>';
+  if(d.k==='e') h+=XS.length?'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي في الوقت المحدد'+(P.X.t?' ('+esc(P.X.t)+')':'')+'.</div><button class="next" id="gx" style="background:#C2412D;margin-top:4px">ابدئي الاختبار التجريبي ←</button>':'<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي الذي أعطتكِ إياه معلمتكِ، في الوقت المحدد.</div>';
   h+=`<button class="next" id="hm">${S.done.length===DAYS.length?'🏅 افتحي بطاقة إنجازي':'✓ أنهيت مراجعة اليوم'}</button></div>`;
-  $('app').innerHTML=h; $('bk').onclick=home; $('hm').onclick=()=>S.done.length===DAYS.length?card():home();
+  $('app').innerHTML=h; $('bk').onclick=home; $('hm').onclick=()=>S.done.length===DAYS.length?card():home(); if($('gx')) $('gx').onclick=exam;
 }
+function spreadLine(){const ds=[...new Set(Object.values(S.dd||{}))].sort(); if(!ds.length) return '';
+  const n=ds.length, nd=S.done.length; const rng=n===1?DM(ds[0]):'من '+DM(ds[0])+' إلى '+DM(ds[n-1]);
+  const fast=nd>1&&n<nd;
+  return `<div style="background:${fast?'rgba(255,107,87,.18)':'rgba(20,184,170,.18)'};border:1px solid ${fast?'rgba(255,107,87,.45)':'rgba(20,184,170,.45)'};border-radius:14px;padding:8px 10px;margin:0 0 12px;font-size:14.5px;line-height:1.7">📅 أنجزت ${nd===1?'يومًا واحدًا':nd===2?'يومين':AR(nd)+(nd<=10?' أيام':' يومًا')} من المراجعة خلال <b style="color:#FFD36B">${DAYW(n)}</b> <span style="color:#C8D3E8">(${rng})</span></div>`;}
 function card(){
   scrollTo(0,0);
   const st=stats(), N=DAYS.length, dn=S.done.length, all=dn===N; const pct=st.tried?Math.round(st.ok/st.tried*100):0;
@@ -261,12 +274,68 @@ function card(){
   <div class="ach"><div class="in"><div class="badge">${all?'🏅':'⏳'}</div><div class="k1">${all?'أتمّت مراجعة الاختبار النهائي':'مراجعتي قيد الإنجاز'}</div>
   <div class="nm">${esc(S.name)}</div><div class="sj">${esc(P.s||'')}</div>
   <div class="st3"><div><b>${AR(dn)} <small>من</small> ${AR(N)}</b><span>أيام أنجزتها</span></div><div><b>${AR(st.ok)} <small>من</small> ${AR(st.tried)}</b><span>أسئلة عرفتها من ذاكرتي</span></div><div><b>${AR(pct)}٪</b><span>نسبة التذكّر</span></div></div>
+  ${spreadLine()}${XS.length?`<div style="background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:8px 10px;margin:0 0 12px;font-size:14.5px">📝 الاختبار التجريبي: ${S.ex?'<b style="color:#FFD36B;font-size:18px">'+AR(S.ex.sc)+' من '+AR(S.ex.tot)+'</b>'+(S.ex.min?' <span style="color:#C8D3E8">في '+(S.ex.min===1?'دقيقة واحدة':S.ex.min===2?'دقيقتين':AR(S.ex.min)+(S.ex.min<=10?' دقائق':' دقيقة'))+'</span>':''):'<span style="color:#C8D3E8">لم أحلّه بعد</span>'}</div>`:''}
   <div class="dots">${DAYS.map(d=>`<i class="${S.done.includes(d.i)?'on':''}">${S.done.includes(d.i)?'✓':AR(d.i+1)}</i>`).join('')}</div>`;
   h+='<div class="rv">'+(st.weak.length?'<b>دروس أحتاج مراجعتها:</b><br>'+st.weak.slice(0,4).map(w=>'• '+esc(P.L[w.li])+' ('+(w.c===1?'سؤال واحد':w.c===2?'سؤالان':AR(w.c)+' أسئلة')+')').join('<br>'):st.tried?'🌟 لا توجد دروس أحتاج مراجعتها، عرفت كل الأسئلة.':'لم أبدأ المراجعة بعد.')+'</div>';
   h+=`<div class="ft"><span>${esc(P.sc||'')}</span><span>${AR(dtx)}</span></div></div></div>
   <div class="shot">📸 صوّري هذه البطاقة، وأرسليها لمعلمتكِ</div>
   <div style="text-align:center;margin-top:10px"><button class="back" id="ed">✏️ تعديل الاسم</button></div>`;
   $('app').innerHTML=h; $('bk').onclick=home; $('ed').onclick=askName;
+}
+// ---------- الاختبار التجريبي ----------
+const ORD=['الأول','الثاني','الثالث','الرابع','الخامس'];
+const XT={mcq:'اختاري الإجابة الصحيحة',tf:'اختاري: صح أم خطأ',bl:'أكملي الفراغات الآتية',mt:'صِلي كل عبارة بما يناسبها',sh:'أجيبي عن الأسئلة الآتية'};
+let XA=null;
+function rightOf(t,r){const P2=parseQ(noPg(r.q)), an=noPg(r.a);
+  if(t==='mcq'){const k=P2.opts.findIndex(o=>noPg(o)===an||an.includes(noPg(o))&&noPg(o).length>2); return k<0?null:String(k);}
+  if(t==='tf') return /^\s*(صح|صواب|صحيح)/.test(an)?'t':/^\s*(خطأ|خطا|خاطئ)/.test(an)?'f':null;
+  if(t==='mt') return an; return null;}
+function mtB(){const sec=XS.find(x=>x[0]==='mt'); if(!sec) return []; if(!XA.mtB){const b=[...new Set(sec[1].map(r=>noPg(r.a)))]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} XA.mtB=b;} return XA.mtB;}
+function exam(){
+  scrollTo(0,0);
+  if(S.exd&&S.exd.sub){XA=S.exd; xres(); return;}
+  XA=S.exd&&!S.exd.sub?S.exd:{ans:{},t0:Date.now(),self:{}}; S.exd=XA; save();
+  let h=`<div class="top"><button class="back" id="bk">→ الجدول</button><div class="ttl">📝 الاختبار التجريبي</div></div>
+  <div class="note">${P.X.t?'⏱ الزمن: <b>'+esc(P.X.t)+'</b>. ':''}أجيبي عن كل الأسئلة دون الكتاب، ثم اضغطي «سلّمي الاختبار» في الأسفل.</div>`;
+  XS.forEach(([t,rows],si)=>{const [a,tn]=[['#14B8AA','#E9F8F6'],['#FF6B57','#FFF0EC'],['#7B61FF','#F1EEFF'],['#E0A21B','#FFF6E0'],['#2D9CDB','#EAF5FC']][si%5];
+    h+=`<div class="sec" style="color:${a}">السؤال ${ORD[si]}: ${XT[t]}</div>`;
+    rows.forEach((r,i)=>{const id=t+'-'+i, P2=parseQ(noPg(r.q)), v=XA.ans[id];
+      let body=`<div class="qt" style="font-size:17.5px"><span style="color:${a};font-weight:800">${AR(i+1)}.</span> ${stemH(String(P2.stem).replace(/^\s*(أكملي|أكمل|املئي|املأ)[^:：]*[:：]\s*/,''))}${t==='sh'&&P.X.m>1?' <span style="color:#6B7191;font-size:13px">('+AR(P.X.m)+' درجات)</span>':''}</div>`;
+      if(t==='mcq') body+='<div class="opts">'+P2.opts.map((o,k)=>`<button class="opt xo${v===String(k)?' sel':''}" data-id="${id}" data-v="${k}"><b>${LET[k]}</b><span>${T(o)}</span></button>`).join('')+'</div>';
+      else if(t==='tf') body+=`<div class="opts tf2"><button class="opt xo${v==='t'?' sel':''}" data-id="${id}" data-v="t"><b>✓</b><span>صح</span></button><button class="opt xo${v==='f'?' sel':''}" data-id="${id}" data-v="f"><b>✗</b><span>خطأ</span></button></div>`;
+      else if(t==='mt') body+=`<select class="xs" data-id="${id}"><option value="">اختاري ما يناسبها…</option>${mtB().map(b=>`<option value="${esc(b).replace(/"/g,'&quot;')}"${v===b?' selected':''}>${esc(normM(b))}</option>`).join('')}</select>`;
+      else body+=`<textarea class="xt" data-id="${id}" rows="${t==='sh'?3:1}" placeholder="اكتبي إجابتكِ هنا">${esc(v||'')}</textarea>`;
+      h+=`<div class="q" style="--c:${a};--tn:${tn};margin-bottom:10px;padding:12px 14px">${body}</div>`;});});
+  h+=`<div id="xm"></div><button class="next" id="xsub" style="background:#C2412D">سلّمي الاختبار ✓</button>`;
+  $('app').innerHTML=h; $('bk').onclick=home;
+  document.querySelectorAll('.xo').forEach(b=>b.onclick=()=>{XA.ans[b.dataset.id]=b.dataset.v; save(); document.querySelectorAll(`.xo[data-id="${b.dataset.id}"]`).forEach(x=>x.classList.toggle('sel',x===b));});
+  document.querySelectorAll('.xs,.xt').forEach(e=>e.oninput=e.onchange=()=>{XA.ans[e.dataset.id]=e.value.trim(); save();});
+  $('xsub').onclick=()=>{const tot=XS.reduce((n,[,r])=>n+r.length,0), done=Object.values(XA.ans).filter(Boolean).length;
+    if(done<tot&&!$('xsure')){$('xm').innerHTML=`<div class="note" style="border-color:#F6C2B9;background:#FFF4F2">بقي ${AR(tot-done)} ${tot-done===1?'سؤال':'أسئلة'} دون إجابة. هل تريدين التسليم؟ <button class="back" id="xsure" style="margin-top:6px">نعم، سلّمي</button></div>`; $('xsure').onclick=submitX; $('xm').scrollIntoView({behavior:'smooth',block:'center'}); return;}
+    submitX();};
+}
+function submitX(){XA.sub=1; XA.min=Math.max(1,Math.round((Date.now()-XA.t0)/60000)); save(); xres();}
+function xres(){
+  scrollTo(0,0);
+  let auto=0, tot=0, pend=0; const items=[];
+  XS.forEach(([t,rows],si)=>rows.forEach((r,i)=>{const id=t+'-'+i, mk=t==='sh'?(P.X.m||1):1, v=XA.ans[id]||'', R=rightOf(t,r); tot+=mk;
+    let st; if(R!=null&&(t==='mcq'||t==='tf'||t==='mt')){st=v===R?1:0;} else st=XA.self[id]; if(st==null) pend++; else if(st) auto+=mk;
+    items.push({t,r,i,si,id,mk,v,st,self:!(R!=null&&(t==='mcq'||t==='tf'||t==='mt'))});}));
+  let h=`<div class="top"><button class="back" id="bk">→ الجدول</button><div class="ttl">نتيجة الاختبار التجريبي</div></div>
+  <div class="sum" style="--c:#C2412D"><div class="big">${AR(auto)} <span style="font-size:24px">من</span> ${AR(tot)}</div>${pend?'<div style="color:#C2412D;font-weight:800">بقي '+AR(pend)+' '+(pend===1?'سؤال تصحّحينه':'أسئلة تصحّحينها')+' بنفسكِ في الأسفل</div>':'<h2 style="margin:6px 0">'+(auto>=tot*.85?'ممتاز! أنتِ جاهزة 🌟':auto>=tot*.6?'جيد، راجعي أخطاءكِ 💪':'راجعي الدروس التي أخطأتِ فيها 🌱')+'</h2>'}</div>
+  <div class="sec">التصحيح</div>`;
+  items.forEach(o=>{const P2=parseQ(noPg(o.r.q)); const pg=pgOf(o.r.q)||pgOf(o.r.a);
+    let your=o.v; if(o.t==='mcq'&&o.v!=='') your=P2.opts[+o.v]; if(o.t==='tf'&&o.v) your=o.v==='t'?'صح':'خطأ';
+    const col=o.st===1?'#16A34A':o.st===0?'#E5484D':'#E0A21B';
+    h+=`<div class="q" style="--c:${col};margin-bottom:10px;padding:12px 14px"><div class="qt" style="font-size:16px"><span style="color:${col};font-weight:800">${o.st===1?'✓':o.st===0?'✗':'؟'} ${ORD[o.si]} · ${AR(o.i+1)}</span> ${stemH(P2.stem)}</div>
+    <div style="font-size:15px;margin-top:6px"><span style="color:#6B7191">إجابتكِ:</span> ${your?T(your):'<span style="color:#E5484D">لم تجيبي</span>'}</div>
+    ${o.st!==1?`<div class="ans${o.st===0?' bad':''}" style="margin-top:8px;padding:8px 12px;font-size:15.5px"><div class="h">الإجابة الصحيحة</div>${T(noPg(o.r.a))}${pg?'<br><span class="pg">📖 ص '+AR(pg)+'</span>':''}</div>`:''}
+    ${o.self&&o.st==null?`<div class="self"><button class="yes xy" data-id="${o.id}">✅ إجابتي صحيحة</button><button class="no2 xn" data-id="${o.id}">❌ إجابتي خاطئة</button></div>`:''}</div>`;});
+  h+=`<button class="next" id="xh">${pend?'الجدول':'🏅 بطاقة إنجازي'}</button><div style="text-align:center;margin-top:10px"><button class="back" id="xre">↺ إعادة الاختبار</button></div>`;
+  $('app').innerHTML=h; $('bk').onclick=home; $('xh').onclick=pend?home:card;
+  $('xre').onclick=()=>{S.exd=null; save(); exam();};
+  document.querySelectorAll('.xy,.xn').forEach(b=>b.onclick=()=>{XA.self[b.dataset.id]=b.classList.contains('xy')?1:0; save(); const y=scrollY; xres(); scrollTo(0,y);});
+  if(!pend&&(!S.ex||S.ex.at!==XA.t0)){S.ex={sc:auto,tot,min:XA.min,at:XA.t0}; save();}
 }
 window.addEventListener('hashchange',()=>location.reload());
 init();

@@ -722,7 +722,9 @@ var ExamKit = (function () {
     function pageNo() { return new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: true, spacing: { before: 0, after: 0 }, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], font: FONT, size: 20 })] }); }
     /* fromXmlString يلفّ الفقرة بعنصر جذر بلا اسم (<undefined>) فيرفض وورد فتح الملف؛ نأخذ الفقرة نفسها */
     function contPara() { var c = D.ImportedXmlComponent.fromXmlString(contXml); return (c && c.root && c.root[0]) ? c.root[0] : c; }
-    var footer = new D.Footer({ children: cfg.cont ? [contPara(), pageNo()] : [pageNo()] });
+    /* «الصفحة ١ من ٣» بحقول الصفحات المدمجة في المكتبة (نفس طريقة رقم الصفحة) */
+    function pageOf() { return new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: true, spacing: { before: 0, after: 0 }, children: [new D.TextRun({ children: ["الصفحة ", D.PageNumber.CURRENT, " من ", D.PageNumber.TOTAL_PAGES_IN_SECTION], font: FONT, size: 20, bold: true, rightToLeft: true })] }); }
+    var footer = new D.Footer({ children: cfg.cont ? [contPara(), pageNo()] : [cfg.pgOf ? pageOf() : pageNo()] });
     var footerKey = new D.Footer({ children: [pageNo()] });
 
     var bl = function () { return { style: D.BorderStyle.SINGLE, size: 6, color: GREEN_B, space: 24 }; };
@@ -779,7 +781,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["teacher","اسم المعلمة (اختياري)","",1]
   ];
   var DEF_INFO={school:"مجمع الفيضة التعليمي",dept:"الإدارة العامة للتعليم بمحافظة الطائف",subject:"",grade:"",period:"الفترة الدراسية الأولى",role:"",year:"1448هـ",day:"",date:"",time:"",sheets:"",teacher:""};
-  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal",theme:"green",fsize:"m",cont:true,keepParts:true,answerSheet:false,modelB:false};
+  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal",theme:"green",fsize:"m",cont:true,keepParts:true,answerSheet:false,modelB:false,pgOf:true};
   var info=Object.assign({},DEF_INFO), opts=Object.assign({},DEF_OPTS), qs=[], uid=1;
   var KEY="examtool-v2";
 
@@ -917,6 +919,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["answerKey","إضافة صفحة نموذج الإجابة","صفحة أخيرة للمعلمة فيها خانات إجابة كل فقرة"],
     ["autoSub","تحويل أرقام الصيغ الكيميائية إلى أرقام سفلية","مثال: تكتبين H2O فتظهر H₂O. يعمل مع الحروف اللاتينية فقط. أو استخدمي أزرار الرموز أعلى مربع الكتابة."],
     
+    ["pgOf","«الصفحة ١ من ٣» أسفل صفحات الأسئلة","تعرف الطالبة عدد صفحات الاختبار، فلا تنسى قلب الورقة."],
     ["keepParts","عدم تقسيم الفقرة بين صفحتين","إذا لم تكفِ بقية الصفحة لفقرة كاملة تنتقل كلها للصفحة التالية. الفقرة الأطول من صفحة تنقسم."],
     ["answerSheet","ورقة إجابة للاختيار من متعدد وصح وخطأ","صفحة في آخر الاختبار فيها رقم كل فقرة وخانات (أ ب ج د) أو (صح خطأ)، تظلّل فيها الطالبة، فتصحّحين من ورقة واحدة"],
     ["modelB","إنشاء نموذج (ب)","ملف ثانٍ تتغيّر فيه مواقع فقرات الاختيار من متعدد وصح وخطأ، مع صفحة للمعلمة تبيّن رقم كل فقرة في النموذج (أ). يحتاج أسئلة مكتوبة."],
@@ -1373,6 +1376,6 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   };
 })();
 adawatAutoTrack("templates",{"go": "preview", "pvDl": "docx", "impGo": "img_read", "gkSave": "key_saved"});</script><!--/TRACK-->
-<footer class="adw-ft" style="padding-bottom:130px"><div style="font-size:12px;color:#8A93AD">الإصدار: ١٣ ديسمبر · ١٠ م</div><div>تصميم وإعداد: <span class="adw-nm">المعلمة عبير الخماش</span> — مجمع الفيضة التعليمي</div><div class="adw-lk"><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener">١ مساعد الاسترجاع</a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener">٢ مساعد الخطط</a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener">٣ مساعد المراجعة</a><a href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 فيديوهات تعريفية بالأدوات</a><a href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي تطبيقكِ</a><a class="adw-ml" href="mailto:t9569272@mkhg.moe.gov.sa">✉️ t9569272@mkhg.moe.gov.sa</a></div><div>جميع الحقوق محفوظة © ١٤٤٨هـ</div></footer>
+<footer class="adw-ft" style="padding-bottom:130px"><div style="font-size:12px;color:#8A93AD">الإصدار: ١٣ ديسمبر · ١٠:١٥ م</div><div>تصميم وإعداد: <span class="adw-nm">المعلمة عبير الخماش</span> — مجمع الفيضة التعليمي</div><div class="adw-lk"><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener">١ مساعد الاسترجاع</a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener">٢ مساعد الخطط</a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener">٣ مساعد المراجعة</a><a href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 فيديوهات تعريفية بالأدوات</a><a href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي تطبيقكِ</a><a class="adw-ml" href="mailto:t9569272@mkhg.moe.gov.sa">✉️ t9569272@mkhg.moe.gov.sa</a></div><div>جميع الحقوق محفوظة © ١٤٤٨هـ</div></footer>
 </body>
 </html>

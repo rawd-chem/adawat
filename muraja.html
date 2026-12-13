@@ -265,6 +265,7 @@ header.th>div:not(.logo){min-width:0;flex:1 1 220px}
       <button class="btn coral" id="pdf" disabled>نزّلي PDF</button>
       <button class="btn" id="print" disabled>اطبعي</button>
       <button class="btn amber" id="word" disabled>الاختبار التجريبي Word</button>
+      <button class="btn" id="pptx" disabled style="background:#C2412D">عرض مراجعة PowerPoint 📊</button>
       <button class="btn" id="etest" disabled style="background:#7C5CFA">اختبار إلكتروني 📱</button>
       <span id="status"></span>
     </div>
@@ -2904,6 +2905,7 @@ function docReview(){const R=DATA[KEY]; const n=+$('perL').value; const L=[...SE
   const D=new Doc('ورقة المراجعة','مساعد المراجعة النهائية · ورقة المراجعة');
   const items=L.map(i=>{const extra=HARD.has(i)?1:0; const qs=pickRev(i,n+extra); qs.forEach(q=>REVUSED.add(q)); const from=k; k+=qs.length; revMap.set(i,qs.length?[from,k-1]:null); all.push(...qs); return {i,qs,from};});
   D.add(ban('ورقة المراجعة الشاملة',subLine(),AWORD(all.length),'#0E8F84')+`<div class="inf"><div>الاسم:</div><div>الصف:</div><div>${esc(schoolLine())||'التاريخ:'}</div></div>`+jalOf(all)+`<div class="ins">أجيبي أولًا دون فتح الكتاب، ثم صحّحي من المفتاح، وارجعي إلى الصفحة المكتوبة بجانب كل درس فيما أخطأتِ فيه. الأسئلة في كل درس تبدأ بالسهل وتنتهي بالمتقدم.</div>`);
+  window.__REVQ=items.filter(it=>it.qs.length).map(it=>({lesson:R.l[it.i],qs:it.qs}));
   items.forEach((it,ci)=>{const [ac]=PAC[ci%5]; const pgs=it.qs.map(q=>pgOf(q.a)||pgOf(q.q)).filter(Boolean).map(Number).filter(x=>x); const pg=pgs.length?'ص <span dir="ltr" style="unicode-bidi:isolate">'+Math.min(...pgs)+(Math.max(...pgs)>Math.min(...pgs)?'–'+Math.max(...pgs):'')+'</span>':'';
     const head=`<div class="lh" style="--ac:${ac}">${esc(R.l[it.i])}${HARD.has(it.i)?' ⭐':''}<span class="pg">${pg}</span></div>`;
     it.qs.forEach((q,j)=>{const qq=Object.assign({},q,{q:noPg(q.q)}); D.add((j===0?head:'')+qBlock(qq,it.from+j,ci,true), '');});});
@@ -2987,7 +2989,7 @@ function docCards(){const R=DATA[KEY]; const n=+$('nCard').value; const all0=[..
 
 // ---------- generate ----------
 let built=false;
-function resetOut(){built=false; $('pdf').disabled=true; $('print').disabled=true; $('word').disabled=true; $('etest').disabled=true;}
+function resetOut(){built=false; $('pptx').disabled=true; $('pdf').disabled=true; $('print').disabled=true; $('word').disabled=true; $('etest').disabled=true;}
 function scalePreview(){const w=Math.min($('preview').clientWidth||794,794); const s=w/794; document.querySelectorAll('#preview .pgw').forEach(p=>{p.style.width=794*s+'px'; p.style.height=1123*s+'px'; p.firstChild.style.transform=`scale(${s})`;});}
 window.addEventListener('resize',scalePreview);
 async function ensureR(k){const D=DATA[k]; if(!D) return false; if(D.r) return true; try{const r=await fetch('banks_r/'+k+'.json',{cache:'force-cache'}); if(!r.ok) throw 0; D.r=await r.json(); return true;}catch(e){alertBox('تعذّر تحميل أسئلة المادة. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return false;}}
@@ -3001,12 +3003,13 @@ async function gen(){
   // review first so exam avoids its questions
   if($('o_rev').checked) revMap=docReview();
   if($('o_sch').checked) docSchedule(revMap);
+  if(!$('o_rev').checked) window.__REVQ=[];
   window.__EX=[]; if($('o_exam').checked){const E=buildExam(); const ok=examDoc(E,$('ab').checked?'نموذج أ':''); if(ok) __EX.push([E,$('ab').checked?'نموذج أ':'']); if(ok&&$('ab').checked){const B=versionB(E); examDoc(B,'نموذج ب'); __EX.push([B,'نموذج ب']);} if(!ok) alertBox('لا توجد أسئلة كافية للاختبار في الدروس المختارة');}
   if($('o_self').checked) docSelf();
   if($('o_card').checked) docCards();
   // reorder: schedule first page group stays as built order
   $('preview').innerHTML=''; PAGES.forEach(p=>{const w=document.createElement('div'); w.className='pgw'; const c=p.cloneNode(true); w.appendChild(c); $('preview').appendChild(w);});
-  scalePreview(); built=true; $('pdf').disabled=false; $('print').disabled=false; $('word').disabled=!(window.__EX&&__EX.length); $('etest').disabled=!(window.__EX&&__EX.length);
+  scalePreview(); built=true; $('pdf').disabled=false; $('print').disabled=false; $('word').disabled=!(window.__EX&&__EX.length); $('etest').disabled=!(window.__EX&&__EX.length); $('pptx').disabled=!(window.__REVQ&&__REVQ.length);
   $('status').textContent=PAGES.length+' صفحات جاهزة';
   try{LS.set('opts',collect());}catch(e){}
 }
@@ -3024,6 +3027,134 @@ $('print').onclick=async()=>{let framed=true; try{framed=window.self!==window.to
   alertBox('جاري تجهيز ملف الطباعة…'); try{const blob=await buildPdf(); await saveFile(fname(),blob); setTimeout(()=>alertBox('افتحي ملف PDF واطبعيه من زر الطباعة في العارض'),1200);}catch(e){alertBox('تعذّر تجهيز الطباعة، جرّبي «نزّلي PDF»');}};
 $('ink').onchange=()=>{if(built) gen();};
 $('etest').onclick=etModal; setTimeout(etList,0);
+// ---- عرض PowerPoint للمراجعة: سؤال، ثم الإجابة والتغذية الراجعة بالنقر
+function buildReviewPptx(groups,meta){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
+  const U=9525, E=v=>Math.round(v*U); // 1280×720 px → EMU
+  const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  const CNT=(n,one,two,few,many)=>n===1?one+' واحد':n===2?two:(n%100>=3&&n%100<=10)?AR(n)+' '+few:AR(n)+' '+many;
+  const QN=n=>CNT(n,'سؤال','سؤالان','أسئلة','سؤالًا'), LN=n=>CNT(n,'درس','درسان','دروس','درسًا');
+  const FONT='Tajawal';
+  const rp=(o)=>`<a:rPr lang="${o.lt?'en-US':'ar-SA'}" sz="${Math.round((o.sz||24)*100)}" b="${o.b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${o.c||'1F2340'}"/></a:solidFill><a:latin typeface="${FONT}"/><a:ea typeface="${FONT}"/><a:cs typeface="${FONT}"/></a:rPr>`;
+  const para=(runs,o={})=>`<a:p><a:pPr algn="${o.al||'r'}" rtl="1">${o.sp?`<a:spcBef><a:spcPts val="${o.sp*100}"/></a:spcBef>`:''}</a:pPr>${runs.flatMap(r=>String(r.t).split(/([A-Za-z0-9\[\]()⁰-⁹₀-₉¹²³⁺⁻+\-−=.,/ ]*[A-Za-z0-9⁰-⁹₀-₉¹²³\]][A-Za-z0-9\[\]()⁰-⁹₀-₉¹²³⁺⁻+\-−=.,/]*)/).map((t,k)=>{const lt=k%2===1&&/[A-Za-z]/.test(t)&&/[ \[\]()]/.test(t.trim()); return Object.assign({},r,{t:lt?t.replace(/^([^A-Za-z0-9\[]*)(.*?)(\s*)$/,'$1\u202A$2\u202C$3'):t,lt:k%2===1&&/[A-Za-z0-9]/.test(t)})}).filter(x=>x.t!=='')).map(r=>`<a:r>${rp(r)}<a:t>${xe(r.t)}</a:t></a:r>`).join('')}<a:endParaRPr lang="ar-SA" sz="${Math.round(((runs[0]||{}).sz||24)*100)}"/></a:p>`;
+  let sid;
+  const sp=(x,y,w,h,o={})=>{const id=++sid; const geom=o.geom||'roundRect';
+    const fill=o.fill?`<a:solidFill><a:srgbClr val="${o.fill}"/></a:solidFill>`:'<a:noFill/>';
+    const ln=o.line?`<a:ln w="${Math.round((o.lw||3)*12700)}"><a:solidFill><a:srgbClr val="${o.line}"/></a:solidFill></a:ln>`:'<a:ln><a:noFill/></a:ln>';
+    const av=geom==='roundRect'?`<a:avLst><a:gd name="adj" fmla="val ${o.rad??12000}"/></a:avLst>`:'<a:avLst/>';
+    const tx=`<p:txBody><a:bodyPr wrap="square" lIns="${E(o.ins??18)}" rIns="${E(o.ins??18)}" tIns="${E(8)}" bIns="${E(8)}" anchor="${o.anchor||'ctr'}" rtlCol="1"><a:noAutofit/></a:bodyPr><a:lstStyle/>${(o.paras&&o.paras.length?o.paras:[para([{t:''}])]).join('')}</p:txBody>`;
+    return {id,xml:`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${o.name||'شكل '+id}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="${geom}">${av}</a:prstGeom>${fill}${ln}</p:spPr>${tx}</p:sp>`};};
+  // حجم الخط بحسب طول النص
+  const fit=(s,steps)=>{const n=String(s).length; for(const [lim,sz] of steps) if(n<=lim) return sz; return steps[steps.length-1][1];};
+  const anim=ids=>{ if(!ids.length) return '';
+    let c=3; const eff=ids.map((id,k)=>{const a=c++,b=c++,d=c++; return `<p:par><p:cTn id="${a}" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" grpId="0" nodeType="${k?'withEffect':'clickEffect'}"><p:stCondLst><p:cond delay="${k?250:0}"/></p:stCondLst><p:childTnLst><p:set><p:cBhvr><p:cTn id="${b}" dur="1" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl><p:attrNameLst><p:attrName>style.visibility</p:attrName></p:attrNameLst></p:cBhvr><p:to><p:strVal val="visible"/></p:to></p:set><p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="${d}" dur="500"/><p:tgtEl><p:spTgt spid="${id}"/></p:tgtEl></p:cBhvr></p:animEffect></p:childTnLst></p:cTn></p:par>`;}).join('');
+    const g1=c++, g2=c++;
+    return `<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst><p:par><p:cTn id="${g1}" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst><p:par><p:cTn id="${g2}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>${eff}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn><p:prevCondLst><p:cond evt="onPrev" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:prevCondLst><p:nextCondLst><p:cond evt="onNext" delay="0"><p:tgtEl><p:sldTgt/></p:tgtEl></p:cond></p:nextCondLst></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst><p:bldLst>${ids.map(id=>`<p:bldP spid="${id}" grpId="0" animBg="1"/>`).join('')}</p:bldLst></p:timing>`;};
+  const slide=(bg,shapes,ids)=>X+`<p:sld ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>${shapes.map(s=>s.xml).join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr><p:transition spd="med"><p:fade/></p:transition>${anim(ids||[])}</p:sld>`;
+  const COL=['14B8AA','FF6B57','7B61FF','E0A21B','2D9CDB'], LIGHT=['E9F8F6','FFF0EC','F1EEFF','FFF6E0','EAF5FC'];
+  const PRAISE=['أحسنتِ لمن أصابت! 🌟','ممتاز! ثبّتي المعلومة بكتابتها 📝','من أخطأت فهذه فرصتها لتتعلّم 💪','رائع! اشرحيها لزميلتك بكلماتك 🤝','أحسنتِ! هذه من أسئلة الاختبار المتوقعة 🎯'];
+  const LETA=['أ','ب','ج','د','هـ','و'];
+  const norm=s=>String(s).replace(/[\s.:،,؛]+/g,' ').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْ]/g,'').trim();
+  const slides=[];
+  const total=groups.reduce((a,g)=>a+g.qs.length,0);
+  // الغلاف
+  sid=1; slides.push(slide('141B3D',[
+    sp(0,0,1280,14,{geom:'rect',fill:'FFC145'}),
+    sp(140,150,1000,120,{fill:null,paras:[para([{t:'مراجعة نهائية',sz:60,b:1,c:'FFC145'}],{al:'ctr'})]}),
+    sp(140,280,1000,70,{paras:[para([{t:meta.sub,sz:26,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
+    sp(390,380,500,64,{fill:'2A3366',rad:50000,paras:[para([{t:QN(total)+' · '+LN(groups.length),sz:22,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
+    sp(140,500,1000,60,{paras:[para([{t:meta.school||'',sz:20,c:'C9CFE8'}],{al:'ctr'})]}),
+    sp(140,600,1000,60,{paras:[para([{t:'فكّري في الإجابة أولًا، ثم اضغطي لتظهر الإجابة الصحيحة 👆',sz:18,c:'C9CFE8'}],{al:'ctr'})]})
+  ]));
+  let qn=0;
+  const DIV=groups.length<=6; /* شرائح فاصلة للدروس إن كانت قليلة */
+  groups.forEach((g,gi)=>{const C=COL[gi%5], L=LIGHT[gi%5];
+    if(DIV){sid=1; slides.push(slide(C,[
+      sp(140,190,1000,60,{paras:[para([{t:'الدرس '+AR(gi+1),sz:26,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
+      sp(100,260,1080,170,{paras:[para([{t:g.lesson,sz:fit(g.lesson,[[30,54],[60,44],[999,34]]),b:1,c:'FFFFFF'}],{al:'ctr'})]}),
+      sp(490,470,300,60,{fill:'FFFFFF',rad:50000,paras:[para([{t:QN(g.qs.length),sz:22,b:1,c:C}],{al:'ctr'})]})
+    ]));}
+    g.qs.forEach(q=>{qn++; sid=1;
+      const P=parseQ(noPg(q.q)), page=pgOf(q.a)||pgOf(q.q), ans=noPg(q.a);
+      const sh=[], rev=[];
+      sh.push(sp(0,0,1280,86,{geom:'rect',fill:C,paras:[]}));
+      sh.push(sp(380,10,860,66,{paras:[para([{t:'الدرس '+AR(gi+1)+': ',sz:fit(g.lesson,[[40,22],[999,18]]),b:1,c:'FFFFFF'},{t:g.lesson,sz:fit(g.lesson,[[40,22],[999,18]]),b:1,c:'FFFFFF'}])]}));
+      sh.push(sp(40,16,300,54,{fill:'FFFFFF',rad:50000,paras:[para([{t:'سؤال '+AR(qn)+' من '+AR(total),sz:18,b:1,c:C}],{al:'ctr'})]}));
+      let stem=P.stem.replace(BLRE,' ………… ');
+      const kind=P.type==='mcq'?'mcq':P.type==='tf'||/^(صح|خطأ|صواب)$/.test(norm(ans))?'tf':'open';
+      const stemH=kind==='open'?210:180;
+      sh.push(sp(80,112,1120,stemH,{fill:'FFFFFF',line:L==='FFFFFF'?'E4E8EC':C,lw:2,paras:[para([{t:(kind==='tf'?'صح أم خطأ؟ ':''),sz:fit(stem,[[60,36],[120,30],[200,26],[999,22]]),b:1,c:C},{t:stem,sz:fit(stem,[[60,36],[120,30],[200,26],[999,22]]),b:1}])]}));
+      let fbAns=ans;
+      if(kind==='mcq'){
+        const n=P.opts.length, two=n<=4, rows=two?Math.ceil(n/2):Math.ceil(n/2);
+        const bw=545, bh=rows>2?72:(n<=2?110:96), gx=30, top=318;
+        const ci=P.opts.findIndex(o=>norm(o)===norm(ans));
+        P.opts.forEach((o,k)=>{const col=k%2, row=Math.floor(k/2); const x=col===0?80+bw+gx:80, y=top+row*(bh+18);
+          const t=LETA[k]+') '+o, s=fit(t,[[24,28],[45,24],[80,20],[999,17]]);
+          sh.push(sp(x,y,bw,bh,{fill:'FFFFFF',line:C,lw:2.5,paras:[para([{t:LETA[k]+') ',sz:s,b:1,c:C},{t:o,sz:s,b:1}])]}));
+          if(k===ci){const ov=sp(x,y,bw,bh,{name:'الإجابة الصحيحة',fill:'1FA77A',line:'0F7D59',lw:3,paras:[para([{t:'✔ '+LETA[k]+') ',sz:s,b:1,c:'FFFFFF'},{t:o,sz:s,b:1,c:'FFFFFF'}])]}); sh.push(ov); rev.push(ov.id);}
+        });
+        if(ci>=0) fbAns=LETA[ci]+') '+P.opts[ci];
+      } else if(kind==='tf'){
+        const ok=/^(صح|صواب)/.test(norm(ans));
+        [['صح ✔',true],['خطأ ✘',false]].forEach(([t,v],k)=>{const x=k===0?660:260, y=345;
+          sh.push(sp(x,y,360,120,{fill:'FFFFFF',line:C,lw:2.5,paras:[para([{t,sz:34,b:1,c:C}],{al:'ctr'})]}));
+          if(v===ok){const ov=sp(x,y,360,120,{name:'الإجابة الصحيحة',fill:'1FA77A',line:'0F7D59',lw:3,paras:[para([{t,sz:34,b:1,c:'FFFFFF'}],{al:'ctr'})]}); sh.push(ov); rev.push(ov.id);}
+        });
+        fbAns=ok?'صح':'خطأ';
+      } else {
+        sh.push(sp(240,360,800,120,{paras:[para([{t:'💭 فكّري في الإجابة، ثم اضغطي لتظهر',sz:24,b:1,c:'8A90AE'}],{al:'ctr'})]}));
+        const card=sp(160,345,960,150,{name:'الإجابة',fill:'E9F8F2',line:'1FA77A',lw:3,paras:[para([{t:'الإجابة: ',sz:fit(ans,[[40,30],[90,26],[999,22]]),b:1,c:'0F7D59'},{t:ans,sz:fit(ans,[[40,30],[90,26],[999,22]]),b:1}])]});
+        sh.push(card); rev.push(card.id);
+      }
+      const pr=PRAISE[qn%PRAISE.length];
+      const l1=[{t:'✔ ',sz:22,b:1,c:'0F7D59'},{t:(kind==='open'?pr:'الإجابة الصحيحة: '+fbAns),sz:22,b:1,c:'1F2340'}];
+      const l2txt=(page?'للمراجعة: الكتاب ص '+AR(page):'')+(kind!=='open'?(page?'  —  ':'')+pr:'');
+      const fb=sp(80,598,1120,96,{name:'التغذية الراجعة',fill:'FFF6D6',line:'E0A21B',lw:2,paras:[para(l1),...(l2txt?[para([{t:l2txt,sz:18,b:1,c:page?'C2412D':'6B5A1E'}])]:[])]});
+      sh.push(fb); rev.push(fb.id);
+      slides.push(slide('F7F6FC',sh,rev));
+    });
+  });
+  sid=1; slides.push(slide('141B3D',[
+    sp(0,0,1280,14,{geom:'rect',fill:'FFC145'}),
+    sp(140,220,1000,130,{paras:[para([{t:'بالتوفيق في الاختبار 🌟',sz:58,b:1,c:'FFC145'}],{al:'ctr'})]}),
+    sp(140,370,1000,70,{paras:[para([{t:'راجعي ما أخطأتِ فيه من الكتاب قبل الاختبار',sz:26,b:1,c:'FFFFFF'}],{al:'ctr'})]}),
+    sp(140,600,1000,50,{paras:[para([{t:'أُعدّ بمساعد المراجعة النهائية',sz:16,c:'8A90AE'}],{al:'ctr'})]})
+  ]));
+  // ملفات الحزمة
+  const theme=X+`<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Rawd"><a:themeElements><a:clrScheme name="Rawd"><a:dk1><a:srgbClr val="1F2340"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="141B3D"/></a:dk2><a:lt2><a:srgbClr val="F7F6FC"/></a:lt2><a:accent1><a:srgbClr val="14B8AA"/></a:accent1><a:accent2><a:srgbClr val="FF6B57"/></a:accent2><a:accent3><a:srgbClr val="7B61FF"/></a:accent3><a:accent4><a:srgbClr val="E0A21B"/></a:accent4><a:accent5><a:srgbClr val="2D9CDB"/></a:accent5><a:accent6><a:srgbClr val="1FA77A"/></a:accent6><a:hlink><a:srgbClr val="2D9CDB"/></a:hlink><a:folHlink><a:srgbClr val="7B61FF"/></a:folHlink></a:clrScheme><a:fontScheme name="Rawd"><a:majorFont><a:latin typeface="${FONT}"/><a:ea typeface=""/><a:cs typeface="${FONT}"/></a:majorFont><a:minorFont><a:latin typeface="${FONT}"/><a:ea typeface=""/><a:cs typeface="${FONT}"/></a:minorFont></a:fontScheme><a:fmtScheme name="Rawd"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="28575"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>`;
+  const tree='<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree>';
+  const lvl=s=>`<a:lvl1pPr algn="r" rtl="1"><a:defRPr sz="${s}"><a:latin typeface="+mn-lt"/><a:cs typeface="+mn-cs"/></a:defRPr></a:lvl1pPr>`;
+  const master=X+`<p:sldMaster ${NS}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>${tree}</p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle>${lvl(4400)}</p:titleStyle><p:bodyStyle>${lvl(2800)}</p:bodyStyle><p:otherStyle>${lvl(1800)}</p:otherStyle></p:txStyles></p:sldMaster>`;
+  const layout=X+`<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="فارغ">${tree}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+  const REL='http://schemas.openxmlformats.org/officeDocument/2006/relationships/';
+  const rels=list=>X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+list.map(([id,t,tg])=>`<Relationship Id="${id}" Type="${t.startsWith('http')?t:REL+t}" Target="${tg}"/>`).join('')+'</Relationships>';
+  const CT='application/vnd.openxmlformats-officedocument.presentationml.';
+  const now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+  const files=[
+    ['[Content_Types].xml',X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+
+      `<Override PartName="/ppt/presentation.xml" ContentType="${CT}presentation.main+xml"/><Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="${CT}slideMaster+xml"/><Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="${CT}slideLayout+xml"/><Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/><Override PartName="/ppt/presProps.xml" ContentType="${CT}presProps+xml"/><Override PartName="/ppt/viewProps.xml" ContentType="${CT}viewProps+xml"/><Override PartName="/ppt/tableStyles.xml" ContentType="${CT}tableStyles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/><Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>`+
+      slides.map((_,i)=>`<Override PartName="/ppt/slides/slide${i+1}.xml" ContentType="${CT}slide+xml"/>`).join('')+'</Types>'],
+    ['_rels/.rels',rels([['rId1','officeDocument','ppt/presentation.xml'],['rId2','http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties','docProps/core.xml'],['rId3','extended-properties','docProps/app.xml']])],
+    ['docProps/core.xml',X+`<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe('مراجعة نهائية · '+meta.sub)}</dc:title><dc:creator>مساعد المراجعة النهائية</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">${now}</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">${now}</dcterms:modified></cp:coreProperties>`],
+    ['docProps/app.xml',X+`<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>Microsoft Office PowerPoint</Application><Slides>${slides.length}</Slides></Properties>`],
+    ['ppt/presentation.xml',X+`<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((_,i)=>`<p:sldId id="${256+i}" r:id="rId${10+i}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle>${lvl(1800)}</p:defaultTextStyle></p:presentation>`],
+    ['ppt/_rels/presentation.xml.rels',rels([['rId1','slideMaster','slideMasters/slideMaster1.xml'],['rId2','presProps','presProps.xml'],['rId3','viewProps','viewProps.xml'],['rId4','theme','theme/theme1.xml'],['rId5','tableStyles','tableStyles.xml'],...slides.map((_,i)=>['rId'+(10+i),'slide','slides/slide'+(i+1)+'.xml'])])],
+    ['ppt/presProps.xml',X+`<p:presentationPr ${NS}/>`],
+    ['ppt/viewProps.xml',X+`<p:viewPr ${NS}><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`],
+    ['ppt/tableStyles.xml',X+'<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>'],
+    ['ppt/theme/theme1.xml',theme],
+    ['ppt/slideMasters/slideMaster1.xml',master],
+    ['ppt/slideMasters/_rels/slideMaster1.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml'],['rId2','theme','../theme/theme1.xml']])],
+    ['ppt/slideLayouts/slideLayout1.xml',layout],
+    ['ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels([['rId1','slideMaster','../slideMasters/slideMaster1.xml']])],
+    ...slides.flatMap((s,i)=>[['ppt/slides/slide'+(i+1)+'.xml',s],['ppt/slides/_rels/slide'+(i+1)+'.xml.rels',rels([['rId1','slideLayout','../slideLayouts/slideLayout1.xml']])]])
+  ];
+  return zip(files);
+}
+
+$('pptx').onclick=async()=>{if(!window.__REVQ||!__REVQ.length){alertBox('فعّلي «ورقة المراجعة الشاملة» ثم جهّزي المراجعة');return;} const b=$('pptx'),t=b.textContent; b.disabled=true; b.textContent='جارٍ التجهيز…'; try{const R=DATA[KEY]; const blob=buildReviewPptx(__REVQ,{sub:subLine(),school:schoolLine()}); await saveFile(('عرض-مراجعة-'+R.s+'-'+R.g).replace(/[\\/:*?"<>|\s]+/g,'-')+'.pptx',new Blob([blob],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));}catch(e){alertBox('تعذّر تجهيز العرض. أعيدي المحاولة.');} b.disabled=false; b.textContent=t;};
 $('word').onclick=async()=>{if(!window.__EX||!__EX.length){alertBox('فعّلي «الاختبار التجريبي» ثم جهّزي المراجعة');return;} let b=''; __EX.forEach(([E,l],i)=>{b+=examDocxBody(E,l,i===0);}); const R=DATA[KEY]; await saveFile(('اختبار-تجريبي-'+R.s+'-'+R.g).replace(/[\\/:*?"<>|\s]+/g,'-')+'.docx',packDocx(b,'اختبار تجريبي · '+R.s));};
 function collect(){const o={}; ['perL','n_mcq','n_tf','n_bl','n_mt','n_sh','m_sh','etime','days','nCard','lvl'].forEach(id=>o[id]=$(id).value); ['o_rev','o_exam','o_sch','o_self','o_card','ab'].forEach(id=>o[id]=$(id).checked); return o;}
 (function restore(){const o=LS.get('opts',null); if(!o) return; Object.keys(o).forEach(id=>{const e=$(id); if(!e) return; if(e.type==='checkbox') {e.checked=o[id]; e.dispatchEvent(new Event('change'));} else e.value=o[id];});})();
@@ -3051,6 +3182,6 @@ calcTot(); fillGr();
     document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button[id]");if(b&&map[b.id])adawatTrack(tool,map[b.id])},true);
   };
 })();
-adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open"});</script><!--/TRACK-->
+adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open", "pptx": "pptx"});</script><!--/TRACK-->
 </body>
 </html>

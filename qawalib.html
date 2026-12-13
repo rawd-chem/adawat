@@ -707,12 +707,14 @@ var ExamKit = (function () {
     function fc(t) { return '<w:r>' + RPR + '<w:fldChar w:fldCharType="' + t + '"/></w:r>'; }
     function it(t) { return '<w:r>' + RPR + '<w:instrText xml:space="preserve">' + xe(t) + '</w:instrText></w:r>'; }
     var CONT = "تابعي الإجابة في الصفحة التالية ←";
-    var contXml = '<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:pPr><w:bidi/><w:jc w:val="left"/><w:spacing w:before="0" w:after="0"/></w:pPr>' +
+    var contXml = '<w:p xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:pPr><w:bidi/><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>' +
       fc("begin") + it(" IF ") + fc("begin") + it(" PAGE ") + fc("separate") + '<w:r>' + RPR + '<w:t>1</w:t></w:r>' + fc("end") +
       it(" < ") + fc("begin") + it(" SECTIONPAGES ") + fc("separate") + '<w:r>' + RPR + '<w:t>2</w:t></w:r>' + fc("end") +
       it(' "' + CONT + '" "" ') + fc("separate") + '<w:r>' + RPR + '<w:t>' + xe(CONT) + '</w:t></w:r>' + fc("end") + '</w:p>';
     function pageNo() { return new D.Paragraph({ alignment: D.AlignmentType.CENTER, bidirectional: true, spacing: { before: 0, after: 0 }, children: [new D.TextRun({ children: [D.PageNumber.CURRENT], font: FONT, size: 20 })] }); }
-    var footer = new D.Footer({ children: cfg.cont ? [D.ImportedXmlComponent.fromXmlString(contXml), pageNo()] : [pageNo()] });
+    /* fromXmlString يلفّ الفقرة بعنصر جذر بلا اسم (<undefined>) فيرفض وورد فتح الملف؛ نأخذ الفقرة نفسها */
+    function contPara() { var c = D.ImportedXmlComponent.fromXmlString(contXml); return (c && c.root && c.root[0]) ? c.root[0] : c; }
+    var footer = new D.Footer({ children: cfg.cont ? [contPara(), pageNo()] : [pageNo()] });
     var footerKey = new D.Footer({ children: [pageNo()] });
 
     var bl = function () { return { style: D.BorderStyle.SINGLE, size: 6, color: GREEN_B, space: 24 }; };

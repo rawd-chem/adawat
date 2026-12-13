@@ -302,7 +302,7 @@ var ExamKit = (function () {
     var TH = (THEMES[cfg.theme] || THEMES.green).c;
     var GREEN = cfg.bw ? "000000" : TH[0], GREEN_B = cfg.bw ? "000000" : TH[1], GREEN_L = cfg.bw ? "F2F2F2" : TH[2], GREEN_XL = cfg.bw ? "FFFFFF" : TH[3];
     var FONT = cfg.font || "Tajawal";
-    var SC = { s: 0.9, m: 1, l: 1.2 }[cfg.fsize] || 1, NOSC = false; /* حجم الخط، والغلاف ثابت الحجم */
+    var SC = { s: 0.9, m: 1, l: 1.2 }[cfg.fsize] || 1, NOSC = false, KEEP = false; /* KEEP: الفقرة لا تنقسم بين صفحتين */ /* حجم الخط، والغلاف ثابت الحجم */
     var W = 9906; // عرض النص بالتوكيت: A4 بهوامش جانبية 1000
     var none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" };
     var noBorders = { top: none, bottom: none, left: none, right: none, insideHorizontal: none, insideVertical: none };
@@ -319,6 +319,8 @@ var ExamKit = (function () {
       o = o || {};
       return new D.Paragraph({
         bidirectional: true,
+        keepNext: o.keepNext || KEEP || undefined,
+        keepLines: KEEP || undefined,
         alignment: o.center ? D.AlignmentType.CENTER : (o.lft ? D.AlignmentType.RIGHT : undefined),
         spacing: { before: o.before || 0, after: o.after === undefined ? 60 : o.after, line: o.line || 276, lineRule: o.exact ? D.LineRuleType.EXACT : D.LineRuleType.AUTO },
         indent: o.indent ? { start: o.indent } : undefined,
@@ -353,7 +355,7 @@ var ExamKit = (function () {
       });
     }
     var coverEnd = 0, gapSet = [];
-    function gap(h, keep) { var g = new D.Paragraph({ keepNext: keep, spacing: { before: 0, after: h || 60, line: 120, lineRule: D.LineRuleType.EXACT }, children: [] }); gapSet.push(g); return g; }
+    function gap(h, keep) { var g = new D.Paragraph({ keepNext: keep || KEEP || undefined, spacing: { before: 0, after: h || 60, line: 120, lineRule: D.LineRuleType.EXACT }, children: [] }); gapSet.push(g); return g; }
 
     var qs = cfg.questions || [];
     function qTotal(q) { return Math.round(q.parts.reduce(function (a, p) { return a + sectionTotal(p); }, 0) * 100) / 100; }
@@ -576,7 +578,11 @@ var ExamKit = (function () {
           children.push(headRow([R(PL[pi] + ") ", { bold: true, size: 25, color: GREEN }), R(p.title || TYPES[p.type].title, { bold: true, size: 24 })], pi === 0 ? [] : [["c", sectionTotal(p)]]));
           children.push(gap(30, true));
         }
+        KEEP = cfg.keepParts !== false;
         renderBody(p);
+        KEEP = false;
+        /* فاصل غير مرئي ينهي سلسلة «ابقَ مع التالي» عند آخر الفقرة */
+        children.push(new D.Paragraph({ style: "PartEnd", spacing: { before: 0, after: 0, line: 20, lineRule: D.LineRuleType.EXACT }, children: [] }));
       });
       children.push(gap(60));
     });
@@ -696,7 +702,8 @@ var ExamKit = (function () {
     return new D.Document({
       creator: cfg.teacher || "معلمة",
       title: "اختبار " + (cfg.subject || ""),
-      styles: { default: { document: { run: { font: FONT, size: 22, rightToLeft: true }, paragraph: { spacing: { line: 276 } } } } },
+      styles: { default: { document: { run: { font: FONT, size: 22, rightToLeft: true }, paragraph: { spacing: { line: 276 } } } },
+        paragraphStyles: [{ id: "PartEnd", name: "PartEnd", run: { size: 2 }, paragraph: { spacing: { before: 0, after: 0, line: 20, lineRule: D.LineRuleType.EXACT } } }] },
       sections: (function () {
         var pg = function (start) {
           var pr = { size: { width: 11906, height: 16838 },
@@ -745,7 +752,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["teacher","اسم المعلمة (اختياري)","",1]
   ];
   var DEF_INFO={school:"مجمع الفيضة التعليمي",dept:"الإدارة العامة للتعليم بمحافظة الطائف",subject:"",grade:"",period:"الفترة الدراسية الأولى",role:"",year:"1448هـ",day:"",date:"",time:"",sheets:"",teacher:""};
-  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal",theme:"green",fsize:"m",cont:true,answerSheet:false,modelB:false};
+  var DEF_OPTS={cover:true,badges:true,bw:false,answerKey:false,closing:false,autoSub:false,imported:false,font:"Tajawal",theme:"green",fsize:"m",cont:true,keepParts:true,answerSheet:false,modelB:false};
   var info=Object.assign({},DEF_INFO), opts=Object.assign({},DEF_OPTS), qs=[], uid=1;
   var KEY="examtool-v2";
 
@@ -883,6 +890,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["answerKey","إضافة صفحة نموذج الإجابة","صفحة أخيرة للمعلمة فيها خانات إجابة كل فقرة"],
     ["autoSub","تحويل أرقام الصيغ الكيميائية إلى أرقام سفلية","مثال: تكتبين H2O فتظهر H₂O. يعمل مع الحروف اللاتينية فقط. أو استخدمي أزرار الرموز أعلى مربع الكتابة."],
     ["cont","«تابعي الإجابة في الصفحة التالية» أسفل الصفحات","تظهر أسفل كل صفحة أسئلة ما عدا الأخيرة، حتى لا تنسى الطالبة قلب الورقة. تظهر عند فتح الملف في وورد."],
+    ["keepParts","عدم تقسيم الفقرة بين صفحتين","إذا لم تكفِ بقية الصفحة لفقرة كاملة تنتقل كلها للصفحة التالية. الفقرة الأطول من صفحة تنقسم."],
     ["answerSheet","ورقة إجابة للاختيار من متعدد وصح وخطأ","صفحة في آخر الاختبار فيها رقم كل فقرة وخانات (أ ب ج د) أو (صح خطأ)، تظلّل فيها الطالبة، فتصحّحين من ورقة واحدة"],
     ["modelB","إنشاء نموذج (ب)","ملف ثانٍ تتغيّر فيه مواقع فقرات الاختيار من متعدد وصح وخطأ، مع صفحة للمعلمة تبيّن رقم كل فقرة في النموذج (أ). يحتاج أسئلة مكتوبة."],
     ["closing","إضافة جملة «انتهت الأسئلة» في الختام",""],
@@ -972,10 +980,11 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   async function showFile(i){
     var box=pvEl.querySelector(".pv-pages");box.innerHTML='<div class="pv-wait">جارٍ عرض الصفحات…</div>';
     pvEl.querySelectorAll(".pv-tab").forEach(function(t,k){t.classList.toggle("on",k===i)});
-    try{var api=pvApi();box.innerHTML="";await api.renderAsync(FILES[i].blob,box,null,{inWrapper:true,breakPages:true,renderHeaders:true,renderFooters:true,ignoreLastRenderedPageBreak:true,experimental:true,useBase64URL:true});try{box.querySelectorAll("section.docx").forEach(pvPaginate)}catch(e){}pvFit()}
+    try{var api=pvApi();box.innerHTML="";await api.renderAsync(FILES[i].blob,box,null,{inWrapper:true,breakPages:true,renderHeaders:true,renderFooters:true,ignoreLastRenderedPageBreak:true,experimental:true,useBase64URL:true});try{KEEPP=opts.keepParts!==false;box.querySelectorAll("section.docx").forEach(pvPaginate)}catch(e){}pvFit()}
     catch(e){box.innerHTML='<div class="pv-wait">تعذّر عرض المعاينة، لكن الملف جاهز للتنزيل.</div>'}
   }
   /* مكتبة المعاينة لا تقسّم الصفحات بنفسها، فنقسّمها هنا بطول صفحة A4 */
+  var KEEPP=true;
   function pvPaginate(sec){
     for(var guard=0;guard<40;guard++){
       var cs=getComputedStyle(sec),pageH=parseFloat(cs.minHeight)||1123,padT=parseFloat(cs.paddingTop)||0,padB=parseFloat(cs.paddingBottom)||0;
@@ -987,6 +996,9 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
       for(j=0;j<kids.length;j++){if(kids[j].getBoundingClientRect().bottom-top>avail){k=j;break}}
       if(k<0)return;
       var moved=[],c=kids[k],tail=null;
+      /* الفقرة كاملة تنتقل للصفحة التالية إن بدأت في هذه الصفحة */
+      if(KEEPP){var bs=-1;for(j=k-1;j>=0;j--){if(kids[j].classList.contains("docx_partend")){bs=j+1;break}}
+        if(bs>0&&bs<=k){var bsd=kids.slice(bs);var ns0=sec.cloneNode(false);if(hdr)ns0.appendChild(hdr.cloneNode(true));var na0=art.cloneNode(false);ns0.appendChild(na0);if(ftr)ns0.appendChild(ftr.cloneNode(true));bsd.forEach(function(x){na0.appendChild(x)});sec.parentNode.insertBefore(ns0,sec.nextSibling);sec=ns0;continue}}
       if(c.tagName==="TABLE"&&c.rows.length>1){
         var rows=[].slice.call(c.rows),r=-1;
         for(j=0;j<rows.length;j++){if(rows[j].getBoundingClientRect().bottom-top>avail){r=j;break}}

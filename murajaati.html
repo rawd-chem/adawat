@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مراجعتي · مساعد المراجعة النهائية</title>
+<meta name="theme-color" content="#19234f">
+<style>
+@font-face{font-family:T;font-weight:400;font-display:swap;src:url(fonts/tajawal-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:T;font-weight:700;font-display:swap;src:url(fonts/tajawal-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:T;font-weight:800;font-display:swap;src:url(fonts/tajawal-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:T;font-weight:400;font-display:swap;src:url(fonts/tajawal-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2070-209F,U+2190-21FF,U+2212}
+@font-face{font-family:T;font-weight:700;font-display:swap;src:url(fonts/tajawal-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2070-209F,U+2190-21FF,U+2212}
+@font-face{font-family:T;font-weight:800;font-display:swap;src:url(fonts/tajawal-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+2070-209F,U+2190-21FF,U+2212}
+:root{--navy:#19234f;--teal:#14B8AA;--coral:#FF6B57;--purple:#7B61FF;--amber:#E0A21B;--blue:#2D9CDB;--ink:#1F2340;--mut:#6B7191;--line:#E3E7F2;--bg:#F4F6FB}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:T,Tahoma,sans-serif;background:var(--bg);color:var(--ink);font-size:17px;line-height:1.7;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:620px;margin:0 auto;padding:0 14px 40px}
+header{background:linear-gradient(112deg,#19234f 0%,#293566 57%,#37547e 100%);color:#fff;padding:18px 16px 20px;border-bottom:4px solid var(--teal);position:relative;overflow:hidden}
+header::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;left:-90px;top:-150px;background:rgba(255,255,255,.05)}
+header .in{max-width:620px;margin:0 auto;display:flex;gap:12px;align-items:center;position:relative}
+.logo{flex:none;width:50px;height:50px;border-radius:16px;background:linear-gradient(145deg,#ff8a73,#e8553f);display:grid;place-items:center;font-size:24px;border:3px solid rgba(255,255,255,.25)}
+header h1{margin:0;font-size:22px;font-weight:800;line-height:1.3}
+header .sub{color:#ffda78;font-weight:700;font-size:13.5px;line-height:1.5}
+.hi{margin:16px 0 10px;font-size:19px;font-weight:800}
+.hi small{display:block;font-weight:400;font-size:14.5px;color:var(--mut)}
+.prog{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+.bar{flex:1;height:14px;background:#EEF1F8;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),#29c7b7);border-radius:99px;transition:width .4s}
+.prog b{font-size:15px;white-space:nowrap}
+.today{margin:14px 0;border-radius:22px;padding:16px 18px;color:#fff;background:linear-gradient(135deg,var(--c),var(--c2));box-shadow:0 10px 24px rgba(20,27,61,.18)}
+.today .k{font-size:13.5px;font-weight:700;opacity:.9}
+.today h2{margin:2px 0 6px;font-size:22px;font-weight:800}
+.today .ls{font-size:15px;line-height:1.8;opacity:.95}
+.today button{margin-top:12px;width:100%;border:0;border-radius:16px;padding:13px;font-size:18px;font-weight:800;background:#fff;color:var(--c)}
+.sec{margin:20px 0 8px;font-weight:800;font-size:16px;color:var(--mut)}
+.day{display:flex;gap:12px;align-items:center;background:#fff;border:1.5px solid var(--line);border-inline-start:6px solid var(--c);border-radius:16px;padding:10px 12px;margin-bottom:8px;width:100%;text-align:right;color:inherit;font-size:15px}
+.day .dn{flex:none;width:44px;height:44px;border-radius:14px;background:var(--tn);color:var(--c);display:grid;place-items:center;font-weight:800;font-size:17px;line-height:1.1;text-align:center}
+.day .dt{flex:1;min-width:0}
+.day .dt b{display:block;font-size:15.5px}
+.day .dt span{display:block;color:var(--mut);font-size:13.5px;line-height:1.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.day .st{flex:none;font-size:22px}
+.day.done{opacity:.75}
+.day.cur{box-shadow:0 0 0 3px var(--c)}
+.cardbtn{margin:18px 0 0;width:100%;border:0;border-radius:18px;padding:14px;font-size:18px;font-weight:800;color:#19234f;background:linear-gradient(135deg,#FFD36B,#FFB92E);box-shadow:0 8px 20px rgba(224,162,27,.3)}
+.note{background:#FFF8E6;border:1.5px solid #F3D48A;border-radius:14px;padding:10px 12px;font-size:14.5px;margin:12px 0;line-height:1.8}
+/* question screen */
+.top{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.back{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;font-weight:800;font-size:15px;color:var(--ink)}
+.top .ttl{flex:1;font-weight:800;font-size:16px}
+.qbar{height:8px;background:#E6E9F3;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.qbar i{display:block;height:100%;background:var(--c);transition:width .3s}
+.q{background:#fff;border-radius:22px;border-top:6px solid var(--c);padding:16px 16px 18px;box-shadow:0 8px 22px rgba(20,27,61,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{background:var(--tn);color:var(--c);font-weight:800;font-size:13px;border-radius:99px;padding:3px 11px}
+.chip.lv{background:#F1F3F9;color:var(--mut)}
+.qt{font-size:19px;font-weight:700;line-height:1.85}
+.blank{display:inline-block;min-width:70px;border-bottom:2.5px dotted #9AA2C0;margin:0 4px;vertical-align:baseline}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opt{display:flex;gap:10px;align-items:center;text-align:right;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;font-size:17px;color:var(--ink);font-weight:700}
+.opt b{flex:none;width:30px;height:30px;border-radius:10px;background:#F1F3F9;display:grid;place-items:center;font-size:15px}
+.opt.ok{border-color:#16A34A;background:#E9F9EF}.opt.ok b{background:#16A34A;color:#fff}
+.opt.no{border-color:#E5484D;background:#FFF0F0}.opt.no b{background:#E5484D;color:#fff}
+.opt:disabled{cursor:default}
+.tf2{grid-template-columns:1fr 1fr}
+.tip{color:var(--mut);font-size:14.5px;margin-top:12px}
+.reveal{margin-top:14px;width:100%;border:0;border-radius:16px;padding:13px;font-size:18px;font-weight:800;color:#fff;background:var(--c)}
+.ans{margin-top:14px;border-radius:16px;padding:12px 14px;background:#E9F9EF;border:1.5px solid #A7E3BD;font-size:17px;line-height:1.85}
+.ans .h{font-weight:800;color:#15803D;font-size:14.5px}
+.ans.bad{background:#FFF4F2;border-color:#F6C2B9}.ans.bad .h{color:#C2412D}
+.pg{display:inline-block;margin-top:6px;background:#fff;border:1.5px solid #D8DEEC;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;color:#3B4470}
+.self{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.self button{border:0;border-radius:16px;padding:13px 8px;font-size:17px;font-weight:800;color:#fff}
+.yes{background:#16A34A}.no2{background:#E5484D}
+.next{margin-top:14px;width:100%;border:0;border-radius:16px;padding:13px;font-size:18px;font-weight:800;color:#fff;background:var(--navy)}
+.sum{background:#fff;border-radius:22px;padding:20px 18px;text-align:center;box-shadow:0 8px 22px rgba(20,27,61,.08);border-top:6px solid var(--c)}
+.sum .big{font-size:44px;font-weight:800;color:var(--c);line-height:1.2}
+.sum ul{list-style:none;padding:0;margin:12px 0 0;text-align:right}
+.sum li{background:#FFF4F2;border-radius:12px;padding:8px 12px;margin-bottom:6px;font-size:15px}
+/* achievement card */
+.ach{margin:16px 0 8px;border-radius:26px;overflow:hidden;background:linear-gradient(160deg,#19234f 0%,#2a3870 55%,#37547e 100%);color:#fff;box-shadow:0 14px 34px rgba(20,27,61,.3);position:relative}
+.ach::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-80px;top:-110px;background:rgba(255,185,46,.07)}
+.ach::after{content:"";position:absolute;width:160px;height:160px;border-radius:50%;left:-60px;bottom:-70px;background:rgba(20,184,170,.16)}
+.ach .in{position:relative;z-index:1;padding:20px 18px 16px;text-align:center}
+.ach .badge{font-size:46px;line-height:1}
+.ach .k1{color:#FFD36B;font-weight:800;font-size:14px;margin-top:4px}
+.ach .nm{font-size:27px;font-weight:800;margin:4px 0 0;line-height:1.35}
+.ach .sj{color:#DCE6F5;font-size:14.5px}
+.ach .st3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}
+.ach .st3 div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px 4px}
+.ach .st3 b{display:block;font-size:24px;font-weight:800;color:#FFD36B;line-height:1.3}
+.ach .st3 b small{font-size:14px;color:#fff;font-weight:700}
+.ach .st3 span{font-size:12.5px;color:#DCE6F5}
+.ach .dots{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:4px 0 12px}
+.ach .dots i{width:22px;height:22px;border-radius:8px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.ach .dots i.on{background:#14B8AA}
+.ach .rv{background:#fff;color:var(--ink);border-radius:16px;padding:10px 12px;text-align:right;font-size:14.5px;line-height:1.8}
+.ach .rv b{color:#C2412D}
+.ach .ft{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:12.5px;color:#C8D3E8}
+.shot{text-align:center;font-weight:800;color:#C2412D;margin:6px 0 0;font-size:15.5px}
+#nm{position:fixed;inset:0;background:rgba(20,27,61,.55);display:grid;place-items:center;padding:16px;z-index:50}
+#nm .bx{background:#fff;border-radius:22px;padding:20px;max-width:420px;width:100%}
+#nm h3{margin:0 0 6px;font-size:20px}
+#nm input{width:100%;font-family:inherit;font-size:18px;padding:11px 12px;border:2px solid var(--line);border-radius:14px;margin:8px 0 12px}
+#nm button{width:100%;border:0;border-radius:14px;padding:12px;font-size:18px;font-weight:800;background:var(--teal);color:#fff}
+.err{background:#fff;border-radius:20px;padding:22px;margin-top:20px;text-align:center;font-size:17px}
+.edit{border:0;background:none;color:#ffda78;font-family:inherit;font-size:13px;text-decoration:underline;padding:0}
+</style>
+</head>
+<body>
+<header><div class="in"><div class="logo">📚</div><div style="flex:1;min-width:0"><h1>مراجعتي اليومية</h1><div class="sub" id="hsub">مساعد المراجعة النهائية</div></div></div></header>
+<div class="wrap" id="app"><div class="err">جارٍ التحميل…</div></div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const SUP={'-':'⁻','+':'⁺','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+function normM(t){return String(t).replace(/\^\(?([+\-]?\d+)\)?/g,(m,g)=>[...g].map(c=>SUP[c]||c).join('')).replace(/\s*->\s*/g,' → ').replace(/(\d)\s*[xX]\s*(10)/g,'$1 × $2').replace(/([A-Z][a-z]?)(\d)(?=[A-Z(\s]|$)/g,(m,a,b)=>a+'₀₁₂₃₄₅₆₇₈₉'[+b]).replace(/([A-Za-z₀-₉\)\]])([+\-])(?=\s|$|[,،)])/g,(m,a,b)=>a+(b==='+'?'⁺':'⁻'));}
+const UNSUP={'⁻':'-','⁺':'+','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
+function supH(h){return h.replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'<sup style="direction:ltr;unicode-bidi:isolate;font-size:.68em;line-height:0">'+[...m].map(c=>UNSUP[c]).join('')+'</sup>');}
+function bidiP(h){return h.replace(/([A-Za-z0-9\[][A-Za-z0-9+\-−→×.,⁺⁻⁰-⁹¹²³₀-₉\[\]\/ ]*[A-Za-z0-9⁺⁻⁰-⁹¹²³₀-₉\]])/g,'<span style="display:inline-block;direction:ltr;unicode-bidi:isolate">$1</span>');}
+const T=s=>supH(bidiP(esc(normM(s))));
+const PGRE=/\s*[(（]\s*ص\s*[\d٠-٩]+(?:\s*[-–،,]\s*[\d٠-٩]+)?\s*[)）]/g;
+const noPg=s=>String(s).replace(PGRE,'').trim();
+const pgOf=s=>{const m=String(s).match(/[(（]\s*ص\s*([\d٠-٩]+)/);return m?m[1]:'';};
+const BLRE=/(\.{4,}|…{2,}|_{3,}|ـ{4,})/g;
+const stemH=s=>T(s).replace(BLRE,'<span class="blank"></span>');
+function parseQ(q){q=String(q||''); let tf=false;
+  const m=q.match(/^\s*(?:صح\s*(?:أم|أو|ام|او)\s*خطأ|صواب\s*(?:أم|أو)\s*خطأ)\s*[:：\-–]?\s*/);
+  if(m){tf=true;q=q.slice(m[0].length);}
+  const parts=q.split('#').map(x=>x.trim()).filter(Boolean);
+  const stem=parts[0]||''; const opts=parts.length>=3?parts.slice(1).map(o=>o.replace(/^[أبجده]\s*[)\-.]\s*/,'')):[];
+  const blank=/(\.{4,}|…{2,}|_{3,}|ـ{4,})/.test(stem);
+  return {stem,opts,tf,type:opts.length?'mcq':tf?'tf':blank?'blank':'short'};}
+const LET=['أ','ب','ج','د','هـ','و'];
+const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const qh=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36).slice(-4);};
+const KIND={l:['#14B8AA','#0E9488','#E9F8F6','مراجعة دروس'],h:['#E0A21B','#C7860B','#FFF6E0','الدروس الصعبة مرة أخرى ⭐'],m:['#7B61FF','#5B43D6','#F1EEFF','مراجعة متراكمة'],e:['#FF6B57','#E8553F','#FFF0EC','أخطائي + الاختبار التجريبي']};
+const LV={'سهل':'سهل','متوسط':'متوسط','متقدم':'متقدم'};
+
+let P=null, Q=[], DAYS=[], S=null, SKEY='';
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; return decodeURIComponent(escape(atob(s)));}
+function load(){try{return JSON.parse(localStorage.getItem(SKEY))||null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S));}catch(e){}}
+function fail(m){$('app').innerHTML='<div class="err">'+m+'</div>';}
+
+async function init(){
+  const h=location.hash.replace(/^#/,''); const raw=(h.match(/(?:^|&)p=([^&]+)/)||[])[1];
+  if(!raw){fail('😊 افتحي رابط المراجعة الذي أرسلته لكِ معلمتكِ.');return;}
+  try{P=JSON.parse(b64d(raw));}catch(e){fail('الرابط غير مكتمل. اطلبي من معلمتكِ إرساله مرة أخرى، وانسخيه كاملًا.');return;}
+  SKEY='mrt_'+qh(raw); S=load()||{name:'',done:[],st:{},first:{}};
+  $('hsub').textContent=P.s||'';
+  let bank;
+  try{const r=await fetch('banks_r/'+encodeURIComponent(P.k)+'.json',{cache:'force-cache'}); if(!r.ok) throw 0; bank=await r.json();}
+  catch(e){fail('تعذّر تحميل الأسئلة. تأكدي من الإنترنت، ثم حدّثي الصفحة.');return;}
+  // resolve questions in sheet order (same numbering as the printed sheet)
+  let n=0; P.Q.forEach((arr,li)=>arr.forEach(([ri,hh])=>{let row=bank[ri]; if(!row||qh(row[1])!==hh) row=bank.find(r=>qh(r[1])===hh); if(!row) return; n++; Q.push({n,li,q:row[1],a:row[2],lv:row[3]});}));
+  if(!Q.length){fail('لم أجد أسئلة هذه المراجعة. اطلبي من معلمتكِ رابطًا جديدًا.');return;}
+  const ed=P.ed?new Date(P.ed+'T00:00:00'):null;
+  DAYS=P.D.map(([k,ls],i)=>{let date=null; if(ed){date=new Date(ed); date.setDate(date.getDate()-(P.D.length-i));} return {i,k,ls,date};});
+  if(!S.name) askName(); else home();
+}
+function qsOf(d){
+  if(d.k==='l'||d.k==='h') return Q.filter(q=>d.ls.includes(q.li));
+  if(d.k==='m') return d.ls.map(li=>Q.find(q=>q.li===li)).filter(Boolean);
+  return Q.filter(q=>S.st[q.n]===0);}
+function dayLine(d){
+  if(d.k==='e') return 'أسئلة أخطأتِ فيها، ثم الاختبار التجريبي';
+  const nm=d.ls.map(li=>P.L[li]+(P.H[li]?' ⭐':'')); return nm.join(' · ');}
+function dateTxt(d){return d.date?WD[d.date.getDay()]+' '+AR(d.date.getDate()+'/'+(d.date.getMonth()+1)):'';}
+function curDay(){
+  const t=new Date(); t.setHours(0,0,0,0);
+  if(DAYS[0].date){const m=DAYS.find(d=>d.date.getTime()===t.getTime()); if(m&&!S.done.includes(m.i)) return m;}
+  return DAYS.find(d=>!S.done.includes(d.i))||null;}
+function askName(){
+  const w=document.createElement('div'); w.id='nm';
+  w.innerHTML='<div class="bx"><h3>أهلًا بكِ 🌷</h3><div style="color:#6B7191;font-size:15px">اكتبي اسمكِ الثلاثي، ليظهر في بطاقة إنجازكِ التي ترسلينها لمعلمتكِ.</div><input id="nmI" autocomplete="name" placeholder="الاسم الثلاثي"><button id="nmB">ابدئي المراجعة</button></div>';
+  document.body.appendChild(w); $('nmI').value=S.name||''; setTimeout(()=>$('nmI').focus(),50);
+  const go=()=>{const v=$('nmI').value.trim().replace(/\s+/g,' '); if(v.split(' ').length<2){$('nmI').style.borderColor='#E5484D';$('nmI').placeholder='اكتبي الاسم الثلاثي';return;} S.name=v; save(); w.remove(); home();};
+  $('nmB').onclick=go; $('nmI').onkeydown=e=>{if(e.key==='Enter') go();};
+}
+function stats(){
+  const tried=Q.filter(q=>q.n in S.first); const ok=tried.filter(q=>S.first[q.n]===1).length;
+  const wrongBy={}; Q.forEach(q=>{if(S.st[q.n]===0) wrongBy[q.li]=(wrongBy[q.li]||0)+1;});
+  const weak=Object.entries(wrongBy).sort((a,b)=>b[1]-a[1]).map(([li,c])=>({li:+li,c}));
+  return {tried:tried.length,ok,weak};}
+function home(){
+  scrollTo(0,0);
+  const dn=S.done.length, N=DAYS.length, c=curDay();
+  let h=`<div class="hi">أهلًا ${esc(S.name.split(' ')[0])} 👋<small>${esc(P.sc||'')}</small></div>
+  <div class="prog"><div class="bar"><i style="width:${Math.round(dn/N*100)}%"></i></div><b>${AR(dn)} من ${AR(N)}</b></div>`;
+  if(c){const [a,b]=KIND[c.k];
+    h+=`<div class="today" style="--c:${a};--c2:${b}"><div class="k">${dn?'مراجعتكِ التالية':'ابدئي من هنا'}${c.date?' · '+dateTxt(c):''}</div><h2>اليوم ${AR(c.i+1)}: ${KIND[c.k][3]}</h2><div class="ls">${esc(dayLine(c))}</div><button id="go">ابدئي مراجعة اليوم ←</button></div>`;}
+  else h+=`<div class="today" style="--c:#16A34A;--c2:#0F7A38"><div class="k">أحسنتِ</div><h2>أنهيتِ المراجعة كلها 🎉</h2><div class="ls">افتحي بطاقة إنجازكِ، وصوّريها، وأرسليها لمعلمتكِ.</div><button id="go">🏅 بطاقة إنجازي</button></div>`;
+  h+=`<div class="note">💡 في كل يوم: أجيبي من ذاكرتكِ أولًا قبل أن تفتحي الكتاب، ثم ارجعي إلى الكتاب فيما أخطأتِ فيه فقط.</div><div class="sec">جدول المراجعة</div>`;
+  DAYS.forEach(d=>{const [a,,tn]=KIND[d.k]; const dd=S.done.includes(d.i);
+    h+=`<button class="day${dd?' done':''}${c&&c.i===d.i?' cur':''}" data-d="${d.i}" style="--c:${a};--tn:${tn}"><div class="dn">${AR(d.i+1)}</div><div class="dt"><b>${KIND[d.k][3]}</b>${d.date?'<span style="color:'+a+';font-weight:700">'+dateTxt(d)+'</span>':''}<span>${esc(dayLine(d))}</span></div><div class="st">${dd?'✅':'○'}</div></button>`;});
+  h+=`<button class="cardbtn" id="card">🏅 بطاقة إنجازي</button>`;
+  $('app').innerHTML=h;
+  if($('go')) $('go').onclick=()=>c?startDay(c):card();
+  $('card').onclick=card;
+  document.querySelectorAll('.day').forEach(b=>b.onclick=()=>startDay(DAYS[+b.dataset.d]));
+}
+let RUN=null;
+function startDay(d){const qs=qsOf(d); RUN={d,qs,i:0,res:[]};
+  if(!qs.length){endDay(); return;} showQ();}
+function showQ(){
+  scrollTo(0,0);
+  const {d,qs,i}=RUN, q=qs[i], [a,,tn]=KIND[d.k], P2=parseQ(noPg(q.q));
+  let h=`<div class="top"><button class="back" id="bk">→ رجوع</button><div class="ttl">اليوم ${AR(d.i+1)} · السؤال ${AR(i+1)} من ${AR(qs.length)}</div></div>
+  <div class="qbar" style="--c:${a}"><i style="width:${Math.round(i/qs.length*100)}%"></i></div>
+  <div class="q" style="--c:${a};--tn:${tn}"><div class="chips"><span class="chip">${esc(P.L[q.li])}</span><span class="chip lv">${esc(LV[q.lv]||q.lv)}</span><span class="chip lv">رقم ${AR(q.n)} في الورقة</span></div>
+  <div class="qt">${P2.tf?'<span style="color:'+a+'">صح أم خطأ؟</span> ':''}${stemH(P2.stem)}</div>`;
+  if(P2.type==='mcq') h+='<div class="opts">'+P2.opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${LET[k]}</b><span>${T(o)}</span></button>`).join('')+'</div><div class="tip">اختاري الإجابة من ذاكرتكِ.</div>';
+  else if(P2.type==='tf') h+='<div class="opts tf2"><button class="opt" data-k="t"><b>✓</b><span>صح</span></button><button class="opt" data-k="f"><b>✗</b><span>خطأ</span></button></div><div class="tip">اختاري: صح أم خطأ؟</div>';
+  else h+='<div class="tip">فكّري في الإجابة، أو اكتبيها في ورقة، ثم اضغطي الزر.</div><button class="reveal" id="rv">👀 أظهري الإجابة</button>';
+  h+='<div id="out"></div></div>';
+  $('app').innerHTML=h; $('bk').onclick=home;
+  const ansH=(bad)=>{const pg=pgOf(q.q)||pgOf(q.a); return `<div class="ans${bad?' bad':''}"><div class="h">${bad?'الإجابة الصحيحة':'الإجابة'}</div>${T(noPg(q.a))}${pg&&bad?'<br><span class="pg">📖 ارجعي إلى الكتاب ص '+AR(pg)+'</span>':pg?'<br><span class="pg">📖 ص '+AR(pg)+'</span>':''}</div>`;};
+  const finish=(ok,auto)=>{RUN.res.push(ok); if(!(q.n in S.first)) S.first[q.n]=ok?1:0; S.st[q.n]=ok?1:0; save();
+    $('out').insertAdjacentHTML('beforeend',`<button class="next" id="nx">${RUN.i+1<qs.length?'السؤال التالي ←':'إنهاء مراجعة اليوم ←'}</button>`);
+    $('nx').onclick=()=>{RUN.i++; RUN.i<qs.length?showQ():endDay();};};
+  if(P2.type==='mcq'||P2.type==='tf'){
+    const an=noPg(q.a); let right;
+    if(P2.type==='mcq') right=String(P2.opts.findIndex(o=>noPg(o)===an||an.includes(noPg(o))&&noPg(o).length>2));
+    else right=/^\s*(صح|صواب)/.test(an)?'t':'f';
+    document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      const k=b.dataset.k; const known=right!=='-1';
+      document.querySelectorAll('.opt').forEach(x=>{x.disabled=true; if(x.dataset.k===right) x.classList.add('ok');});
+      if(!known){ // cannot tell automatically: let her judge
+        b.classList.add('ok'); $('out').innerHTML=ansH(false)+'<div class="self"><button class="yes" id="y">✅ عرفتها</button><button class="no2" id="n">❌ أخطأت</button></div>';
+        $('y').onclick=()=>{$('out').querySelector('.self').remove(); finish(true);}; $('n').onclick=()=>{$('out').querySelector('.self').remove(); finish(false);}; return;}
+      const ok=k===right; if(!ok) b.classList.add('no');
+      $('out').innerHTML=(ok?'<div class="ans"><div class="h">أحسنتِ ✨ إجابة صحيحة</div>'+(P2.type==='tf'&&an.length>3?T(noPg(q.a)):'')+'</div>':ansH(true)); finish(ok,true);});
+  } else {
+    $('rv').onclick=()=>{$('rv').remove(); $('out').innerHTML=ansH(false)+'<div class="tip" style="text-align:center;font-weight:800;color:#1F2340">هل عرفتِ الإجابة من ذاكرتكِ؟</div><div class="self"><button class="yes" id="y">✅ عرفتها</button><button class="no2" id="n">❌ أخطأت</button></div>';
+      const pick=ok=>{$('out').querySelector('.self').remove(); $('out').querySelector('.tip').remove(); if(!ok){const pg=pgOf(q.q)||pgOf(q.a); if(pg) $('out').insertAdjacentHTML('beforeend','<span class="pg">📖 ارجعي إلى الكتاب ص '+AR(pg)+'</span>');} finish(ok);};
+      $('y').onclick=()=>pick(true); $('n').onclick=()=>pick(false);};
+  }
+}
+function endDay(){
+  scrollTo(0,0);
+  const {d,qs,res}=RUN, [a,,tn]=KIND[d.k]; const ok=res.filter(Boolean).length;
+  if(!S.done.includes(d.i)) S.done.push(d.i); if(S.done.length===DAYS.length&&!S.fin) S.fin=new Date().toISOString().slice(0,10); save();
+  const wrong=qs.filter((q,k)=>res[k]===false);
+  let h=`<div class="top"><button class="back" id="bk">→ الجدول</button><div class="ttl">اليوم ${AR(d.i+1)}</div></div><div class="sum" style="--c:${a}">`;
+  if(!qs.length) h+=`<div class="big">🌟</div><h2 style="margin:6px 0">لا توجد أخطاء لتراجعيها</h2><div>أحسنتِ! أجبتِ عن كل الأسئلة السابقة إجابة صحيحة.</div>`;
+  else h+=`<div class="big">${AR(ok)} <span style="font-size:24px">من</span> ${AR(qs.length)}</div><h2 style="margin:6px 0">${ok===qs.length?'ممتاز! عرفتِ كل الأسئلة 🌟':ok>=qs.length/2?'أحسنتِ، بقي القليل 💪':'لا بأس، الأخطاء طريق التعلّم 🌱'}</h2>`;
+  if(wrong.length){h+='<div style="font-weight:800;margin-top:8px">ارجعي إلى الكتاب في هذه الأسئلة:</div><ul>'+wrong.map(q=>{const pg=pgOf(q.q)||pgOf(q.a); return `<li>سؤال ${AR(q.n)} · ${esc(P.L[q.li])}${pg?' · ص '+AR(pg):''}</li>`;}).join('')+'</ul>';}
+  if(d.k==='e') h+='<div class="note" style="text-align:right">📝 الخطوة الأخيرة: حلّي الاختبار التجريبي الذي أعطتكِ إياه معلمتكِ، في الوقت المحدد.</div>';
+  h+=`<button class="next" id="hm">${S.done.length===DAYS.length?'🏅 افتحي بطاقة إنجازي':'✓ أنهيت مراجعة اليوم'}</button></div>`;
+  $('app').innerHTML=h; $('bk').onclick=home; $('hm').onclick=()=>S.done.length===DAYS.length?card():home();
+}
+function card(){
+  scrollTo(0,0);
+  const st=stats(), N=DAYS.length, dn=S.done.length, all=dn===N; const pct=st.tried?Math.round(st.ok/st.tried*100):0;
+  const today=new Date(); const dtx=S.fin&&all?S.fin.split('-').reverse().join('/'):today.getDate()+'/'+(today.getMonth()+1)+'/'+today.getFullYear();
+  let h=`<div class="top"><button class="back" id="bk">→ الجدول</button><div class="ttl">بطاقة إنجازي</div></div>
+  <div class="ach"><div class="in"><div class="badge">${all?'🏅':'⏳'}</div><div class="k1">${all?'أتمّت مراجعة الاختبار النهائي':'مراجعتي قيد الإنجاز'}</div>
+  <div class="nm">${esc(S.name)}</div><div class="sj">${esc(P.s||'')}</div>
+  <div class="st3"><div><b>${AR(dn)} <small>من</small> ${AR(N)}</b><span>أيام أنجزتها</span></div><div><b>${AR(st.ok)} <small>من</small> ${AR(st.tried)}</b><span>أسئلة عرفتها من ذاكرتي</span></div><div><b>${AR(pct)}٪</b><span>نسبة التذكّر</span></div></div>
+  <div class="dots">${DAYS.map(d=>`<i class="${S.done.includes(d.i)?'on':''}">${S.done.includes(d.i)?'✓':AR(d.i+1)}</i>`).join('')}</div>`;
+  h+='<div class="rv">'+(st.weak.length?'<b>دروس أحتاج مراجعتها:</b><br>'+st.weak.slice(0,4).map(w=>'• '+esc(P.L[w.li])+' ('+(w.c===1?'سؤال واحد':w.c===2?'سؤالان':AR(w.c)+' أسئلة')+')').join('<br>'):st.tried?'🌟 لا توجد دروس أحتاج مراجعتها، عرفت كل الأسئلة.':'لم أبدأ المراجعة بعد.')+'</div>';
+  h+=`<div class="ft"><span>${esc(P.sc||'')}</span><span>${AR(dtx)}</span></div></div></div>
+  <div class="shot">📸 صوّري هذه البطاقة، وأرسليها لمعلمتكِ</div>
+  <div style="text-align:center;margin-top:10px"><button class="back" id="ed">✏️ تعديل الاسم</button></div>`;
+  $('app').innerHTML=h; $('bk').onclick=home; $('ed').onclick=askName;
+}
+window.addEventListener('hashchange',()=>location.reload());
+init();
+</script>
+</body>
+</html>

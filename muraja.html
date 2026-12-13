@@ -284,6 +284,7 @@ body.big .adw-nav{display:none}@media print{.adw-nav{display:none!important}}</s
       <button class="btn amber" id="word" disabled>الاختبار التجريبي Word</button>
       <button class="btn" id="pptx" disabled style="background:#C2412D">عرض مراجعة PowerPoint 📊</button>
       <button class="btn" id="etest" disabled style="background:#7C5CFA">اختبار إلكتروني 📱</button>
+      <button class="btn" id="elink" disabled style="background:#0E8F84">مراجعة إلكترونية للطالبات 🔗</button>
       <span id="status"></span>
     </div>
     <div id="etlist" class="noprint"></div>
@@ -2855,7 +2856,7 @@ function calcTot(){const n=id=>Math.max(0,+$(id).value||0); const t=n('n_mcq')+n
 document.querySelectorAll('.out input[type=checkbox][id^=o_]').forEach(el=>{const f=()=>el.closest('.out').classList.toggle('on',el.checked); el.addEventListener('change',f); f();});
 
 // ---------- content ----------
-function rowsOf(i){const R=DATA[KEY]; return R.r.filter(r=>r[0]===i&&r[3]!=='ارسمي').map(r=>({li:i,lesson:R.l[i],q:r[1],a:r[2],lv:r[3]}));}
+function rowsOf(i){const R=DATA[KEY]; return R.r.map((r,ri)=>[r,ri]).filter(([r])=>r[0]===i&&r[3]!=='ارسمي').map(([r,ri])=>({li:i,lesson:R.l[i],q:r[1],a:r[2],lv:r[3],ri}));}
 function pickRev(i,n){const rs=shuffle(rowsOf(i)); const out=[]; ['سهل','متوسط','متقدم'].forEach(L=>{const x=rs.find(r=>r.lv===L&&!out.includes(r)); if(x&&out.length<n) out.push(x);});
   rs.forEach(r=>{if(out.length<n&&!out.includes(r)) out.push(r);}); return out.sort((a,b)=>LVO[a.lv]-LVO[b.lv]);}
 function spread(pool,n,used){ // round robin across lessons, hard lessons weighted
@@ -2927,6 +2928,7 @@ function docReview(){const R=DATA[KEY]; const n=+$('perL').value; const L=[...SE
   const items=L.map(i=>{const extra=HARD.has(i)?1:0; const qs=pickRev(i,n+extra); qs.forEach(q=>REVUSED.add(q)); const from=k; k+=qs.length; revMap.set(i,qs.length?[from,k-1]:null); all.push(...qs); return {i,qs,from};});
   D.add(ban('ورقة المراجعة الشاملة',subLine(),AWORD(all.length),'#0E8F84')+`<div class="inf"><div>الاسم:</div><div>الصف:</div><div>${esc(schoolLine())||'التاريخ:'}</div></div>`+jalOf(all)+`<div class="ins">أجيبي أولًا دون فتح الكتاب، ثم صحّحي من المفتاح، وارجعي إلى الصفحة المكتوبة بجانب كل درس فيما أخطأتِ فيه. الأسئلة في كل درس تبدأ بالسهل وتنتهي بالمتقدم.</div>`);
   window.__REVQ=items.filter(it=>it.qs.length).map(it=>({lesson:R.l[it.i],qs:it.qs}));
+  window.__REVI=items.map(it=>({i:it.i,qs:it.qs}));
   items.forEach((it,ci)=>{const [ac]=PAC[ci%5]; const pgs=it.qs.map(q=>pgOf(q.a)||pgOf(q.q)).filter(Boolean).map(Number).filter(x=>x); const pg=pgs.length?'ص <span dir="ltr" style="unicode-bidi:isolate">'+Math.min(...pgs)+(Math.max(...pgs)>Math.min(...pgs)?'–'+Math.max(...pgs):'')+'</span>':'';
     const head=`<div class="lh" style="--ac:${ac}">${esc(R.l[it.i])}${HARD.has(it.i)?' ⭐':''}<span class="pg">${pg}</span></div>`;
     it.qs.forEach((q,j)=>{const qq=Object.assign({},q,{q:noPg(q.q)}); D.add((j===0?head:'')+qBlock(qq,it.from+j,ci,true), '');});});
@@ -3010,7 +3012,7 @@ function docCards(){const R=DATA[KEY]; const n=+$('nCard').value; const all0=[..
 
 // ---------- generate ----------
 let built=false;
-function resetOut(){built=false; $('pptx').disabled=true; $('pdf').disabled=true; $('print').disabled=true; $('word').disabled=true; $('etest').disabled=true;}
+function resetOut(){built=false; $('pptx').disabled=true; if($('elink')) $('elink').disabled=true; $('pdf').disabled=true; $('print').disabled=true; $('word').disabled=true; $('etest').disabled=true;}
 function scalePreview(){const w=Math.min($('preview').clientWidth||794,794); const s=w/794; document.querySelectorAll('#preview .pgw').forEach(p=>{p.style.width=794*s+'px'; p.style.height=1123*s+'px'; p.firstChild.style.transform=`scale(${s})`;});}
 window.addEventListener('resize',scalePreview);
 async function ensureR(k){const D=DATA[k]; if(!D) return false; if(D.r) return true; try{const r=await fetch('banks_r/'+k+'.json',{cache:'force-cache'}); if(!r.ok) throw 0; D.r=await r.json(); return true;}catch(e){alertBox('تعذّر تحميل أسئلة المادة. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return false;}}
@@ -3024,13 +3026,13 @@ async function gen(){
   // review first so exam avoids its questions
   if($('o_rev').checked) revMap=docReview();
   if($('o_sch').checked) docSchedule(revMap);
-  if(!$('o_rev').checked) window.__REVQ=[];
+  if(!$('o_rev').checked){window.__REVQ=[]; window.__REVI=null; window.__SCHR=null;} else window.__SCHR=buildSchedule(revMap);
   window.__EX=[]; if($('o_exam').checked){const E=buildExam(); const ok=examDoc(E,$('ab').checked?'نموذج أ':''); if(ok) __EX.push([E,$('ab').checked?'نموذج أ':'']); if(ok&&$('ab').checked){const B=versionB(E); examDoc(B,'نموذج ب'); __EX.push([B,'نموذج ب']);} if(!ok) alertBox('لا توجد أسئلة كافية للاختبار في الدروس المختارة');}
   if($('o_self').checked) docSelf();
   if($('o_card').checked) docCards();
   // reorder: schedule first page group stays as built order
   $('preview').innerHTML=''; PAGES.forEach(p=>{const w=document.createElement('div'); w.className='pgw'; const c=p.cloneNode(true); w.appendChild(c); $('preview').appendChild(w);});
-  scalePreview(); built=true; $('pdf').disabled=false; $('print').disabled=false; $('word').disabled=!(window.__EX&&__EX.length); $('etest').disabled=!(window.__EX&&__EX.length); $('pptx').disabled=!(window.__REVQ&&__REVQ.length);
+  scalePreview(); built=true; $('pdf').disabled=false; $('print').disabled=false; $('word').disabled=!(window.__EX&&__EX.length); $('etest').disabled=!(window.__EX&&__EX.length); $('pptx').disabled=!(window.__REVQ&&__REVQ.length); $('elink').disabled=!(window.__REVQ&&__REVQ.length);
   $('status').textContent=PAGES.length+' صفحات جاهزة';
   try{LS.set('opts',collect());}catch(e){}
 }
@@ -3048,6 +3050,39 @@ $('print').onclick=async()=>{let framed=true; try{framed=window.self!==window.to
   alertBox('جاري تجهيز ملف الطباعة…'); try{const blob=await buildPdf(); await saveFile(fname(),blob); setTimeout(()=>alertBox('افتحي ملف PDF واطبعيه من زر الطباعة في العارض'),1200);}catch(e){alertBox('تعذّر تجهيز الطباعة، جرّبي «نزّلي PDF»');}};
 $('ink').onchange=()=>{if(built) gen();};
 $('etest').onclick=etModal; setTimeout(etList,0);
+// ---- مراجعة إلكترونية: رابط واحد للطالبات، والتقدّم يُحفظ في جهاز كل طالبة
+const qhT=s=>{let h=5381;s=String(s);for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36).slice(-4);};
+function revLink(){const R=DATA[KEY]; const items=(window.__REVI||[]).filter(it=>it.qs.length); const pos=new Map(items.map((it,k)=>[it.i,k]));
+  const kc={learn:'l',hard:'h',mix:'m',exam:'e'};
+  const D=(window.__SCHR||[]).map(r=>[kc[r.kind]||'m',r.ls.filter(i=>pos.has(i)).map(i=>pos.get(i))]).filter(x=>x[0]==='e'||x[1].length);
+  const P={v:1,k:KEY,s:subLine(),sc:schoolLine(),L:items.map(it=>R.l[it.i]),H:items.map(it=>HARD.has(it.i)?1:0),Q:items.map(it=>it.qs.map(q=>[q.ri,qhT(R.r[q.ri][1])])),D,ed:$('edate').value||''};
+  const b=btoa(unescape(encodeURIComponent(JSON.stringify(P)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  return 'https://rawd-chem.github.io/adawat/murajaati.html#p='+b;}
+function elModal(){
+  if(!window.__REVI||!window.__SCHR){alertBox('فعّلي «ورقة المراجعة الشاملة» ثم جهّزي المراجعة');return;}
+  const url=revLink(); const R=DATA[KEY]; const nd=window.__SCHR.length;
+  const w=document.createElement('div'); w.id='etm';
+  w.innerHTML=`<div class="etc"><button class="etx" id="elX">✕</button><h3>🔗 مراجعة إلكترونية للطالبات</h3>
+  <p class="etp">رابط واحد لكل الطالبات، فيه ورقة المراجعة نفسها وجدولها (${nd} أيام)، بالأسئلة وأرقامها نفسها.</p>
+  <ul class="etp" style="padding-inline-start:18px;margin:6px 0">
+  <li>تفتح الطالبة الرابط من جوالها، فترى مراجعة اليوم فقط.</li>
+  <li>تجيب من ذاكرتها، ثم تظهر لها الإجابة ورقم الصفحة إن أخطأت.</li>
+  <li>يُحفظ تقدّمها في جوالها، فتكمل من حيث توقفت.</li>
+  <li>في النهاية تظهر لها <b>بطاقة إنجاز</b> باسمها: تصوّرها وترسلها لكِ.</li></ul>
+  <p class="etp" style="color:#C2412D">تنبيه للطالبات: افتحن الرابط كل مرة من الجوال نفسه والمتصفح نفسه.</p>
+  <textarea id="elU" readonly dir="ltr" style="width:100%;height:84px;font-size:12px;border:1.5px solid #E3E7F2;border-radius:12px;padding:8px;margin-top:6px">${url}</textarea>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+  <button class="btn teal" id="elC">📋 نسخ الرابط</button><button class="btn" id="elS" style="background:#25D366">📤 مشاركة</button>
+  <a class="btn ghost" href="${url}" target="_blank" rel="noopener" style="grid-column:1/-1;text-align:center;text-decoration:none">👀 جرّبيها كطالبة</a></div>
+  <p class="etp" style="margin-top:10px">نص مقترح للطالبات: «هذه مراجعة ${esc(R.s)} اليومية. افتحي الرابط كل يوم وحلّي مراجعة اليوم، وفي النهاية صوّري بطاقة إنجازكِ وأرسليها لي.»</p></div>`;
+  document.body.appendChild(w);
+  $('elX').onclick=()=>w.remove(); w.onclick=e=>{if(e.target===w) w.remove();};
+  const msg='مراجعة '+R.s+' اليومية 📚\nافتحي الرابط كل يوم وحلّي مراجعة اليوم، وفي النهاية صوّري بطاقة إنجازكِ وأرسليها لي:\n'+url;
+  $('elC').onclick=async()=>{try{await navigator.clipboard.writeText(url);alertBox('تم نسخ الرابط');}catch(e){$('elU').select();document.execCommand('copy');alertBox('تم نسخ الرابط');}};
+  $('elS').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'مراجعتي اليومية',text:msg});}catch(e){}} else window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');};
+}
+$('elink').onclick=elModal;
+
 // ---- عرض PowerPoint للمراجعة: سؤال، ثم الإجابة والتغذية الراجعة بالنقر
 function buildReviewPptx(groups,meta){
   const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
@@ -3245,6 +3280,6 @@ calcTot(); fillGr();
     document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button[id]");if(b&&map[b.id])adawatTrack(tool,map[b.id])},true);
   };
 })();
-adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open", "pptx": "pptx"});</script><!--/TRACK-->
+adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open", "pptx": "pptx", "elink": "elink"});</script><!--/TRACK-->
 </body>
 </html>

@@ -916,7 +916,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     ["badges","خانات الدرجات بجانب الأسئلة","مربع لمجموع كل سؤال، ودائرة لدرجة كل فقرة (أ، ب، ج) تكتب فيها المصححة الدرجة"],
     ["answerKey","إضافة صفحة نموذج الإجابة","صفحة أخيرة للمعلمة فيها خانات إجابة كل فقرة"],
     ["autoSub","تحويل أرقام الصيغ الكيميائية إلى أرقام سفلية","مثال: تكتبين H2O فتظهر H₂O. يعمل مع الحروف اللاتينية فقط. أو استخدمي أزرار الرموز أعلى مربع الكتابة."],
-    ["cont","«تابعي الإجابة في الصفحة التالية» أسفل الصفحات","تظهر أسفل كل صفحة أسئلة ما عدا الأخيرة، حتى لا تنسى الطالبة قلب الورقة. تظهر عند فتح الملف في وورد."],
+    
     ["keepParts","عدم تقسيم الفقرة بين صفحتين","إذا لم تكفِ بقية الصفحة لفقرة كاملة تنتقل كلها للصفحة التالية. الفقرة الأطول من صفحة تنقسم."],
     ["answerSheet","ورقة إجابة للاختيار من متعدد وصح وخطأ","صفحة في آخر الاختبار فيها رقم كل فقرة وخانات (أ ب ج د) أو (صح خطأ)، تظلّل فيها الطالبة، فتصحّحين من ورقة واحدة"],
     ["modelB","إنشاء نموذج (ب)","ملف ثانٍ تتغيّر فيه مواقع فقرات الاختيار من متعدد وصح وخطأ، مع صفحة للمعلمة تبيّن رقم كل فقرة في النموذج (أ). يحتاج أسئلة مكتوبة."],
@@ -992,7 +992,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
   }
   var FILES=[];
   async function buildBlob(qset,extra){
-    var cfg=Object.assign({},info,opts,{questions:qset,logoData:opts.bw?await grayLogo():logoBytes()},extra||{});
+    var cfg=Object.assign({},info,opts,{cont:false,questions:qset,logoData:opts.bw?await grayLogo():logoBytes()},extra||{});
     cfg.badges=opts.badges?await makeBadges(cfg):null;
     return await window.docx.Packer.toBlob(K.buildExam(window.docx,cfg));
   }

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حسابي · أدوات المعلمة</title>
+<meta name="theme-color" content="#19234f">
+<style>
+@font-face{font-family:T;font-weight:400;font-display:swap;src:url(fonts/tajawal-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:T;font-weight:700;font-display:swap;src:url(fonts/tajawal-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:T;font-weight:800;font-display:swap;src:url(fonts/tajawal-arabic-800-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:T;font-weight:400;font-display:swap;src:url(fonts/tajawal-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:T;font-weight:700;font-display:swap;src:url(fonts/tajawal-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:T;font-weight:800;font-display:swap;src:url(fonts/tajawal-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--navy:#19234f;--teal:#14B8AA;--coral:#E8553F;--purple:#7B61FF;--amber:#E0A21B;--ink:#1F2340;--mut:#6B7191;--line:#E3E7F2}
+*{box-sizing:border-box}
+body{margin:0;font-family:T,Tahoma,sans-serif;background:linear-gradient(180deg,#F4F6FB,#EEF6F5);color:var(--ink);font-size:16px;line-height:1.7;min-height:100vh}
+button,input{font-family:inherit}
+header{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:20px clamp(16px,3.2vw,48px);background:linear-gradient(112deg,#19234f 0%,#293566 57%,#37547e 100%);border-bottom:4px solid #19b4a6;color:#fff}
+header .logo{flex:0 0 52px;width:52px;height:52px;border-radius:17px;background:linear-gradient(145deg,#8f7bff,#5b43d6);border:3px solid rgba(255,255,255,.26);display:grid;place-items:center;font-size:24px}
+header h1{margin:0;font-size:24px;font-weight:800}
+header .slogan{font-size:14px;color:#ffda78;font-weight:700}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 50px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 10px 26px rgba(25,35,79,.07);margin-bottom:14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.tabs button{border:2px solid var(--line);background:#F6F7FB;border-radius:14px;padding:10px;font-size:16px;font-weight:800;color:var(--mut);cursor:pointer}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+label.f{display:block;font-weight:700;font-size:14.5px;margin-bottom:10px}
+label.f input{display:block;width:100%;margin-top:4px;font-size:16px;padding:11px 12px;border:2px solid var(--line);border-radius:13px;background:#fff;color:var(--ink)}
+label.f input:focus{outline:none;border-color:var(--teal)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:13px;padding:11px 16px;font-size:16px;font-weight:800;cursor:pointer;color:#fff;background:var(--teal);text-decoration:none}
+.btn.full{width:100%}
+.btn.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.coral{background:var(--coral)}
+.btn.sm{padding:7px 12px;font-size:14px;border-radius:11px}
+.btn:disabled{opacity:.6;cursor:default}
+.lnk{border:0;background:none;color:#5b43d6;font-weight:700;cursor:pointer;padding:0;font-size:14.5px;text-decoration:underline}
+.msg{min-height:22px;font-weight:700;font-size:14.5px;margin-top:8px}
+.msg.err{color:#C2412D}.msg.ok{color:#0E8F84}
+.note{background:#FFF8E6;border:1.5px solid #F3D48A;border-radius:14px;padding:10px 12px;font-size:14.5px;line-height:1.8}
+.hi{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hi .av{width:50px;height:50px;border-radius:50%;background:linear-gradient(145deg,#29c7b7,#0c9e91);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800}
+.hi .nm{flex:1;min-width:0}
+.hi .nm b{display:block;font-size:19px}
+.hi .nm span{color:var(--mut);font-size:14px;direction:ltr;unicode-bidi:isolate}
+h2{margin:0 0 10px;font-size:19px}
+.t{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-inline-start:6px solid var(--c,#7B61FF);border-radius:16px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}
+.t .x{flex:1;min-width:200px}
+.t .x b{display:block;font-size:16px}
+.t .x span{display:block;color:var(--mut);font-size:13.5px}
+.t .bs{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--mut);text-align:center;padding:16px}
+.sec{color:var(--mut);font-weight:700;font-size:14px;margin:4px 0 10px}
+</style>
+</head>
+<body>
+<header><div class="logo">👤</div><div><h1>حسابي</h1><div class="slogan">اختباراتكِ الإلكترونية ونتائج طالباتكِ في مكان واحد، ومن أي جهاز</div></div></header>
+<div class="wrap" id="app"><div class="card empty">جارٍ التحميل…</div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const CFG={apiKey:"AIzaSyA8feIuu619z53rYQ4soTE15E0wD2x4k1k",authDomain:"chem-labs-3c9de.firebaseapp.com",projectId:"chem-labs-3c9de",storageBucket:"chem-labs-3c9de.firebasestorage.app",messagingSenderId:"396927110815",appId:"1:396927110815:web:e569138e0fca5e94b39caa"};
+const BASE='https://rawd-chem.github.io/adawat/ikhtibar.html';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const DT=t=>{const d=new Date(t);return AR(d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear());};
+let app,auth,db,USER=null,PROF=null;
+function fail(m){$('app').innerHTML='<div class="card empty">'+m+'</div>';}
+try{app=firebase.initializeApp(CFG,'acct'); auth=app.auth(); auth.languageCode='ar'; db=app.firestore();}
+catch(e){fail('تعذّر الاتصال. تأكدي من الإنترنت ثم حدّثي الصفحة.');}
+const ERR={'auth/email-already-in-use':'هذا البريد مسجّل من قبل. اختاري «دخول».','auth/invalid-email':'البريد غير صحيح.','auth/weak-password':'كلمة المرور قصيرة: ٦ أحرف أو أرقام على الأقل.','auth/user-not-found':'لا يوجد حساب بهذا البريد.','auth/wrong-password':'كلمة المرور غير صحيحة.','auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة.','auth/invalid-login-credentials':'البريد أو كلمة المرور غير صحيحة.','auth/too-many-requests':'محاولات كثيرة. انتظري قليلًا ثم أعيدي المحاولة.','auth/network-request-failed':'تعذّر الاتصال. تأكدي من الإنترنت.','auth/operation-not-allowed':'إنشاء الحسابات غير مفعّل بعد. أخبري صاحبة الأدوات.'};
+const em=e=>ERR[e&&e.code]||'حدث خطأ. أعيدي المحاولة.';
+
+function loginView(tab){
+  tab=tab||'in';
+  $('app').innerHTML=`<div class="card">
+   <div class="tabs"><button id="tIn" class="${tab==='in'?'on':''}">دخول</button><button id="tUp" class="${tab==='up'?'on':''}">حساب جديد</button></div>
+   ${tab==='up'?`<label class="f">الاسم الرباعي<input id="nm" autocomplete="name" placeholder="كما تريدينه أن يظهر"></label>`:''}
+   <label class="f">البريد الإلكتروني<input id="em" type="email" dir="ltr" autocomplete="email" placeholder="name@example.com"></label>
+   <label class="f">كلمة المرور<input id="pw" type="password" dir="ltr" autocomplete="${tab==='up'?'new-password':'current-password'}" placeholder="${tab==='up'?'٦ أحرف أو أرقام على الأقل':''}"></label>
+   ${tab==='up'?`<label class="f">تأكيد كلمة المرور<input id="pw2" type="password" dir="ltr" autocomplete="new-password"></label>`:''}
+   <button class="btn full" id="go">${tab==='up'?'أنشئي حسابي':'ادخلي'}</button>
+   ${tab==='in'?'<div style="text-align:center;margin-top:10px"><button class="lnk" id="fg">نسيتِ كلمة المرور؟</button></div>':''}
+   <div class="msg" id="ms"></div></div>
+   <div class="note">🔒 لا يرى درجات طالباتكِ أحد غيركِ. والأدوات تعمل كما هي لمن لا تريد حسابًا، فالحساب اختياري.</div>`;
+  $('tIn').onclick=()=>loginView('in'); $('tUp').onclick=()=>loginView('up');
+  const ms=(t,ok)=>{$('ms').textContent=t;$('ms').className='msg '+(ok?'ok':'err');};
+  $('app').querySelectorAll('input').forEach(i=>i.onkeydown=e=>{if(e.key==='Enter')$('go').click();});
+  $('go').onclick=async()=>{const b=$('go'); const e=$('em').value.trim(), p=$('pw').value;
+    if(tab==='up'){const n=$('nm').value.trim().replace(/\s+/g,' ');
+      if(n.split(' ').length<4) return ms('اكتبي الاسم الرباعي.');
+      if(p!==$('pw2').value) return ms('كلمتا المرور غير متطابقتين.');
+      b.disabled=true; b.textContent='جارٍ الإنشاء…';
+      try{const c=await auth.createUserWithEmailAndPassword(e,p); await c.user.updateProfile({displayName:n});
+        await db.collection('teachers').doc(c.user.uid).set({name:n,email:e,created:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+        PROF={name:n,email:e}; home(); }
+      catch(x){b.disabled=false; b.textContent='أنشئي حسابي'; ms(em(x));}
+    } else {b.disabled=true; b.textContent='جارٍ الدخول…';
+      try{await auth.signInWithEmailAndPassword(e,p);}catch(x){b.disabled=false; b.textContent='ادخلي'; ms(em(x));}}
+  };
+  if($('fg')) $('fg').onclick=async()=>{const e=$('em').value.trim(); if(!e) return ms('اكتبي بريدكِ أولًا، ثم اضغطي «نسيتِ كلمة المرور؟».');
+    try{await auth.sendPasswordResetEmail(e); ms('أرسلنا إلى بريدكِ رابطًا لتغيير كلمة المرور. افحصي البريد غير المرغوب فيه أيضًا.',true);}catch(x){ms(em(x));}};
+}
+
+/* اختبارات هذا الجهاز (من مساعد المراجعة ومساعد القوالب) تُضاف إلى الحساب تلقائيًا */
+function localTests(){try{return JSON.parse(localStorage.getItem('mrj_tests')||'[]').filter(t=>t&&t.id&&t.k);}catch(e){return [];}}
+async function syncLocal(uid){const L=localTests(); if(!L.length) return 0; const col=db.collection('teachers').doc(uid).collection('tests');
+  let have=new Set(); try{(await col.get()).forEach(d=>have.add(d.id));}catch(e){}
+  let n=0; for(const t of L){if(have.has(t.id)) continue; try{await col.doc(t.id).set({id:t.id,k:t.k,title:t.title||'اختبار',subj:t.subj||'',at:t.at||Date.now()}); n++;}catch(e){}}
+  return n;}
+
+async function home(){
+  const u=USER; const name=(PROF&&PROF.name)||u.displayName||'';
+  $('app').innerHTML=`<div class="card"><div class="hi"><div class="av">${esc((name||'م').trim()[0])}</div><div class="nm"><b>${esc(name||'معلمة')}</b><span>${esc(u.email)}</span></div><button class="btn ghost sm" id="out">خروج</button></div></div>
+   <div class="card"><h2>📊 اختباراتي الإلكترونية</h2><div class="sec" id="sy">جارٍ التحديث…</div><div id="ls"><div class="empty">جارٍ التحميل…</div></div></div>
+   <div class="note">💡 كل اختبار إلكتروني تنشئينه من مساعد المراجعة أو مساعد القوالب على أي جهاز، يُضاف هنا عندما تفتحين «حسابي» من الجهاز نفسه. ومن هنا تفتحين نتائجه من أي جهاز.</div>`;
+  $('out').onclick=()=>auth.signOut();
+  let n=0; try{n=await syncLocal(u.uid);}catch(e){}
+  $('sy').textContent=n?('أُضيف '+AR(n)+(n===1?' اختبار':n===2?' اختباران':' اختبارات')+' من هذا الجهاز ✓'):'';
+  let rows=[]; try{const s=await db.collection('teachers').doc(u.uid).collection('tests').get(); s.forEach(d=>rows.push(d.data()));}
+  catch(e){$('ls').innerHTML='<div class="empty" style="color:#C2412D">تعذّر تحميل اختباراتكِ. تأكدي من الإنترنت ثم حدّثي الصفحة.</div>'; return;}
+  rows=rows.filter(r=>!r.hid).sort((a,b)=>(b.at||0)-(a.at||0));
+  if(!rows.length){$('ls').innerHTML='<div class="empty">لا توجد اختبارات بعد. أنشئي اختبارًا إلكترونيًا من مساعد المراجعة أو مساعد القوالب، ثم افتحي هذه الصفحة.</div>'; return;}
+  const C=['#7B61FF','#14B8AA','#E8553F','#E0A21B','#2D9CDB'];
+  $('ls').innerHTML=rows.map((r,i)=>`<div class="t" style="--c:${C[i%5]}"><div class="x"><b>${esc(r.title)}</b><span>${esc(r.subj)}${r.at?' · '+DT(r.at):''}</span></div>
+    <div class="bs"><a class="btn sm" href="${BASE}?t=${encodeURIComponent(r.id)}&k=${encodeURIComponent(r.k)}" target="_blank" rel="noopener">📊 النتائج</a><button class="btn ghost sm" data-cp="${esc(BASE+'?t='+r.id)}">🔗 رابط الطالبات</button><button class="btn ghost sm" data-hd="${esc(r.id)}" title="إخفاء من القائمة">✕</button></div></div>`).join('');
+  $('ls').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{const t=b.dataset.cp; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='✓ نُسخ';setTimeout(()=>b.textContent='🔗 رابط الطالبات',1500);}).catch(()=>prompt('انسخي الرابط:',t));});
+  $('ls').querySelectorAll('[data-hd]').forEach(b=>b.onclick=async()=>{if(!confirm('إخفاء هذا الاختبار من قائمتكِ؟ (الاختبار ونتائجه لا تُحذف)'))return; try{await db.collection('teachers').doc(u.uid).collection('tests').doc(b.dataset.hd).set({hid:true},{merge:true}); b.closest('.t').remove();}catch(e){alert('تعذّر الإخفاء');}});
+}
+
+if(auth) auth.onAuthStateChanged(async u=>{USER=u; if(!u){PROF=null; loginView(); return;}
+  if(!PROF){try{const d=await db.collection('teachers').doc(u.uid).get(); PROF=d.exists?d.data():null;}catch(e){}}
+  home();});
+</script>
+</body>
+</html>

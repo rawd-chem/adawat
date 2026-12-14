@@ -137,33 +137,38 @@ header.th>div:not(.logo){min-width:0;flex:1 1 220px}
 .adw-ft .adw-lk a{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #D5DFEF;border-radius:999px;padding:5px 14px;color:#123D66;font-weight:700;text-decoration:none;font-size:13.5px}
 .adw-ft .adw-lk a.adw-ml{direction:ltr}.adw-ft .adw-lk a:hover{border-color:#123D66}
 @media print{.adw-ft{display:none!important}}</style>
-<style id="adw-nav-css">.adw-bar{width:100%;align-self:stretch;box-sizing:border-box;text-align:right;position:relative;z-index:60;background:#fff;border-bottom:1px solid #E1E7F2;box-shadow:0 2px 10px rgba(18,61,102,.06);font-family:inherit}
-.adw-bar .in{max-width:1100px;margin:0 auto;padding:8px 12px;display:flex;align-items:center;gap:8px;direction:rtl}
-.adw-bar .adw-sw{display:inline-flex;align-items:center;gap:7px;background:#123D66;color:#fff;border:0;border-radius:999px;padding:8px 14px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer;white-space:nowrap}
-.adw-bar .adw-sw i{font-style:normal;font-size:11px;transition:transform .2s}.adw-bar.op .adw-sw i{transform:rotate(180deg)}
-.adw-bar .sp{flex:1}
-.adw-bar .adw-q{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#123D66;background:#F2F5FB;border:1.5px solid #DCE4F1;border-radius:999px;padding:7px 11px;font-weight:700;font-size:13.5px;white-space:nowrap}
-.adw-bar .adw-q:hover{background:#E6EDF8}
-.adw-bar .adw-q.doc{background:#FFF1D6;border-color:#F5C25C;color:#6B4300}
-.adw-menu{display:none;position:absolute;top:100%;right:0;left:0;max-width:1100px;margin:0 auto;padding:0 12px}
-.adw-bar.op .adw-menu{display:block}
-.adw-menu .bx{background:#fff;border:1px solid #DCE4F1;border-radius:18px;box-shadow:0 18px 40px rgba(18,61,102,.22);padding:8px;max-width:420px;margin-top:6px}
-.adw-menu .bx p{margin:6px 10px 8px;font-size:13px;color:#5B6B85;font-weight:700}
+<style id="adw-nav-css">header .adw-hb{flex:0 0 100%!important;width:100%!important;max-width:none!important;order:99;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 0;padding:12px 0 0;border-top:1px solid rgba(255,255,255,.16);position:relative;z-index:2;direction:rtl;text-align:right}
+header .adw-hb a,header .adw-hb button{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;font:inherit;font-weight:700;font-size:14px;line-height:1.3;text-decoration:none;cursor:pointer;white-space:nowrap;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.3);color:#fff;position:static!important}
+header .adw-hb a:hover{background:rgba(255,255,255,.18)}
+header .adw-hb .adw-sw{background:#fff;border-color:#fff;color:#123D66;font-weight:800}
+header .adw-hb .adw-sw i{font-style:normal;font-size:11px;transition:transform .2s}header .adw-hb .adw-sw.op i{transform:rotate(180deg)}
+header .adw-hb .sp{flex:1 1 0;min-width:0}
+header .adw-hb a.doc{background:#FFB92E;border-color:#FFB92E;color:#19234f;font-weight:800}
+@media (max-width:520px){header .adw-hb{display:grid;grid-template-columns:1.75fr 1fr 1fr 1fr;gap:5px}header .adw-hb .sp{display:none!important}header .adw-hb a,header .adw-hb button,header .adw-hb button.adw-sw{justify-content:center;padding:8px 4px;font-size:12.5px;gap:4px;min-width:0}}
+header .adw-hb button.adw-sw{position:static!important;width:auto!important;height:auto!important;top:auto!important;left:auto!important;border-radius:999px!important;font-size:14px}header .adw-hb .sp{position:static!important;background:none!important;padding:0!important;border:0!important}
+.adw-menu{display:none;position:absolute;z-index:999;width:min(400px,calc(100vw - 16px));background:#fff;border:1px solid #DCE4F1;border-radius:18px;box-shadow:0 18px 40px rgba(18,61,102,.25);padding:8px;direction:rtl;text-align:right;box-sizing:border-box}
+.adw-menu.op{display:block}
+.adw-menu p{margin:6px 10px 8px;font-size:13px;color:#5B6B85;font-weight:700}
 .adw-menu a,.adw-menu .cur{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px;text-decoration:none;color:#13284A}
 .adw-menu a:hover{background:#F2F5FB}
 .adw-menu b.n{flex:none;width:36px;height:36px;border-radius:12px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
 .adw-menu .t{flex:1;min-width:0}.adw-menu .t strong{display:block;font-size:15.5px;font-weight:800}.adw-menu .t small{display:block;font-size:12.5px;color:#5B6B85;margin-top:2px}
-.adw-menu .cur{background:color-mix(in srgb,var(--c) 10%,#fff);border:1.5px solid var(--c)}
+.adw-menu .cur{background:#F6F4FF;border:1.5px solid var(--c)}
 .adw-menu .here{flex:none;font-size:11.5px;font-weight:800;color:var(--c);background:#fff;border:1.5px solid var(--c);border-radius:999px;padding:2px 8px}
-@media (max-width:420px){.adw-bar .in{gap:6px;padding:7px 8px}.adw-bar .adw-sw{padding:8px 11px;font-size:13.5px}.adw-bar .adw-q{padding:7px 9px;font-size:12.5px}}
-body.big .adw-bar{display:none}@media print{.adw-bar{display:none!important}}</style></head>
+.tabstrip{background:#fff;border-bottom:1px solid #E1E7F2;box-shadow:0 4px 14px rgba(18,61,102,.07)}
+.tabstrip nav{max-width:1100px;margin:0 auto!important;padding:10px 14px!important;display:flex!important;flex-wrap:wrap;gap:8px!important;width:auto!important;box-sizing:border-box}
+.tabstrip nav button{background:#F2F5FB!important;border:1.5px solid #DCE4F1!important;color:#123D66!important;box-shadow:none!important;transform:none!important}
+.tabstrip nav button.on{background:var(--amber)!important;border-color:var(--amber)!important;color:#202a58!important}
+@media (max-width:600px){.tabstrip nav{display:grid!important;grid-template-columns:1fr 1fr}.tabstrip nav button:last-child:nth-child(odd){grid-column:1/-1}}
+body.big .adw-hb,body.big .tabstrip{display:none}@media print{.adw-hb,.adw-menu,.tabstrip{display:none!important}}</style></head>
 <body>
-<div class="adw-bar" id="adwBar" role="navigation"><div class="in"><button class="adw-sw" id="adwSw" type="button" aria-expanded="false">🧰 المساعدات <i>▼</i></button><span class="sp"></span><a class="adw-q" href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 الشرح</a><a class="adw-q" href="https://rawd-chem.github.io/adawat/hisabi.html" target="_blank" rel="noopener">👤 حسابي</a><a class="adw-q doc" href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي</a></div><div class="adw-menu"><div class="bx"><p>اختاري المساعد الذي تحتاجينه:</p><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener" style="--c:#0B7A70"><b class="n">١</b><span class="t"><strong>مساعد الاسترجاع</strong><small>أنشطة استرجاع لبداية الحصة</small></span></a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener" style="--c:#C4412B"><b class="n">٢</b><span class="t"><strong>مساعد الخطط</strong><small>خطط علاجية وإثرائية جاهزة</small></span></a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener" style="--c:#6A3FB5"><b class="n">٣</b><span class="t"><strong>مساعد المراجعة</strong><small>مراجعة واختبار تجريبي قبل النهائي</small></span></a><div class="cur" style="--c:#1F6FB2"><b class="n">٤</b><span class="t"><strong>مساعد قوالب الاختبارات</strong><small>اختبار Word بترويسة المدرسة</small></span><span class="here">أنتِ هنا</span></div></div></div></div><script>(()=>{const b=document.getElementById("adwBar"),s=document.getElementById("adwSw");s.onclick=e=>{e.stopPropagation();const o=b.classList.toggle("op");s.setAttribute("aria-expanded",o);};document.addEventListener("click",e=>{if(!b.contains(e.target))b.classList.remove("op");});document.addEventListener("keydown",e=>{if(e.key==="Escape")b.classList.remove("op");});})();</script>
 <header class="th">
   <div class="logo">📝</div>
   <div><h1>مساعد قوالب الاختبارات</h1><div class="slogan">اختاري أنواع الأسئلة وأعدادها، ثم نزّلي ملف وورد جاهزًا، أو حوّليه إلى اختبار إلكتروني</div></div>
 
+<div class="adw-hb"><button class="adw-sw" id="adwSw" type="button" aria-expanded="false">🧰 المساعدات <i>▼</i></button><span class="sp"></span><a href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 الشرح</a><a href="https://rawd-chem.github.io/adawat/hisabi.html" target="_blank" rel="noopener">👤 حسابي</a><a class="doc" href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي</a></div>
 </header>
+<div class="adw-menu" id="adwMenu"><p>اختاري المساعد الذي تحتاجينه:</p><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener" style="--c:#0B7A70"><b class="n">١</b><span class="t"><strong>مساعد الاسترجاع</strong><small>أنشطة استرجاع لبداية الحصة</small></span></a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener" style="--c:#C4412B"><b class="n">٢</b><span class="t"><strong>مساعد الخطط</strong><small>خطط علاجية وإثرائية جاهزة</small></span></a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener" style="--c:#6A3FB5"><b class="n">٣</b><span class="t"><strong>مساعد المراجعة</strong><small>مراجعة واختبار تجريبي قبل النهائي</small></span></a><div class="cur" style="--c:#1F6FB2"><b class="n">٤</b><span class="t"><strong>مساعد قوالب الاختبارات</strong><small>اختبار Word بترويسة المدرسة</small></span><span class="here">أنتِ هنا</span></div></div><script>(()=>{const s=document.getElementById("adwSw"),m=document.getElementById("adwMenu");document.body.appendChild(m);const place=()=>{const r=s.getBoundingClientRect();m.style.top=(r.bottom+scrollY+8)+"px";const w=m.offsetWidth;let x=r.right+scrollX-w;x=Math.max(8,Math.min(x,document.documentElement.clientWidth-w-8));m.style.left=x+"px";};const set=o=>{m.classList.toggle("op",o);s.classList.toggle("op",o);s.setAttribute("aria-expanded",o);if(o)place();};s.onclick=e=>{e.stopPropagation();set(!m.classList.contains("op"));};document.addEventListener("click",e=>{if(!m.contains(e.target)&&e.target!==s)set(false);});document.addEventListener("keydown",e=>{if(e.key==="Escape")set(false);});addEventListener("resize",()=>{if(m.classList.contains("op"))place();});})();</script>
 
 <div class="wrap">
   <section class="card">

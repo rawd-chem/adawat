@@ -2639,7 +2639,7 @@ $('kind').onclick=e=>{const b=e.target.closest('button');if(!b)return;KIND=b.dat
 function parseQ(q){const p=String(q).split(/\s+#\s+/);let stem=p[0].trim();const opts=p.slice(1).map(s=>s.trim()).filter(Boolean);
   const tf=/^صح أم خطأ\s*[:：]/.test(stem); if(tf) stem=stem.replace(/^صح أم خطأ\s*[:：]\s*/,'');
   const blank=/(\.{4,}|…{2,}|_{3,})/.test(stem); stem=stem.replace(/^أكملي الفراغ\s*[:：]\s*/,'');
-  if(isLat(stem)) stem=stem.replace(/\(ص\s*([\d٠-٩]+)\)/g,'(p. $1)');
+  if(isLat(stem)) stem=stem.replace(/\(ص\s*([\d٠-٩]+)\)/g,'(p. $1)').replace(/^علّ?لي\s*[:：]\s*(?=Why\b)/i,'').replace(/^علّ?لي\s*[:：]\s*/,'Explain why: ').replace(/^أكملي\s*[:：]\s*/,'Complete: ');
   return {stem,opts,tf,blank};}
 const ansFix=(a,L)=>L?String(a).replace(/^صح\s*$/,'True').replace(/^خطأ\s*[،,]?\s*والصواب\s*[:：]\s*/,'False. Correct: ').replace(/^خطأ\s*$/,'False'):a;
 const TX=t=>isLat(t)?`<span dir="ltr" style="unicode-bidi:isolate">${esc(t)}</span>`:T(t);

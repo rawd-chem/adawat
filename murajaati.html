@@ -110,6 +110,7 @@ header .sub{color:#ffda78;font-weight:700;font-size:13.5px;line-height:1.5}
 #nm button{width:100%;border:0;border-radius:14px;padding:12px;font-size:18px;font-weight:800;background:var(--teal);color:#fff}
 .err{background:#fff;border-radius:20px;padding:22px;margin-top:20px;text-align:center;font-size:17px}
 .edit{border:0;background:none;color:#ffda78;font-family:inherit;font-size:13px;text-decoration:underline;padding:0}
+body.isen .qt,body.isen .opts,body.isen .ans,body.isen .q .chips~*{unicode-bidi:plaintext}body.isen .qt,body.isen .opts{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
@@ -123,7 +124,13 @@ function normM(t){return String(t).replace(/\^\(?([+\-]?\d+)\)?/g,(m,g)=>[...g].
 const UNSUP={'⁻':'-','⁺':'+','⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9'};
 function supH(h){return h.replace(/[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>'<sup style="direction:ltr;unicode-bidi:isolate;font-size:.68em;line-height:0">'+[...m].map(c=>UNSUP[c]).join('')+'</sup>');}
 function bidiP(h){return h.replace(/([A-Za-z0-9\[][A-Za-z0-9+\-−→×.,⁺⁻⁰-⁹¹²³₀-₉\[\]\/ ]*[A-Za-z0-9⁺⁻⁰-⁹¹²³₀-₉\]])/g,'<span style="display:inline-block;direction:ltr;unicode-bidi:isolate">$1</span>');}
-const T=s=>supH(bidiP(esc(normM(s))));
+const ISEN=()=>{try{return !!(P&&/الإنجليزية/.test(P.s||''));}catch(e){return false;}};
+function enX(s){if(!ISEN()||s==null)return s; return String(s)
+  .replace(/^\s*(?:صح|صواب)\s*(?:أم|أو|ام|او)\s*خطأ\s*[:：؟?\-–]?\s*/,'True or False: ')
+  .replace(/^\s*علّ?لي\s*[:：]\s*/,'Explain why: ').replace(/^\s*(?:أكملي|أكمل)\s*[:：]\s*/,'Complete: ')
+  .replace(/^\s*خطأ\s*[،,]?\s*والصواب\s*(?:هو)?\s*[:：]?\s*/,'False. Correct: ')
+  .replace(/^\s*(?:صح|صواب|صحيح)\s*[.!]?\s*$/,'True').replace(/^\s*(?:خطأ|خاطئ|خطا)\s*[.!]?\s*$/,'False');}
+const T=s=>supH(bidiP(esc(normM(enX(s)))));
 const PGRE=/\s*[(（]\s*ص\s*[\d٠-٩]+(?:\s*[-–،,]\s*[\d٠-٩]+)?\s*[)）]/g;
 const noPg=s=>String(s).replace(PGRE,'').trim();
 const pgOf=s=>{const m=String(s).match(/[(（]\s*ص\s*([\d٠-٩]+)/);return m?m[1]:'';};
@@ -136,7 +143,7 @@ function parseQ(q){q=String(q||''); let tf=false;
   const stem=parts[0]||''; const opts=parts.length>=3?parts.slice(1).map(o=>o.replace(/^[أبجده]\s*[)\-.]\s*/,'')):[];
   const blank=/(\.{4,}|…{2,}|_{3,}|ـ{4,})/.test(stem);
   return {stem,opts,tf,type:opts.length?'mcq':tf?'tf':blank?'blank':'short'};}
-const LET=['أ','ب','ج','د','هـ','و'];
+const LET0=['أ','ب','ج','د','هـ','و'], LETE=['a','b','c','d','e','f']; const LET=new Proxy([],{get:(t,k)=>(ISEN()?LETE:LET0)[k]});
 const WD=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const TD=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
 const DM=s=>{const [y,m,d]=s.split('-');return AR(+d+'/'+(+m));};
@@ -157,7 +164,7 @@ async function init(){
   if(!raw){fail('😊 افتحي رابط المراجعة الذي أرسلته لكِ معلمتكِ.');return;}
   try{P=JSON.parse(b64d(raw));}catch(e){fail('الرابط غير مكتمل. اطلبي من معلمتكِ إرساله مرة أخرى، وانسخيه كاملًا.');return;}
   SKEY='mrt_'+qh(raw); S=load()||{name:'',done:[],st:{},first:{}}; S.dd=S.dd||{};
-  $('hsub').textContent=P.s||'';
+  $('hsub').textContent=P.s||''; document.body.classList.toggle('isen',ISEN());
   let bank;
   try{const r=await fetch('banks_r/'+encodeURIComponent(P.k)+'.json',{cache:'force-cache'}); if(!r.ok) throw 0; bank=await r.json();}
   catch(e){fail('تعذّر تحميل الأسئلة. تأكدي من الإنترنت، ثم حدّثي الصفحة.');return;}
@@ -222,9 +229,9 @@ function showQ(){
   let h=`<div class="top"><button class="back" id="bk">→ رجوع</button><div class="ttl">اليوم ${AR(d.i+1)} · السؤال ${AR(i+1)} من ${AR(qs.length)}</div></div>
   <div class="qbar" style="--c:${a}"><i style="width:${Math.round(i/qs.length*100)}%"></i></div>
   <div class="q" style="--c:${a};--tn:${tn}"><div class="chips"><span class="chip">${esc(P.L[q.li])}</span><span class="chip lv">${esc(LV[q.lv]||q.lv)}</span><span class="chip lv">رقم ${AR(q.n)} في الورقة</span></div>
-  <div class="qt">${P2.tf?'<span style="color:'+a+'">صح أم خطأ؟</span> ':''}${stemH(P2.stem)}</div>`;
+  <div class="qt">${P2.tf?'<span style="color:'+a+'">'+(ISEN()?'True or False?':'صح أم خطأ؟')+'</span> ':''}${stemH(P2.stem)}</div>`;
   if(P2.type==='mcq') h+='<div class="opts">'+P2.opts.map((o,k)=>`<button class="opt" data-k="${k}"><b>${LET[k]}</b><span>${T(o)}</span></button>`).join('')+'</div><div class="tip">اختاري الإجابة من ذاكرتكِ.</div>';
-  else if(P2.type==='tf') h+='<div class="opts tf2"><button class="opt" data-k="t"><b>✓</b><span>صح</span></button><button class="opt" data-k="f"><b>✗</b><span>خطأ</span></button></div><div class="tip">اختاري: صح أم خطأ؟</div>';
+  else if(P2.type==='tf') h+='<div class="opts tf2"><button class="opt" data-k="t"><b>✓</b><span>'+(ISEN()?'True':'صح')+'</span></button><button class="opt" data-k="f"><b>✗</b><span>'+(ISEN()?'False':'خطأ')+'</span></button></div><div class="tip">اختاري: صح أم خطأ؟</div>';
   else h+='<div class="tip">فكّري في الإجابة، أو اكتبيها في ورقة، ثم اضغطي الزر.</div><button class="reveal" id="rv">👀 أظهري الإجابة</button>';
   h+='<div id="out"></div></div>';
   $('app').innerHTML=h; $('bk').onclick=home;
@@ -302,9 +309,9 @@ function exam(){
   XS.forEach(([t,rows],si)=>{const [a,tn]=[['#14B8AA','#E9F8F6'],['#FF6B57','#FFF0EC'],['#7B61FF','#F1EEFF'],['#E0A21B','#FFF6E0'],['#2D9CDB','#EAF5FC']][si%5];
     h+=`<div class="sec" style="color:${a}">السؤال ${ORD[si]}: ${XT[t]}</div>`;
     rows.forEach((r,i)=>{const id=t+'-'+i, P2=parseQ(noPg(r.q)), v=XA.ans[id];
-      let body=`<div class="qt" style="font-size:17.5px"><span style="color:${a};font-weight:800">${AR(i+1)}.</span> ${stemH(String(P2.stem).replace(/^\s*(أكملي|أكمل|املئي|املأ)[^:：]*[:：]\s*/,''))}${t==='sh'&&P.X.m>1?' <span style="color:#6B7191;font-size:13px">('+AR(P.X.m)+' درجات)</span>':''}</div>`;
+      let body=`<div class="qt" style="font-size:17.5px"><span style="color:${a};font-weight:800">${AR(i+1)}.</span> ${stemH(String(P2.stem).replace(/^\s*(أكملي|أكمل|املئي|املأ|Complete)[^:：]*[:：]\s*/,''))}${t==='sh'&&P.X.m>1?' <span style="color:#6B7191;font-size:13px">('+AR(P.X.m)+' درجات)</span>':''}</div>`;
       if(t==='mcq') body+='<div class="opts">'+P2.opts.map((o,k)=>`<button class="opt xo${v===String(k)?' sel':''}" data-id="${id}" data-v="${k}"><b>${LET[k]}</b><span>${T(o)}</span></button>`).join('')+'</div>';
-      else if(t==='tf') body+=`<div class="opts tf2"><button class="opt xo${v==='t'?' sel':''}" data-id="${id}" data-v="t"><b>✓</b><span>صح</span></button><button class="opt xo${v==='f'?' sel':''}" data-id="${id}" data-v="f"><b>✗</b><span>خطأ</span></button></div>`;
+      else if(t==='tf') body+=`<div class="opts tf2"><button class="opt xo${v==='t'?' sel':''}" data-id="${id}" data-v="t"><b>✓</b><span>${ISEN()?'True':'صح'}</span></button><button class="opt xo${v==='f'?' sel':''}" data-id="${id}" data-v="f"><b>✗</b><span>${ISEN()?'False':'خطأ'}</span></button></div>`;
       else if(t==='mt') body+=`<select class="xs" data-id="${id}"><option value="">اختاري ما يناسبها…</option>${mtB().map(b=>`<option value="${esc(b).replace(/"/g,'&quot;')}"${v===b?' selected':''}>${esc(normM(b))}</option>`).join('')}</select>`;
       else body+=`<textarea class="xt" data-id="${id}" rows="${t==='sh'?3:1}" placeholder="اكتبي إجابتكِ هنا">${esc(v||'')}</textarea>`;
       h+=`<div class="q" style="--c:${a};--tn:${tn};margin-bottom:10px;padding:12px 14px">${body}</div>`;});});
@@ -327,7 +334,7 @@ function xres(){
   <div class="sum" style="--c:#C2412D"><div class="big">${AR(auto)} <span style="font-size:24px">من</span> ${AR(tot)}</div>${pend?'<div style="color:#C2412D;font-weight:800">بقي '+(pend===1?'سؤال واحد تصحّحينه':pend===2?'سؤالان تصحّحينهما':AR(pend)+' أسئلة تصحّحينها')+' بنفسكِ، ثم تكتمل درجتكِ</div><button class="back" id="xgo" style="margin-top:8px">انتقلي إليها ↓</button>':'<h2 style="margin:6px 0">'+(auto>=tot*.85?'ممتاز! أنتِ جاهزة 🌟':auto>=tot*.6?'جيد، راجعي أخطاءكِ 💪':'راجعي الدروس التي أخطأتِ فيها 🌱')+'</h2>'}</div>
   <div class="sec">التصحيح</div>`;
   items.forEach(o=>{const P2=parseQ(noPg(o.r.q)); const pg=pgOf(o.r.q)||pgOf(o.r.a);
-    let your=o.v; if(o.t==='mcq'&&o.v!=='') your=P2.opts[+o.v]; if(o.t==='tf'&&o.v) your=o.v==='t'?'صح':'خطأ';
+    let your=o.v; if(o.t==='mcq'&&o.v!=='') your=P2.opts[+o.v]; if(o.t==='tf'&&o.v) your=o.v==='t'?(ISEN()?'True':'صح'):(ISEN()?'False':'خطأ');
     const col=o.st===1?'#16A34A':o.st===0?'#E5484D':'#E0A21B';
     h+=`<div class="q" style="--c:${col};margin-bottom:10px;padding:12px 14px"><div class="qt" style="font-size:16px"><span style="color:${col};font-weight:800">${o.st===1?'✓':o.st===0?'✗':'؟'} ${ORD[o.si]} · ${AR(o.i+1)}</span> ${stemH(P2.stem)}</div>
     <div style="font-size:15px;margin-top:6px"><span style="color:#6B7191">إجابتكِ:</span> ${your?T(your):'<span style="color:#E5484D">لم تجيبي</span>'}</div>

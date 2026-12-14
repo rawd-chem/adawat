@@ -322,7 +322,7 @@ var ExamKit = (function () {
     var s = String(x), out = "", last = 0, m;
     LTRSPAN.lastIndex = 0;
     while ((m = LTRSPAN.exec(s))) {
-      if (!/[A-Za-z]/.test(m[0])) continue;
+      if (!/[A-Za-z\u2070-\u2079\u00B9\u00B2\u00B3]/.test(m[0])) continue;
       out += arDigits(s.slice(last, m.index)) + "\u202A" + m[0] + "\u202C";
       last = m.index + m[0].length;
     }

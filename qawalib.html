@@ -76,7 +76,7 @@ input:focus,select:focus{outline:3px solid #C9E5B6;border-color:var(--g2)}
 .warn{background:#FFF4D6;border:1.5px solid #F0C75E;border-radius:12px;padding:10px 12px;margin:8px 0 12px;font-size:14px;line-height:1.7;color:#5B4300}
 .lnk{border:0;background:none;color:#7A5A00;text-decoration:underline;font:inherit;font-weight:700;cursor:pointer;padding:0 0 0 6px}
 .filebtn{display:block;text-align:center;padding:13px;border:2px dashed var(--g2);border-radius:13px;color:var(--g);font-weight:800;cursor:pointer;background:#FBFDF9}
-.gk{border:1.5px solid #BFD8B0;background:#FBFDF9;border-radius:12px;padding:12px;margin:0 0 12px}.gkhow{margin:6px 0}.gkhow summary{font-weight:800;color:var(--g);cursor:pointer}.gkhow ol{margin:6px 0;padding-right:20px;line-height:1.9;font-size:14px}.gkhow a{color:var(--g);font-weight:800}.gkrow{display:flex;gap:8px;margin-top:8px}.gkrow input{flex:1;padding:10px 12px;border:1.5px solid #BFD8B0;border-radius:10px;font:inherit}
+.gk{border:1.5px solid #BFD8B0;background:#FBFDF9;border-radius:12px;padding:12px;margin:0 0 12px}.gkhow{margin:6px 0}.gkhow summary{font-weight:800;color:var(--g);cursor:pointer}.gkhow ol{margin:6px 0;padding-right:20px;line-height:1.9;font-size:14px}.gkhow a{color:var(--g);font-weight:800}.gkrow{display:flex;gap:8px;margin-top:8px}.gkrow input{min-width:0;flex:1 1 auto}.gkrow button{flex:0 0 auto}.gkrow input{flex:1;padding:10px 12px;border:1.5px solid #BFD8B0;border-radius:10px;font:inherit}
 .gmodal{position:fixed;inset:0;background:rgba(20,30,15,.6);z-index:9999;display:flex;align-items:center;justify-content:center;padding:12px}.gmodal[hidden]{display:none}
 .gbox{background:#fff;border-radius:22px;max-width:420px;width:100%;max-height:96vh;overflow:auto;padding:16px 16px 14px;position:relative}
 .gbox h3{margin:0 0 6px;text-align:center;color:var(--g);font-size:20px;font-weight:800}
@@ -160,7 +160,7 @@ header .adw-hb button.adw-sw{position:static!important;width:auto!important;heig
 .tabstrip nav button{background:#F2F5FB!important;border:1.5px solid #DCE4F1!important;color:#123D66!important;box-shadow:none!important;transform:none!important}
 .tabstrip nav button.on{background:var(--amber)!important;border-color:var(--amber)!important;color:#202a58!important}
 @media (max-width:600px){.tabstrip nav{display:grid!important;grid-template-columns:1fr 1fr}.tabstrip nav button:last-child:nth-child(odd){grid-column:1/-1}}
-body.big .adw-hb,body.big .tabstrip{display:none}@media print{.adw-hb,.adw-menu,.tabstrip{display:none!important}}</style></head>
+html,body{overflow-x:clip;max-width:100%}header .adw-hb a,header .adw-hb button{overflow:hidden;text-overflow:ellipsis}body.big .adw-hb,body.big .tabstrip{display:none}@media print{.adw-hb,.adw-menu,.tabstrip{display:none!important}}</style></head>
 <body>
 <header class="th">
   <div class="logo">📝</div>

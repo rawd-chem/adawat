@@ -3038,7 +3038,7 @@ let built=false;
 function resetOut(){built=false; $('pptx').disabled=true; if($('elink')) $('elink').disabled=true; $('pdf').disabled=true; $('print').disabled=true; $('word').disabled=true; $('etest').disabled=true;}
 function scalePreview(){const w=Math.min($('preview').clientWidth||794,794); const s=w/794; document.querySelectorAll('#preview .pgw').forEach(p=>{p.style.width=794*s+'px'; p.style.height=1123*s+'px'; p.firstChild.style.transform=`scale(${s})`;});}
 window.addEventListener('resize',scalePreview);
-async function ensureR(k){const D=DATA[k]; if(!D) return false; if(D.r) return true; try{const r=await fetch('banks_r/'+k+'.json?v=20261215b',{cache:'force-cache'}); if(!r.ok) throw 0; D.r=await r.json(); return true;}catch(e){alertBox('تعذّر تحميل أسئلة المادة. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return false;}}
+async function ensureR(k){const D=DATA[k]; if(!D) return false; if(D.r) return true; try{const r=await fetch('banks_r/'+k+'.json?v=20261215c',{cache:'force-cache'}); if(!r.ok) throw 0; D.r=await r.json(); return true;}catch(e){alertBox('تعذّر تحميل أسئلة المادة. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return false;}}
 async function gen(){
   if(KEY&&DATA[KEY]&&!DATA[KEY].r){const _b=$('gen'),_t=_b.textContent;_b.disabled=true;_b.textContent='جارٍ تحميل الأسئلة…';const ok=await ensureR(KEY);_b.disabled=false;_b.textContent=_t;if(!ok)return;}
   if(!KEY){alertBox('اختاري المادة أولًا');return;} if(!SEL.size){alertBox('اختاري درسًا واحدًا على الأقل');return;}

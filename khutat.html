@@ -2826,7 +2826,7 @@ function groups(){const G=[];['rem','enr'].forEach(k=>{if(!M[k])return;G.push(bl
 function preview(){if(!M)return;const w=$('pvin');w.innerHTML='';paginate(groups(),w);fit();}
 function fit(){const W=$('pv').clientWidth;const s=Math.min(1,W/794);const w=$('pvin');w.style.transform=`scale(${s})`;w.style.width='794px';$('pv').style.height=(w.scrollHeight*s)+'px';}
 addEventListener('resize',()=>{if(M)fit();});
-async function ensureR(k){const D=DATA[k]; if(!D) return false; if(D.r) return true; try{const r=await fetch('banks_r/'+k+'.json?v=20261215',{cache:'force-cache'}); if(!r.ok) throw 0; D.r=await r.json(); return true;}catch(e){alertBox('تعذّر تحميل أسئلة المادة. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return false;}}
+async function ensureR(k){const D=DATA[k]; if(!D) return false; if(D.r) return true; try{const r=await fetch('banks_r/'+k+'.json?v=20261215b',{cache:'force-cache'}); if(!r.ok) throw 0; D.r=await r.json(); return true;}catch(e){alertBox('تعذّر تحميل أسئلة المادة. تأكدي من الإنترنت ثم أعيدي المحاولة.'); return false;}}
 $('gen').onclick=async()=>{const _b=$('gen'),_t=_b.textContent; if(!DATA[$('subj').value]||!DATA[$('subj').value].r){_b.disabled=true;_b.textContent='جارٍ تحميل الأسئلة…'; const ok=await ensureR($('subj').value); _b.disabled=false;_b.textContent=_t; if(!ok) return;} const m=build();if(!m)return;M=m;try{window.__countPlan&&window.__countPlan();}catch(e){}$('edRem').innerHTML='';$('edEnr').innerHTML='';
   if(M.rem)edFor('rem','#FF6B57');if(M.enr)edFor('enr','#7B61FF');
   $('edit').classList.remove('hide');$('pvCard').classList.remove('hide');

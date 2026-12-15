@@ -166,7 +166,7 @@ async function init(){
   SKEY='mrt_'+qh(raw); S=load()||{name:'',done:[],st:{},first:{}}; S.dd=S.dd||{};
   $('hsub').textContent=P.s||''; document.body.classList.toggle('isen',ISEN());
   let bank;
-  try{const r=await fetch('banks_r/'+encodeURIComponent(P.k)+'.json?v=20261215',{cache:'force-cache'}); if(!r.ok) throw 0; bank=await r.json();}
+  try{const r=await fetch('banks_r/'+encodeURIComponent(P.k)+'.json?v=20261215b',{cache:'force-cache'}); if(!r.ok) throw 0; bank=await r.json();}
   catch(e){fail('تعذّر تحميل الأسئلة. تأكدي من الإنترنت، ثم حدّثي الصفحة.');return;}
   // resolve questions in sheet order (same numbering as the printed sheet)
   let n=0; P.Q.forEach((arr,li)=>arr.forEach(([ri,hh])=>{let row=bank[ri]; if(!row||qh(row[1])!==hh) row=bank.find(r=>qh(r[1])===hh); if(!row) return; n++; Q.push({n,li,q:row[1],a:row[2],lv:row[3]});}));

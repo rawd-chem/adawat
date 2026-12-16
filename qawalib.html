@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="jins.js?v=1" charset="utf-8"></script>
+<script src="jins.js?v=2" charset="utf-8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مساعد قوالب الاختبارات</title>
@@ -447,7 +447,7 @@ var ExamKit = (function () {
       /* جدول الدرجات */
       var cw = [1150, 1050, 1350, 1250, 1000, 1250, 1000, 1250, 1000];
       var sumW = cw.reduce(function (a, b) { return a + b; }, 0);
-      var heads = ["رقم السؤال", "الدرجة رقماً", "الدرجة كتابةً", "المصححة", "التوقيع", "المراجعة", "التوقيع", "المدققة", "التوقيع"];
+      var heads = ["رقم السؤال", "الدرجة رقماً", "الدرجة كتابةً", "المصححة", "التوقيع", (window.ADW_JINS==="m"?"المراجع":"المراجعة"), "التوقيع", "المدققة", "التوقيع"];
       var trs = [new D.TableRow({ tableHeader: true, children: heads.map(function (t, i) { return cell([T(t, { bold: true, size: 18, center: true, after: 0, line: 240 })], { w: cw[i], borders: allLine, fill: GREEN_L, mt: 50, mb: 50 }); }) })];
       secs.forEach(function (s, i) {
         var cs = [cell([T(ORD[i], { bold: true, size: 24, center: true, after: 0 }), T("(من " + fmt(qTotal(s)) + ")", { size: 18, color: "595959", center: true, after: 0 })], { w: cw[0], borders: allLine })];

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<script src="jins.js?v=2" charset="utf-8"></script>
+<script src="jins.js?v=3" charset="utf-8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>مساعد المراجعة النهائية</title>
@@ -298,6 +298,7 @@ body.isen #preview .cq,body.isen #preview .ca{direction:ltr;text-align:left}body
       <button class="btn" id="pptx" disabled style="background:#C2412D">عرض مراجعة PowerPoint 📊</button>
       <button class="btn" id="etest" disabled style="background:#7C5CFA">اختبار إلكتروني 📱</button>
       <button class="btn" id="elink" disabled style="background:#0E8F84">مراجعة إلكترونية للطالبات 🔗</button>
+      <button class="btn" id="comp" style="background:#141B3D">مسابقة بين المجموعات 🏆</button>
       <span id="status"></span>
     </div>
     <div id="etlist" class="noprint"></div>
@@ -3128,6 +3129,66 @@ function elModal(){
 }
 
 $('elink').onclick=elModal;
+// ---- مسابقة المراجعة بين المجموعات (عرض على البروجكتر، يعمل دون إنترنت)
+function compQs(n){
+  const NRM=s=>String(s).replace(/<[^>]+>/g,'').replace(/[\s.:،,؛]+/g,' ').replace(/[إأآا]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[ًٌٍَُِّْ]/g,'').trim().toLowerCase();
+  const all=[...SEL].sort((a,b)=>a-b).flatMap(rowsOf);
+  const ok=r=>{const t=parseQ(r.q).type; if(t==='mcq'||t==='tf'||t==='blank') return true; return noPg(r.a).length<=90;};
+  const good=all.filter(ok), rest=all.filter(r=>!ok(r));
+  const used=new Set(); const want={'سهل':Math.round(n*.4),'متوسط':Math.round(n*.4)}; want['متقدم']=n-want['سهل']-want['متوسط'];
+  let out=[]; ['سهل','متوسط','متقدم'].forEach(L=>{out=out.concat(spread(good.filter(r=>r.lv===L),want[L],used));});
+  if(out.length<n) out=out.concat(spread(good,n-out.length,used));
+  if(out.length<n) out=out.concat(spread(rest,n-out.length,used));
+  const PTS={'سهل':10,'متوسط':20,'متقدم':30};
+  return shuffle(out).slice(0,n).map(r=>{const P=parseQ(noPg(r.q)); const a=noPg(r.a); let o=[],c=-1,x=false;
+    if(P.type==='mcq'){o=P.opts.map(z=>T(noPg(z))); c=P.opts.findIndex(z=>NRM(noPg(z))===NRM(a)); if(c<0) c=P.opts.findIndex(z=>NRM(a).startsWith(NRM(noPg(z)))&&NRM(z).length>0);}
+    else if(P.tf){o=[T('صح'),T('خطأ')]; c=/^\s*(صح|صواب|صحيح)/.test(a)?0:/^\s*خط/.test(a)?1:-1; x=c===1&&a.replace(/^\s*خطأ\s*[،,.:-]?\s*/,'').length>0;}
+    const stem=P.tf?'صح أم خطأ: '+P.stem:P.stem;
+    return {h:stemH(stem),o,c,x,a:T(a),lv:r.lv,p:PTS[r.lv]||10,ls:esc(r.lesson),len:stem.length};});
+}
+function compModal(){
+  if(!KEY){alertBox('اختاري المادة أولًا');return;} if(!SEL.size){alertBox('اختاري درسًا واحدًا على الأقل');return;}
+  if(!window.ADW_COMP){alertBox('تعذّر تحميل المسابقة. تأكدي من الإنترنت ثم أعيدي المحاولة.');return;}
+  const C=ADW_COMP, R=DATA[KEY], pr=LS.get('comp',{});
+  const w=document.createElement('div'); w.id='etm';
+  const ng=pr.n||4, names=pr.names||C.NAMES;
+  w.innerHTML=`<div class="etc"><button class="etx" id="cpX">✕</button><h3>🏆 مسابقة المراجعة بين المجموعات</h3>
+  <p class="etp">لوحة أسئلة تعرضينها على البروجكتر: تختار كل مجموعة رقمًا، ويظهر السؤال مع مؤقت، وتُحسب النقاط تلقائيًا. الأسئلة من الدروس التي اخترتِها.</p>
+  <div class="etg" style="grid-template-columns:1fr 1fr 1fr"><label class="f" style="margin:0;display:flex;flex-direction:column;gap:4px">عدد المجموعات<select id="cpN">${[2,3,4,5,6].map(k=>`<option ${k===ng?'selected':''}>${k}</option>`).join('')}</select></label>
+  <label class="f" style="margin:0;display:flex;flex-direction:column;gap:4px">عدد الأسئلة<select id="cpQ">${[12,16,20,24,30].map(k=>`<option ${k===(pr.q||20)?'selected':''}>${k}</option>`).join('')}</select></label>
+  <label class="f" style="margin:0;display:flex;flex-direction:column;gap:4px">وقت السؤال<select id="cpT">${[[0,'بدون مؤقت'],[20,'٢٠ ثانية'],[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(([v,t])=>`<option value="${v}" ${v===(pr.t??30)?'selected':''}>${t}</option>`).join('')}</select></label></div>
+  <div class="etmode"><label><input type="radio" name="cpM" value="turn" ${pr.mode!=='fast'?'checked':''}> 🔁 بالدور</label><label><input type="radio" name="cpM" value="fast" ${pr.mode==='fast'?'checked':''}> ⚡ الأسرع تجيب</label></div>
+  <p class="etp" id="cpTip"></p>
+  <label class="f">أسماء المجموعات</label><div id="cpNames" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"></div>
+  <div class="etl"><button class="btn teal" id="cpGo">▶ ابدئي المسابقة الآن</button><button class="btn amber" id="cpDl">⬇ نزّلي ملف المسابقة</button>
+  <p class="etp" style="margin:0">الملف يعمل دون إنترنت: افتحيه في متصفح جهاز العرض. تُحفظ النقاط فيه أولًا بأول، فلو أُغلق تكملين من حيث توقفتِ.</p></div></div>`;
+  document.body.appendChild(w);
+  const tip=()=>{$('cpTip').textContent=document.querySelector('input[name=cpM]:checked').value==='turn'?'تختار كل مجموعة رقمًا في دورها، وإن أخطأت تنتقل الفرصة لبقية المجموعات.':'تُعرض الأسئلة للجميع، وتأخذ النقاط أول مجموعة تجيب صحيحًا.';};
+  const drawN=()=>{const n=+$('cpN').value, old=[...document.querySelectorAll('#cpNames input')].map(i=>i.value);
+    $('cpNames').innerHTML=Array.from({length:n},(_,k)=>`<input type="text" maxlength="18" value="${esc(old[k]||names[k]||C.NAMES[k]).replace(/"/g,'&quot;')}" style="border:3px solid ${C.COLORS[k][0]};border-radius:12px;padding:8px 10px;font:inherit;font-weight:800">`).join('');};
+  drawN(); tip(); $('cpN').onchange=drawN; document.querySelectorAll('input[name=cpM]').forEach(r=>r.onchange=tip);
+  $('cpX').onclick=()=>w.remove(); w.onclick=e=>{if(e.target===w) w.remove();};
+  const make=async()=>{
+    if(!DATA[KEY].r){const ok=await ensureR(KEY); if(!ok) return null;}
+    const nm=[...document.querySelectorAll('#cpNames input')].map((i,k)=>i.value.trim()||C.NAMES[k]);
+    const cfg={n:nm.length,names:nm,q:+$('cpQ').value,t:+$('cpT').value,mode:document.querySelector('input[name=cpM]:checked').value};
+    LS.set('comp',cfg);
+    const qs=compQs(cfg.q); if(qs.length<4){alertBox('الأسئلة في الدروس المختارة قليلة، اختاري دروسًا أكثر'); return null;}
+    const gi=shuffle(qs.map((_,i)=>i)).slice(0,qs.length>=16?2:1);
+    const L=[...SEL]; const s=+$('sm').value;
+    const D={id:etRand(8),title:'مسابقة المراجعة',subj:R.s,en:ISEN(),
+      sub:R.s+' · '+R.g+(s?(s===1?' · الفصل الدراسي الأول':' · الفصل الدراسي الثاني'):''),
+      info:(L.length===1?'من درس: '+R.l[L[0]]:'من '+DRS(L.length))+' · '+AWORD(qs.length)+(cfg.t?' · '+cfg.t+' ثانية لكل سؤال':''),
+      groups:nm.map((n,k)=>({n:esc(n),c:C.COLORS[k][0]})),qs,time:cfg.t,mode:cfg.mode,gold:gi};
+    if(qs.length<cfg.q) alertBox('المتوفر في الدروس المختارة '+AWORD(qs.length));
+    return new Blob([C.build(D)],{type:'text/html;charset=utf-8'});};
+  $('cpGo').onclick=async()=>{const win=window.open('','_blank'); const b=await make(); if(!b){if(win) win.close(); return;}
+    const u=URL.createObjectURL(b); if(win){win.location.href=u;} else {await saveFile(compName(),b);}};
+  $('cpDl').onclick=async()=>{const b=await make(); if(b) await saveFile(compName(),b);};
+}
+function compName(){const R=DATA[KEY]; return ('مسابقة-'+R.s+'-'+R.g).replace(/[\\/:*?"<>|\s]+/g,'-')+'.html';}
+$('comp').onclick=compModal;
+
 
 // ---- عرض PowerPoint للمراجعة: سؤال، ثم الإجابة والتغذية الراجعة بالنقر
 function buildReviewPptx(groups,meta){
@@ -3329,6 +3390,7 @@ calcTot(); fillGr();
     document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button[id]");if(b&&map[b.id])adawatTrack(tool,map[b.id])},true);
   };
 })();
-adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open", "pptx": "pptx", "elink": "elink"});</script><!--/TRACK-->
+adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open", "pptx": "pptx", "elink": "elink", "comp": "comp"});</script><!--/TRACK-->
+<script src="musabaqa.js?v=3" charset="utf-8"></script>
 </body>
 </html>

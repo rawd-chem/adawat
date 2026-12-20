@@ -45,6 +45,7 @@ main{max-width:1000px;margin:18px auto;padding:0 14px 40px}
   <div class="box"><h2>الإجمالي</h2><div class="tiles" id="tiles"><div class="msg">جارٍ التحميل…</div></div></div>
   <div class="box"><h2>آخر ١٤ يومًا</h2><div class="bars" id="bars"></div></div>
   <div class="box"><h2>تفاصيل كل أداة</h2><div class="tools" id="tools"></div></div>
+  <div class="box"><h2>⭐ تقييمات المعلمات</h2><div id="rates"><div class="msg">جارٍ التحميل…</div></div></div>
   <div class="box"><h2>🚩 بلاغات الأسئلة</h2>
     <div class="tabs"><button class="btn g" data-f="new">الجديدة</button><button class="btn g" data-f="all">الكل</button><button class="btn" id="cpy">انسخي البلاغات الجديدة</button></div>
     <div id="reps"><div class="msg">جارٍ التحميل…</div></div>
@@ -86,10 +87,19 @@ async function load(){
   }catch(e){$('tiles').innerHTML='<div class="msg">تعذّر تحميل الإحصاءات. تأكدي من الإنترنت.</div>';}
   loadReps();
 }
-let REPS=[],FIL='new';
+let REPS=[],RATES=[],FIL='new';
+const STARS=n=>'<span style="color:#F5B301;letter-spacing:1px">'+'★'.repeat(n)+'</span><span style="color:#DDD6C8">'+'★'.repeat(5-n)+'</span>';
+function drawRates(){
+  if(!RATES.length){$('rates').innerHTML='<div class="msg">لا توجد تقييمات بعد.</div>';return;}
+  const by={}; RATES.forEach(r=>{(by[r.tool]=by[r.tool]||[]).push(+r.q||0);});
+  const all=RATES.map(r=>+r.q||0), av=a=>(a.reduce((x,y)=>x+y,0)/a.length);
+  const card=(name,c,a)=>`<div class="tile" style="--c:${c}"><b>${av(a).toLocaleString('ar-SA',{maximumFractionDigits:1})} ★</b><span>${name} · ${N(a.length)} تقييم</span></div>`;
+  let h='<div class="tiles">'+card('كل المساعدات','#1b2552',all)+Object.keys(by).map(t=>card((TOOLS[t]||[t])[0],(TOOLS[t]||['','#888'])[1],by[t])).join('')+'</div>';
+  h+=RATES.map(r=>`<div class="rep"><div class="h">${STARS(+r.q||0)}<span>${esc((TOOLS[r.tool]||[r.subject])[0])}</span>${r.lesson?`<span>· ${esc(r.lesson)}</span>`:''}<span>· ${r.at?new Date(r.at).toLocaleDateString('ar-SA'):''}</span></div>${r.note?`<div class="n">📝 ${esc(r.note)}</div>`:''}</div>`).join('');
+  $('rates').innerHTML=h;}
 async function loadReps(){
-  try{REPS=(await list('adawat_reports')).map(d=>Object.assign({_n:d.name},flds(d))).sort((a,b)=>String(b.at).localeCompare(String(a.at)));drawReps();}
-  catch(e){$('reps').innerHTML='<div class="msg">تعذّر تحميل البلاغات.</div>';}
+  try{const ALL=(await list('adawat_reports')).map(d=>Object.assign({_n:d.name},flds(d))).sort((a,b)=>String(b.at).localeCompare(String(a.at)));REPS=ALL.filter(r=>r.key!=='rating');RATES=ALL.filter(r=>r.key==='rating');drawReps();drawRates();}
+  catch(e){$('reps').innerHTML='<div class="msg">تعذّر تحميل البلاغات.</div>';$('rates').innerHTML='<div class="msg">تعذّر تحميل التقييمات.</div>';}
 }
 function drawReps(){
   const R=REPS.filter(r=>FIL==='all'||r.status!=='done');

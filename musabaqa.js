@@ -235,7 +235,7 @@ function GAME(){
     var ord=G.map(function(g,i){return {g:g,s:S.score[i]};}).sort(function(a,b){return b.s-a.s;});
     var rank=[],r=0;ord.forEach(function(o,k){if(k===0||o.s<ord[k-1].s) r++; rank.push(r);});
     var top=ord.filter(function(o,k){return rank[k]===1;});
-    $('rH').textContent=top.length>1?'🏆 تعادل في الصدارة!':'🏆 الفائزة: مجموعة '+top[0].g.n;
+    $('rH').textContent=top.length>1?'🏆 تعادل في الصدارة!':'🏆 الفائزة: '+(/^المجموعة/.test(top[0].g.n)?'':'مجموعة ')+top[0].g.n;
     var med=['🥇','🥈','🥉'], hts=['34vh','25vh','18vh'], order=[1,0,2];
     var ph=''; order.forEach(function(k){var o=ord[k]; if(!o) return; var rk=rank[k];
       ph+='<div class="pd"><span class="nm">'+o.g.n+'</span><div class="bl" style="height:'+hts[Math.min(rk,3)-1]+';background:'+o.g.c+';animation-delay:'+(k*0.25)+'s"><span class="md">'+(med[rk-1]||'')+'</span><span class="ps">'+AR(o.s)+'</span></div></div>';});

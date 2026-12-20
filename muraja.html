@@ -3151,7 +3151,7 @@ function compModal(){
   if(!window.ADW_COMP){alertBox('تعذّر تحميل المسابقة. تأكدي من الإنترنت ثم أعيدي المحاولة.');return;}
   const C=ADW_COMP, R=DATA[KEY], pr=LS.get('comp',{});
   const w=document.createElement('div'); w.id='etm';
-  const ng=pr.n||4, names=pr.names||C.NAMES;
+  const ng=pr.n||4, names=pr.custom||[]; const GN=k=>'المجموعة '+'١٢٣٤٥٦'[k];
   w.innerHTML=`<div class="etc"><button class="etx" id="cpX">✕</button><h3>🏆 مسابقة المراجعة بين المجموعات</h3>
   <p class="etp">لوحة أسئلة تعرضينها على البروجكتر: تختار كل مجموعة رقمًا، ويظهر السؤال مع مؤقت، وتُحسب النقاط تلقائيًا. الأسئلة من الدروس التي اخترتِها.</p>
   <div class="etg" style="grid-template-columns:1fr 1fr 1fr"><label class="f" style="margin:0;display:flex;flex-direction:column;gap:4px">عدد المجموعات<select id="cpN">${[2,3,4,5,6].map(k=>`<option ${k===ng?'selected':''}>${k}</option>`).join('')}</select></label>
@@ -3159,19 +3159,19 @@ function compModal(){
   <label class="f" style="margin:0;display:flex;flex-direction:column;gap:4px">وقت السؤال<select id="cpT">${[[0,'بدون مؤقت'],[20,'٢٠ ثانية'],[30,'٣٠ ثانية'],[45,'٤٥ ثانية'],[60,'دقيقة']].map(([v,t])=>`<option value="${v}" ${v===(pr.t??30)?'selected':''}>${t}</option>`).join('')}</select></label></div>
   <div class="etmode"><label><input type="radio" name="cpM" value="turn" ${pr.mode!=='fast'?'checked':''}> 🔁 بالدور</label><label><input type="radio" name="cpM" value="fast" ${pr.mode==='fast'?'checked':''}> ⚡ الأسرع تجيب</label></div>
   <p class="etp" id="cpTip"></p>
-  <label class="f">أسماء المجموعات</label><div id="cpNames" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"></div>
+  <label class="f">أسماء المجموعات <span style="font-weight:700;color:var(--muted)">(اختياري: اتركيها فارغة فتُرقَّم تلقائيًا)</span></label><div id="cpNames" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"></div>
   <div class="etl"><button class="btn teal" id="cpGo">▶ ابدئي المسابقة الآن</button><button class="btn amber" id="cpDl">⬇ نزّلي ملف المسابقة</button>
   <p class="etp" style="margin:0">الملف يعمل دون إنترنت: افتحيه في متصفح جهاز العرض. تُحفظ النقاط فيه أولًا بأول، فلو أُغلق تكملين من حيث توقفتِ.</p></div></div>`;
   document.body.appendChild(w);
   const tip=()=>{$('cpTip').textContent=document.querySelector('input[name=cpM]:checked').value==='turn'?'تختار كل مجموعة رقمًا في دورها، وإن أخطأت تنتقل الفرصة لبقية المجموعات.':'تُعرض الأسئلة للجميع، وتأخذ النقاط أول مجموعة تجيب صحيحًا.';};
   const drawN=()=>{const n=+$('cpN').value, old=[...document.querySelectorAll('#cpNames input')].map(i=>i.value);
-    $('cpNames').innerHTML=Array.from({length:n},(_,k)=>`<input type="text" maxlength="18" value="${esc(old[k]||names[k]||C.NAMES[k]).replace(/"/g,'&quot;')}" style="border:3px solid ${C.COLORS[k][0]};border-radius:12px;padding:8px 10px;font:inherit;font-weight:800">`).join('');};
+    $('cpNames').innerHTML=Array.from({length:n},(_,k)=>`<input type="text" maxlength="18" value="${esc(old[k]??names[k]??'').replace(/"/g,'&quot;')}" placeholder="${GN(k)}" style="border:3px solid ${C.COLORS[k][0]};border-radius:12px;padding:8px 10px;font:inherit;font-weight:800">`).join('');};
   drawN(); tip(); $('cpN').onchange=drawN; document.querySelectorAll('input[name=cpM]').forEach(r=>r.onchange=tip);
   $('cpX').onclick=()=>w.remove(); w.onclick=e=>{if(e.target===w) w.remove();};
   const make=async()=>{
     if(!DATA[KEY].r){const ok=await ensureR(KEY); if(!ok) return null;}
-    const nm=[...document.querySelectorAll('#cpNames input')].map((i,k)=>i.value.trim()||C.NAMES[k]);
-    const cfg={n:nm.length,names:nm,q:+$('cpQ').value,t:+$('cpT').value,mode:document.querySelector('input[name=cpM]:checked').value};
+    const raw=[...document.querySelectorAll('#cpNames input')].map(i=>i.value.trim()); const nm=raw.map((v,k)=>v||GN(k));
+    const cfg={n:nm.length,custom:raw,q:+$('cpQ').value,t:+$('cpT').value,mode:document.querySelector('input[name=cpM]:checked').value};
     LS.set('comp',cfg);
     const qs=compQs(cfg.q); if(qs.length<4){alertBox('الأسئلة في الدروس المختارة قليلة، اختاري دروسًا أكثر'); return null;}
     const gi=shuffle(qs.map((_,i)=>i)).slice(0,qs.length>=16?2:1);
@@ -3391,6 +3391,6 @@ calcTot(); fillGr();
   };
 })();
 adawatAutoTrack("review",{"gen": "review", "word": "word", "pdf": "export", "print": "export", "etest": "etest_open", "pptx": "pptx", "elink": "elink", "comp": "comp"});</script><!--/TRACK-->
-<script src="musabaqa.js?v=3" charset="utf-8"></script>
+<script src="musabaqa.js?v=4" charset="utf-8"></script>
 </body>
 </html>

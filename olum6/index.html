@@ -107,6 +107,12 @@ const GAMES=[{k:"quiz",e:"❓",n:"سؤال وجواب",d:"اختبري نفسك�
 const $=id=>document.getElementById(id), app=$('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+function lastSeen(p){let L='';const add=x=>{if(x&&x>L)L=x;};
+  if(p.at) add(new Date(+p.at+3*3600e3).toISOString().slice(0,10));
+  (p.days||[]).forEach(add); Object.values(p.studied||{}).forEach(v=>add(String(v)));
+  if(!L) return '—'; const d=Math.round((new Date(today())-new Date(L))/864e5);
+  const [y,m,dd]=L.split('-'); const w=d===0?'اليوم':d===1?'أمس':'قبل '+AR(d)+' يوم';
+  return AR(+dd)+'/'+AR(+m)+' <span style="color:#888;font-size:11px">('+w+')</span>';}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>e.style.display='none',2400);}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const LS={get(k,d){try{const v=localStorage.getItem('n6_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('n6_'+k,JSON.stringify(v));}catch(e){}},del(k){try{localStorage.removeItem('n6_'+k)}catch(e){}}};
@@ -306,7 +312,7 @@ async function admin(){try{localStorage.setItem('adawat_me','1')}catch(e){}hdr('
   $('rg').onclick=async()=>{const b=$('rg'); if(!b.dataset.sure){b.dataset.sure=1;b.textContent='اضغطي مرة أخرى للتأكيد';return;} try{for(let i=0;i<GROUPS.length;i++) await db.collection('olum6_groups').doc('g'+i).set({name:GROUPS[i],total:0}); b.textContent='✓ تم التصفير';}catch(e){toast('تعذّر');}};
   try{const q=await db.collection('olum6_players').get(); const M={}; q.docs.forEach(d=>M[d.id]=d.data());
     const cell=(p,l)=>{const gs=GAMES.filter(g=>l[g.k]); const v=gs.map(g=>(p.best||{})[l.id+'_'+g.k]||0); const played=v.filter(Boolean).length; if(!played) return '<td>–</td>'; const avg=Math.round(v.reduce((a,b)=>a+b,0)/gs.length); const c=avg>=80?'#d8f5ec':avg>=50?'#fff2cc':'#fde0e7'; return `<td><div class="hm" style="background:${c}">${AR(avg)}٪</div></td>`;};
-    $('tb').innerHTML=`<table><tr><th>الطالبة</th><th>النقاط</th><th>أيام</th>${LES.map(l=>`<th title="${esc(l.title)}">${AR(l.unit)}/${AR(l.id.split("-")[1])}</th>`).join('')}</tr>${ROSTER.map((n,i)=>{const p=M['s'+i]||{};return `<tr><td class="nm">${esc(n.split(' ')[0])}</td><td>${AR(p.total||0)}</td><td>${AR((p.days||[]).length)}</td>${LES.map(l=>cell(p,l)).join('')}</tr>`;}).join('')}</table>`;}
+    $('tb').innerHTML=`<table><tr><th>الطالبة</th><th>النقاط</th><th>أيام</th><th>آخر دخول</th>${LES.map(l=>`<th title="${esc(l.title)}">${AR(l.unit)}/${AR(l.id.split("-")[1])}</th>`).join('')}</tr>${ROSTER.map((n,i)=>{const p=M['s'+i]||{};return `<tr><td class="nm">${esc(n.split(' ')[0])}</td><td>${AR(p.total||0)}</td><td>${AR((p.days||[]).length)}</td><td style="white-space:nowrap">${lastSeen(p)}</td>${LES.map(l=>cell(p,l)).join('')}</tr>`;}).join('')}</table>`;}
   catch(e){$('tb').textContent='تعذّر التحميل.';}}
 
 /* ---------- boot ---------- */

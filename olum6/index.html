@@ -111,7 +111,7 @@ function lastSeen(p){let L='';const add=x=>{if(x&&x>L)L=x;};
   if(p.at) add(new Date(+p.at+3*3600e3).toISOString().slice(0,10));
   (p.days||[]).forEach(add); Object.values(p.studied||{}).forEach(v=>add(String(v)));
   if(!L) return '—'; const d=Math.round((new Date(today())-new Date(L))/864e5);
-  const [y,m,dd]=L.split('-'); const w=d===0?'اليوم':d===1?'أمس':'قبل '+AR(d)+' يوم';
+  const [y,m,dd]=L.split('-'); const w=d===0?'اليوم':d===1?'أمس':d===2?'قبل يومين':d<=10?'قبل '+AR(d)+' أيام':'قبل '+AR(d)+' يومًا';
   return AR(+dd)+'/'+AR(+m)+' <span style="color:#888;font-size:11px">('+w+')</span>';}
 function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.i);toast.i=setTimeout(()=>e.style.display='none',2400);}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}

@@ -131,7 +131,7 @@ function track(ev){try{window.adawatTrack&&adawatTrack('olum6',ev)}catch(e){}}
 async function loadCfg(){try{const d=await db.collection('olum6_cfg').doc('main').get(); if(d.exists&&Array.isArray(d.data().open)) OPEN=d.data().open;}catch(e){} if(!OPEN) OPEN=LES.filter(l=>!DATES[l.id]||DATES[l.id]<=today()).map(l=>l.id); const ix=LES.findIndex(l=>l.id===OPEN_TO); if(ix>=0) LES.slice(0,ix+1).forEach(l=>{if(!OPEN.includes(l.id)) OPEN.push(l.id);});}
 const isOpen=id=>OPEN.includes(id);
 function totalOf(p){const b=p.best||{};return Object.values(b).reduce((a,x)=>a+(+x||0),0)+5*((p.days||[]).length);}
-const MAXDAY=2; const isT=()=>WHO&&WHO.id&&WHO.id[0]==='t';
+const MAXDAY=Infinity; /* بلا حدّ يومي: تذاكر الطالبة ما شاءت من الدروس المفتوحة */ const isT=()=>WHO&&WHO.id&&WHO.id[0]==='t';
 async function saveScore(key,score){
   if(!WHO) return {gain:0};
   if(WHO.t==='g'){const ref=db.collection('olum6_groups').doc(WHO.id);
@@ -202,12 +202,12 @@ async function home(){
   else{try{const d=await db.collection('olum6_groups').doc(WHO.id).get(); pts=d.exists?(d.data().total||0):0; best=(d.exists&&d.data().best)||{}; LS.set('gbest_'+WHO.id,best);}catch(e){}}
   const av=isT()?'👩‍🏫':WHO.t==='s'?avOf(WHO.id):'👭';
   let h=`<div class="card me"><div class="av">${av}</div><div><b style="font-size:18px">${esc(WHO.t==='s'?WHO.name.split(' ')[0]:WHO.name)}</b><div class="msg" style="font-size:13px">${WHO.t==='s'?'نقاطكِ = نتيجتكِ في أول محاولة لكل تحدٍّ + ٥ لكل يوم':'نقاط المجموعة من أول محاولة لكل تحدٍّ'}</div></div><div class="pts"><b>${AR(pts)}</b><span>نقطة</span></div></div>
-  <div class="card way"><b style="font-size:16px">🧭 طريقتي في كل درس</b><div class="steps"><span><i>١</i>📖 كتابي الذكي</span><em>←</em><span><i>٢</i>🎮 التحديات</span></div><div class="msg" style="font-size:13px;margin-top:6px">🎯 أول محاولة في كل تحدٍّ هي المحسوبة، والباقي تدريب${WHO.t==='s'?`<br>📅 دروس اليوم: <b>${AR(todayList().length)} من ${AR(MAXDAY)}</b>`:''}</div></div>
+  <div class="card way"><b style="font-size:16px">🧭 طريقتي في كل درس</b><div class="steps"><span><i>١</i>📖 كتابي الذكي</span><em>←</em><span><i>٢</i>🎮 التحديات</span></div><div class="msg" style="font-size:13px;margin-top:6px">🎯 أول محاولة في كل تحدٍّ هي المحسوبة، والباقي تدريب</div></div>
   <div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(135deg,#fff4fa,#f3efff)" id="spd"><div style="font-size:36px">⏱️</div><div><b style="font-size:17px">تحدّي الدقيقة</b><div class="msg" style="font-size:13px">أسئلة مخلوطة من كل الدروس المفتوحة · أجيبي أكبر عدد في ٦٠ ثانية${best.speed!=null?' · نتيجتكِ المحسوبة: '+AR(best.speed):''}</div></div><div style="margin-inline-start:auto;font-size:22px">◀</div></div>`;
   let cu='';
   LES.forEach(l=>{if(l.unit!==cu){cu=l.unit;h+=`<div class="unit">الوحدة ${AR(cu)}: ${UNITS[cu]||''}</div>`;}
     const op=isOpen(l.id); const gs=GAMES.filter(g=>l[g.k]); const stars=gs.filter(g=>(best[l.id+'_'+g.k]||0)>=80).length; const tl=WHO.t==='s'&&todayList().includes(l.id);
-    h+=`<div class="les${op?'':' lock'}" data-l="${l.id}"><div class="n">${AR(l.id.split("-")[1])}</div><div><div class="t">${esc(l.title)}</div><div class="st">${op?('★'.repeat(stars)+'☆'.repeat(gs.length-stars))+(tl?' <span class="tday">من دروس اليوم</span>':''):'🔒 لم يُفتح بعد'}</div></div><div class="go">${op?'◀':''}</div></div>`;});
+    h+=`<div class="les${op?'':' lock'}" data-l="${l.id}"><div class="n">${AR(l.id.split("-")[1])}</div><div><div class="t">${esc(l.title)}</div><div class="st">${op?('★'.repeat(stars)+'☆'.repeat(gs.length-stars)):'🔒 لم يُفتح بعد'}</div></div><div class="go">${op?'◀':''}</div></div>`;});
   app.innerHTML=h;
   $('spd').onclick=()=>speed();
   app.querySelectorAll('.les:not(.lock)').forEach(e=>e.onclick=()=>enterLesson(e.dataset.l));
@@ -301,7 +301,7 @@ async function admin(){try{localStorage.setItem('adawat_me','1')}catch(e){}hdr('
   <div class="card"><b>الدروس المفتوحة للطالبات</b><div class="chk" id="ck" style="margin-top:8px"></div><button class="btn tl w" id="sv" style="margin-top:10px">احفظي</button></div>
   <div class="card"><b>إدارة</b><p class="msg" style="font-size:13px;margin:4px 0 8px">إذا نسيت طالبة رقمها السري، امسحيه فتختار رقمًا جديدًا عند الدخول (نقاطها تبقى).</p><div class="names" id="rs"></div><button class="btn gh w" id="rg" style="margin-top:10px">تصفير نقاط المجموعات</button>
   <p class="msg" style="font-size:13px;margin:14px 0 8px">🗑️ مسح كل بيانات طالبة (نقاطها ونتائجها ورقمها السري)، فتبدأ من جديد:</p><div class="names" id="del"></div></div>
-  <div class="card" style="background:linear-gradient(135deg,#f3efff,#eafaf6)"><b>👩‍🏫 حسابي التجريبي</b><p class="msg" style="font-size:13px;margin:4px 0 8px">حساب طالبة خفي لكِ وحدكِ: لا يظهر في قائمة الأسماء ولا في لوحة الشرف ولا في جدول التقدّم، وليس عليه حدّ الدرسين.</p><button class="btn w" id="tgo">ادخلي كطالبة</button><button class="btn gh w" id="tdel" style="margin-top:8px">امسحي بيانات حسابي التجريبي</button></div>`;
+  <div class="card" style="background:linear-gradient(135deg,#f3efff,#eafaf6)"><b>👩‍🏫 حسابي التجريبي</b><p class="msg" style="font-size:13px;margin:4px 0 8px">حساب طالبة خفي لكِ وحدكِ: لا يظهر في قائمة الأسماء ولا في لوحة الشرف ولا في جدول التقدّم.</p><button class="btn w" id="tgo">ادخلي كطالبة</button><button class="btn gh w" id="tdel" style="margin-top:8px">امسحي بيانات حسابي التجريبي</button></div>`;
   await loadCfg();
   $('ck').innerHTML=LES.map(l=>`<label><input type="checkbox" value="${l.id}"${isOpen(l.id)?' checked':''}>${esc(l.title)}</label>`).join('');
   $('sv').onclick=async()=>{const o=[...$('ck').querySelectorAll('input:checked')].map(x=>x.value); try{await db.collection('olum6_cfg').doc('main').set({open:o},{merge:true}); OPEN=o; toast('تم الحفظ');}catch(e){toast('تعذّر الحفظ');}};

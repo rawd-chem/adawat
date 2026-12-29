@@ -321,7 +321,7 @@ async function admin(){try{localStorage.setItem('adawat_me','1')}catch(e){}hdr('
 (async()=>{
   if(!db){app.innerHTML='<div class="card msg">تعذّر التحميل، تأكدي من الإنترنت ثم حدّثي الصفحة.</div>';return;}
   await loadCfg(); track('open');
-  if(P.get('z')){const zc=String(P.get('z')).replace(/[^A-Za-z0-9]/g,'').slice(0,12).toLowerCase(); const g=GUESTS[await sha(zc)]; if(g){WHO={t:'s',id:g.id,name:g.name}; LS.set('who',WHO); try{await db.collection('olum6_players').doc(g.id).set({name:g.name},{merge:true});}catch(e){} history.replaceState(null,'',location.pathname); return home();} app.innerHTML='<div class="card msg">الرابط غير صحيح.</div>'; return;}
+  if(P.get('z')){const zc=String(P.get('z')).replace(/[^A-Za-z0-9]/g,'').slice(0,12).toLowerCase(); const g=GUESTS[await sha(zc)]; if(g){WHO={t:'s',id:g.id,name:g.name}; LS.set('who',WHO); try{db.collection('olum6_players').doc(g.id).set({name:g.name},{merge:true}).catch(()=>{});}catch(e){} history.replaceState(null,'',location.pathname); return home();} app.innerHTML='<div class="card msg">الرابط غير صحيح.</div>'; return;}
   if(P.get('admin')){ if(await sha(P.get('admin'))===ADMIN_HASH) return admin(); app.innerHTML='<div class="card msg">الرابط غير صحيح.</div>'; return; }
   if(WHO) home(); else welcome();
 })();

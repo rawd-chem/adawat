@@ -1354,6 +1354,71 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     var bt=document.createElement("button");bt.className="go";bt.id="goEt";bt.type="button";bt.textContent="📱 اختبار إلكتروني";bt.style.cssText="background:linear-gradient(135deg,#8a76e6,#6c56d6)";
     var g=document.getElementById("go");g.parentNode.insertBefore(bt,g);bt.onclick=open;
   })();
+  /* ===== نقل الأسئلة إلى مايكروسوفت فورمز (نسخ ولصق) ===== */
+  (function(){
+    function fitems(){
+      var out=[];
+      qs.forEach(function(q){q.parts.forEach(function(p){
+        var L=function(t){return K.parseLines(t||"").map(function(x){return String(x).trim()}).filter(Boolean)};
+        if(p.type==="mcq"){K.parseMcq(p.text).forEach(function(it){var o=(it.opts||[]).map(function(x){return String(x).trim()}).filter(Boolean);if(it.q&&o.length>=2)out.push({c:1,q:it.q.trim(),o:o})})}
+        else if(p.type==="tf"){L(p.text).forEach(function(l){l=l.replace(/\(\s*\)\s*$/,"").trim();if(l)out.push({c:1,q:l,o:["صح","خطأ"]})})}
+        else if(p.type==="match"){var A=L(p.text),B=L(p.textB);if(A.length&&B.length>=2)A.forEach(function(a){out.push({c:1,q:"ما الذي يناسب «"+a.replace(/[.:،]+$/,"")+"»؟",o:B.slice()})})}
+        else if(p.type==="term"){var D=L(p.text),T=String(p.textB||"").split(/\s+-\s+|\n|،|-/).map(function(x){return x.trim()}).filter(Boolean);D.forEach(function(d){var qq="ما المصطلح الدال على: "+d.replace(/[.:،]+$/,"")+"؟";if(T.length>=2)out.push({c:1,q:qq,o:T.slice()});else out.push({c:0,q:qq})})}
+        else if(p.type==="fill"||p.type==="why"||p.type==="essay"||p.type==="problem"){L(p.text).forEach(function(l){out.push({c:0,q:(p.type==="why"&&!/^(علّل|علل|فسّر|فسر)/.test(l)?"علّلي: ":"")+l})})}
+      })});
+      return out;
+    }
+    function pieces(IT,title){
+      var P=[{t:title,w:"عنوان الاختبار",h:"في فورمز: «اختبار جديد»، ثم الصقيه في خانة العنوان."}];
+      IT.forEach(function(it,i){
+        P.push({t:it.q,w:"السؤال "+K.toAr(i+1),h:"في فورمز: «إضافة سؤال جديد» ← «"+(it.c?"اختيار":"نص")+"»، ثم الصقيه في خانة السؤال.",n:i,first:1});
+        (it.o||[]).forEach(function(o,k){P.push({t:o,w:"الخيار "+K.toAr(k+1)+" للسؤال "+K.toAr(i+1),h:k<2?"الصقيه في خانة «الخيار "+K.toAr(k+1)+"».":"اضغطي «إضافة خيار» ثم الصقيه.",n:i,last:k===it.o.length-1})});
+      });
+      return P;
+    }
+    function copy(t){
+      if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(function(){fb(t)});
+      fb(t);return Promise.resolve();
+      function fb(t){var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;top:0;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(e){}a.remove()}
+    }
+    var css=".fmq{position:fixed;inset:0;background:rgba(20,30,15,.6);z-index:9998;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:14px 10px}.fmq .bx{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:18px;position:relative}.fmq h3{margin:0 0 6px;color:#036C5F;font-size:20px;font-weight:800}.fmq .x{position:absolute;left:12px;top:12px;width:36px;height:36px;border:0;border-radius:10px;background:#E6F4F1;cursor:pointer;font-size:16px}.fmq .st{background:#F3FAF8;border-radius:14px;padding:10px 12px;line-height:1.9;font-size:14px}.fmq .cur{border:2.5px solid #036C5F;border-radius:18px;padding:14px;margin:12px 0}.fmq .pg{font-weight:800;color:#E8590C;font-size:14px}.fmq .wh{font-weight:800;font-size:17px;margin:4px 0}.fmq .hn{color:#555;font-size:14px;line-height:1.7}.fmq .tx{background:#FAFAF7;border:1.5px dashed #9CC9C0;border-radius:12px;padding:12px;margin:10px 0;font-size:18px;font-weight:700;line-height:1.8;white-space:pre-wrap}.fmq .big{width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:18px;background:#036C5F;color:#fff;cursor:pointer}.fmq .row{display:flex;gap:8px;margin-top:8px}.fmq .row button{flex:1;border:1.5px solid #BFD8D2;background:#fff;border-radius:12px;padding:10px;font:inherit;font-weight:800;cursor:pointer}.fmq .ok{color:#1b7f3a;font-weight:800;min-height:24px;margin-top:6px}.fmq .tip{background:#FFF7E0;border-radius:12px;padding:9px 12px;font-size:14px;line-height:1.8;margin-top:8px}.fmq details{margin-top:12px}.fmq summary{font-weight:800;cursor:pointer}.fmq .li{display:flex;gap:8px;align-items:center;border-bottom:1px solid #eee;padding:7px 0}.fmq .li span{flex:1;line-height:1.6}.fmq .li small{color:#888;display:block}.fmq .li button{border:1.5px solid #BFD8D2;background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-weight:700;cursor:pointer}.fmq .li.dn span{color:#999}";
+    function open(){
+      var IT=fitems();
+      if(!document.getElementById("fmqCss")){var st=document.createElement("style");st.id="fmqCss";st.textContent=css;document.head.appendChild(st)}
+      var w=document.createElement("div");w.className="fmq";document.body.appendChild(w);
+      if(!IT.length){w.innerHTML='<div class="bx"><button class="x" type="button">✕</button><h3>📋 نقل الأسئلة إلى فورمز</h3><p style="line-height:1.8">اكتبي الأسئلة في الأقسام، أو اقرئيها من صور اختباركِ أو ملف PDF، ثم أعيدي المحاولة.</p></div>';w.querySelector(".x").onclick=function(){w.remove()};return}
+      var title=(info.subject?("اختبار "+info.subject):"اختبار");
+      var P=pieces(IT,title), KEY="qwal_fm_"+P.length+"_"+(P[1]?P[1].t.length:0), i=0, done={};
+      try{var sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv){i=Math.min(sv.i||0,P.length-1);done=sv.d||{}}}catch(e){}
+      function save(){try{localStorage.setItem(KEY,JSON.stringify({i:i,d:done}))}catch(e){}}
+      var nC=IT.filter(function(x){return x.c}).length;
+      w.innerHTML='<div class="bx"><button class="x" type="button">✕</button><h3>📋 نقل الأسئلة إلى فورمز</h3>'+
+        '<div class="st">'+K.toAr(IT.length)+(IT.length>=3&&IT.length<=10?' أسئلة (':' سؤالًا (')+K.toAr(nC)+' اختيار، '+K.toAr(IT.length-nC)+' نص).<br>١. افتحي forms.office.com ← «اختبار جديد».<br>٢. اضغطي «انسخي» هنا، ثم الصقي في الخانة المكتوبة في فورمز.<br>٣. بعد آخر خيار في كل سؤال: ضعي علامة ✓ على الإجابة الصحيحة في فورمز، واكتبي النقاط.</div>'+
+        '<div class="cur"><div class="pg" id="fmP"></div><div class="wh" id="fmW"></div><div class="hn" id="fmH"></div><div class="tx" id="fmT"></div><button class="big" id="fmC" type="button">📋 انسخي ثم انتقلي للتالي</button><div class="ok" id="fmOk"></div><div class="row"><button id="fmB" type="button">→ السابق</button><button id="fmN" type="button">التالي ←</button></div><div class="tip" id="fmTip" style="display:none"></div></div>'+
+        '<div class="tip">💡 في الكمبيوتر: افتحي المساعد وفورمز في نافذتين متجاورتين، فيصير النقل أسرع.</div>'+
+        '<details><summary>كل القطع ('+K.toAr(P.length)+')</summary><div id="fmL"></div></details>'+
+        '<button class="row" id="fmR" type="button" style="margin-top:12px;border:0;background:none;color:#888;font:inherit;text-decoration:underline;cursor:pointer">البدء من جديد</button></div>';
+      var $=function(id){return w.querySelector("#"+id)};
+      function list(){$("fmL").innerHTML=P.map(function(p,k){return '<div class="li'+(done[k]?" dn":"")+'"><span><small>'+esc(p.w)+'</small>'+esc(p.t)+'</span><button type="button" data-k="'+k+'">'+(done[k]?"✓ نُسخ":"انسخي")+'</button></div>'}).join("")}
+      function show(){
+        var p=P[i];$("fmP").textContent="القطعة "+K.toAr(i+1)+" من "+K.toAr(P.length);
+        $("fmW").textContent="📌 "+p.w;$("fmH").textContent=p.h;$("fmT").textContent=p.t;$("fmOk").textContent="";
+        var tip=$("fmTip");if(p.last){tip.style.display="";tip.textContent="✅ هذا آخر خيار في السؤال "+K.toAr(p.n+1)+": بعد لصقه ضعي علامة ✓ على الإجابة الصحيحة في فورمز."}else tip.style.display="none";
+        $("fmB").disabled=i===0;$("fmN").disabled=i===P.length-1;list();save();
+      }
+      w.addEventListener("click",function(e){
+        if(e.target.closest(".x")){w.remove();return}
+        var b=e.target.closest("[data-k]");if(b){var k=+b.dataset.k;copy(P[k].t).then(function(){done[k]=1;i=k;show();$("fmOk").textContent="✓ نُسخ: الصقيه في فورمز"});return}
+        if(e.target.id==="fmC"){var k2=i;copy(P[k2].t).then(function(){done[k2]=1;if(i<P.length-1){i++;show();$("fmOk").textContent="✓ نُسخت القطعة "+K.toAr(k2+1)+"، الصقيها في فورمز ثم عودي هنا"}else{show();$("fmOk").textContent="🎉 انتهت كل القطع. راجعي الإجابات الصحيحة والنقاط في فورمز."}})}
+        if(e.target.id==="fmB"&&i>0){i--;show()}
+        if(e.target.id==="fmN"&&i<P.length-1){i++;show()}
+        if(e.target.id==="fmR"){i=0;done={};show()}
+      });
+      show();
+    }
+    var bt=document.createElement("button");bt.className="go";bt.id="goFm";bt.type="button";bt.textContent="📋 نقل إلى فورمز";bt.style.cssText="background:linear-gradient(135deg,#0a8f7e,#036C5F)";
+    var g=document.getElementById("go");g.parentNode.insertBefore(bt,g);bt.onclick=open;
+  })();
   render();refreshLive();
   loadDocx(function(){});
 })();
@@ -1385,7 +1450,7 @@ var LOGO_B64="iVBORw0KGgoAAAANSUhEUgAAAaQAAAE/CAYAAAAJ7be1AADT0UlEQVR42uxdd5wdVf
     document.addEventListener("click",function(e){var b=e.target&&e.target.closest&&e.target.closest("button[id]");if(b&&map[b.id])adawatTrack(tool,map[b.id])},true);
   };
 })();
-adawatAutoTrack("templates",{"go": "preview", "pvDl": "docx", "impGo": "img_read", "gkSave": "key_saved"});</script><!--/TRACK-->
+adawatAutoTrack("templates",{"go": "preview", "pvDl": "docx", "impGo": "img_read", "gkSave": "key_saved", "goFm": "forms"});</script><!--/TRACK-->
 <footer class="adw-ft" style="padding-bottom:130px"><div style="font-size:12px;color:#8A93AD">الإصدار: ١٣ ديسمبر · ١٠:١٥ م</div><div>تصميم وإعداد: <span class="adw-nm">المعلمة عبير الخماش</span> — مجمع الفيضة التعليمي</div><div class="adw-lk"><a href="https://rawd-chem.github.io/adawat/istirjaa.html" target="_blank" rel="noopener">١ مساعد الاسترجاع</a><a href="https://rawd-chem.github.io/adawat/khutat.html" target="_blank" rel="noopener">٢ مساعد الخطط</a><a href="https://rawd-chem.github.io/adawat/muraja.html" target="_blank" rel="noopener">٣ مساعد المراجعة</a><a href="https://rawd-chem.github.io/adawat/silsilat-istirjaa.html#4" target="_blank" rel="noopener">🎬 فيديوهات تعريفية بالأدوات</a><a href="https://rawd-chem.github.io/adawat/hudur.html#shawahid" target="_blank" rel="noopener">📸 وثّقي تطبيقكِ</a><a class="adw-ml" href="mailto:t9569272@mkhg.moe.gov.sa">✉️ t9569272@mkhg.moe.gov.sa</a></div><div>جميع الحقوق محفوظة © ١٤٤٨هـ</div></footer>
 <script src="taqyim.js?v=1" charset="utf-8"></script>
 </body>

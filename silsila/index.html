@@ -91,6 +91,7 @@ p.subsec{color:var(--mute);margin-bottom:16px}
 .lay{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;margin-top:6px}
 @media(max-width:820px){.lay{grid-template-columns:1fr}}
 .file.need{border-color:#c0392b!important;background:#fdeeee!important}
+.who{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fff;border:2px solid var(--teal);border-radius:16px;padding:14px 16px;margin:16px 0}.who .tx{flex:1 1 200px}.who b{color:var(--navy);font-size:17px}.who small{display:block;color:#5b6b7d;font-size:14px;line-height:1.6}.who .go{display:flex;gap:8px;flex:1 1 260px}.who .go input{flex:1;min-width:0}.who .btn{padding:10px 16px;font-size:16px;white-space:nowrap}.who .msg{flex-basis:100%;margin:0}
 .vbox{background:#0b2238;border-radius:26px;overflow:hidden;position:sticky;top:76px;align-self:start}
 @media(max-width:820px){.vbox{position:static;width:min(100%,calc(58vh*9/16));margin:0 auto}.vbox video{aspect-ratio:9/16;object-fit:cover}}
 .below{display:none}
@@ -295,6 +296,54 @@ function isDone(id){ return ls('sl_done_'+id)==='1'&&hasPic(id); }
 function needsPic(id){ return ls('sl_done_'+id)==='1'&&!hasPic(id); }
 function findSeries(id){ for(var i=0;i<SERIES.length;i++) if(SERIES[i].id===id) return SERIES[i]; return null; }
 
+/* ============ الدخول بالاسم لاسترجاع التقدم ============ */
+function norm(n){ return String(n||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim(); }
+function allLessons(){ var a={}; SERIES.forEach(function(S){ (S.lessons||[]).forEach(function(L){ a[L.id]=1; }); }); return a; }
+function atMs(d){ try{ return d.at.toMillis(); }catch(e){ return Date.now(); } }
+function restore(name){
+  var known=allLessons(), key=norm(name);
+  return withTimeout(db.collection(COL_H).where('k','==','dh').get(),30000).then(function(q){
+    var recs=q.docs.map(function(x){ return x.data(); }).filter(function(d){ return known[d.w]&&norm(d.name)===key; }), names={};
+    recs.forEach(function(d){ names[d.name]=1; });
+    return Promise.all(Object.keys(names).map(function(n){ return withTimeout(db.collection(COL_S).where('k','==','ds').where('name','==',n).get(),45000); })).then(function(rs){
+      var ev={}; rs.forEach(function(q2){ q2.docs.forEach(function(x){ var d=x.data(); if(known[d.w]&&d.img) (ev[d.w]=ev[d.w]||[]).push(d); }); });
+      if(norm(ls('sl_name'))!==key) Object.keys(known).forEach(function(id){ try{ localStorage.removeItem('sl_done_'+id); localStorage.removeItem('sl_ev_'+id); }catch(e){} });
+      recs.sort(function(a,b){ return atMs(a)-atMs(b); });
+      recs.forEach(function(d){ ls('sl_done_'+d.w,'1'); });
+      var same=norm(ls('sl_name'))===key, last=recs[recs.length-1];
+      ls('sl_school',last?last.school:(same?(ls('sl_school')||''):'')); ls('sl_name',last?last.name:name);
+      var ch=Promise.resolve();
+      Object.keys(ev).forEach(function(id){ if(hasPic(id)) return; var L=ev[id].sort(function(a,b){ return atMs(b)-atMs(a); }), b0=L[0].batch, pk=L.filter(function(d){ return d.batch===b0; }).sort(function(a,b){ return (a.i||0)-(b.i||0); }).slice(0,2);
+        ch=ch.then(function(){ return saveEv(id,pk.map(function(d){ return d.img; }),atMs(L[0])); }).then(function(){ ls('sl_done_'+id,'1'); }); });
+      return ch.then(function(){ return Object.keys(ev).length; });
+    });
+  });
+}
+function whoBox(){
+  var c=el('div',{'class':'who'}), nm=ls('sl_name');
+  function form(cancel){
+    c.textContent=''; var t=el('div',{'class':'tx'}); t.appendChild(el('b',null,'ادخلي باسمك ليُحفظ تقدمك')); t.appendChild(el('small',null,'اكتبي اسمك الثلاثي نفسه في كل مرة، وسيظهر تقدمك من أي جوال.')); c.appendChild(t);
+    var g=el('div',{'class':'go'}), i=el('input',{type:'text',placeholder:'الاسم الثلاثي','aria-label':'الاسم الثلاثي',autocomplete:'name'}), b=el('button',{'class':'btn sec',type:'button'},'دخول'); g.appendChild(i); g.appendChild(b); c.appendChild(g);
+    if(cancel){ var x=el('button',{'class':'btn line',type:'button'},'إلغاء'); x.addEventListener('click',card); g.appendChild(x); }
+    var m=el('div',{'class':'msg'}); c.appendChild(m);
+    function goIn(){
+      var v=i.value.trim().replace(/\s+/g,' '); m.className='msg err';
+      if(v.split(' ').length<3){ m.textContent='اكتبي الاسم الثلاثي.'; return; }
+      if(!db){ m.textContent='تعذّر الاتصال بالإنترنت، حاولي لاحقًا.'; return; }
+      b.disabled=true; m.className='msg'; m.textContent='جارٍ البحث عن تقدمك...';
+      restore(v).then(function(n){ route(); }).catch(function(){ b.disabled=false; m.className='msg err'; m.textContent='تعذّر الدخول، تأكدي من الاتصال وأعيدي المحاولة.'; });
+    }
+    b.addEventListener('click',goIn); i.addEventListener('keydown',function(e){ if(e.key==='Enter') goIn(); });
+  }
+  function card(){
+    c.textContent=''; var k=Object.keys(allLessons()).filter(isDone).length, t=el('div',{'class':'tx'}); t.appendChild(el('b',null,'أهلًا بك، '+ls('sl_name')));
+    t.appendChild(el('small',null,k?'عدد الحلقات التي أنجزتِها: '+k:'لا توجد تطبيقات مسجّلة بهذا الاسم بعد. إن سبق أن أرسلتِ تطبيقًا فتأكدي من كتابة الاسم كما أرسلتِه.')); c.appendChild(t);
+    var b=el('button',{'class':'btn line',type:'button'},'تبديل الاسم'); b.addEventListener('click',function(){ form(true); }); c.appendChild(b);
+  }
+  if(nm) card(); else form(false);
+  return c;
+}
+
 /* ============ الرئيسية ============ */
 function viewHome(){
   var total=0; SERIES.forEach(function(S){ if(S.lessons) total+=S.lessons.length; });
@@ -306,6 +355,7 @@ function viewHome(){
   var w=el('div',{'class':'wrap'});
   w.innerHTML='<div class="intro"><h2>تعرّفي على الفكرة</h2><div class="ifr"><video controls playsinline preload="metadata" poster="posters/series-intro.jpg" src="videos/series-intro.mp4"></video></div></div>'+
    '<h2 class="sec">السلاسل</h2><p class="subsec">اختاري السلسلة التي تحتاجينها، وتأتي سلاسل جديدة تباعًا.</p>';
+  w.insertBefore(whoBox(),w.firstChild);
   var g=el('div',{'class':'grid'});
   SERIES.forEach(function(S){
     var c=el('div',{'class':'scard'+(S.on?'':' off')});
@@ -350,8 +400,8 @@ function suggestBox(){
 
 /* حفظ نسخة مصغّرة من الشواهد على جهاز المعلمة لاستخدامها في تقرير الحضور */
 function thumb(src,m,q){ return new Promise(function(res){ var im=new Image(); im.onload=function(){ var s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas'); c.width=Math.round(im.width*s); c.height=Math.round(im.height*s); c.getContext('2d').drawImage(im,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',q)); }; im.onerror=function(){ res(''); }; im.src=src; }); }
-function saveEv(id,pics){
-  function put(list,m,q){ return Promise.all(list.map(function(x){ return thumb(x,m,q); })).then(function(t){ t=t.filter(Boolean).slice(0,2); if(!t.length) return false; try{ localStorage.setItem('sl_ev_'+id,JSON.stringify({d:Date.now(),imgs:t})); return true; }catch(e){ return false; } }); }
+function saveEv(id,pics,when){
+  function put(list,m,q){ return Promise.all(list.map(function(x){ return thumb(x,m,q); })).then(function(t){ t=t.filter(Boolean).slice(0,2); if(!t.length) return false; try{ localStorage.setItem('sl_ev_'+id,JSON.stringify({d:when||Date.now(),imgs:t})); return true; }catch(e){ return false; } }); }
   return put(pics,520,0.6).then(function(ok){ return ok||put(pics.slice(0,1),300,0.5); });
 }
 function getEv(id){ try{ return JSON.parse(localStorage.getItem('sl_ev_'+id)||'null'); }catch(e){ return null; } }
@@ -408,6 +458,7 @@ function viewSeries(S){
   var h=el('div',{'class':'shead'});
   h.innerHTML='<div class="tile" style="background:'+S.color+'">'+esc(S.tile)+'</div><div class="tx"><h1>سلسلة '+esc(S.name)+'</h1><p>'+esc(S.desc)+'</p><div class="prog"><div class="t"><span>أنجزتِ '+dn+' من '+n+'</span><span>'+Math.round(100*dn/n)+'%</span></div><div class="bar"><i style="width:'+(100*dn/n)+'%"></i></div></div></div>';
   w.appendChild(h);
+  w.appendChild(whoBox());
   if(S.intro){ var ib=el('div',{'class':'intro'}); ib.innerHTML='<h2>تعريف بالسلسلة</h2><div class="ifr"><iframe src="https://www.youtube-nocookie.com/embed/'+S.intro+'?rel=0&playsinline=1&hl=ar" allow="accelerometer; encrypted-media; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>'; w.appendChild(ib); }
   var list=el('div',{'class':'lessons'});
   S.lessons.forEach(function(L,i){

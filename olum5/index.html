@@ -258,7 +258,7 @@ function quiz(l,K){K=K||'quiz'; const Q=K==='full'?shuffle(l.full):shuffle(l.qui
     $('nx').onclick=()=>{i++;show();};};
   show();}
 /* ===== تجميعات المركزي (تدريب فقط، لا نقاط) ===== */
-function mkLoad(){return window.MK?Promise.resolve(window.MK):new Promise((ok,no)=>{const e=document.createElement('script');e.src='markazi.js?v=1';e.onload=()=>ok(window.MK);e.onerror=no;document.head.appendChild(e);});}
+function mkLoad(){return window.MK?Promise.resolve(window.MK):new Promise((ok,no)=>{const e=document.createElement('script');e.src='markazi.js?v=2';e.onload=()=>ok(window.MK);e.onerror=no;document.head.appendChild(e);});}
 async function mk(){hdr('<button id="bk">🏠 الرئيسية</button>'); $('bk').onclick=home; app.innerHTML='<div class="card msg">جارٍ التحميل…</div>';
   let M; try{M=await mkLoad();}catch(e){app.innerHTML='<div class="card msg">تعذّر التحميل، تأكدي من الإنترنت.</div>';return;}
   const src=new Set(); M.forEach(q=>q.s.forEach(x=>src.add(x)));

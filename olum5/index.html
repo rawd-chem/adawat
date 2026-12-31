@@ -219,13 +219,14 @@ async function home(){
   const av=isT()?'👩‍🏫':WHO.t==='s'?avOf(WHO.id):'👭';
   let h=`<div class="card me"><div class="av">${av}</div><div><b style="font-size:18px">${esc(WHO.t==='s'?WHO.name.split(' ')[0]:WHO.name)}</b><div class="msg" style="font-size:13px">${WHO.t==='s'?'نقاطكِ = نتيجتكِ في أول محاولة لكل تحدٍّ + ٥ لكل يوم':'نقاط المجموعة من أول محاولة لكل تحدٍّ'}</div></div><div class="pts"><b>${AR(pts)}</b><span>نقطة</span></div></div>
   <div class="card way"><b style="font-size:16px">🧭 طريقتي في كل درس</b><div class="steps"><span><i>١</i>📖 كتابي الذكي</span><em>←</em><span><i>٢</i>🎮 التحديات</span></div><div class="msg" style="font-size:13px;margin-top:6px">🎯 أول محاولة في كل تحدٍّ هي المحسوبة، والباقي تدريب</div></div>
-  <div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(135deg,#fff4fa,#f3efff)" id="spd"><div style="font-size:36px">⏱️</div><div><b style="font-size:17px">تحدّي الدقيقة</b><div class="msg" style="font-size:13px">أسئلة مخلوطة من كل الدروس المفتوحة · أجيبي أكبر عدد في ٦٠ ثانية${best.speed!=null?' · نتيجتكِ المحسوبة: '+AR(best.speed):''}</div></div><div style="margin-inline-start:auto;font-size:22px">◀</div></div>`;
+  <div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(135deg,#fff4fa,#f3efff)" id="spd"><div style="font-size:36px">⏱️</div><div><b style="font-size:17px">تحدّي الدقيقة</b><div class="msg" style="font-size:13px">أسئلة مخلوطة من كل الدروس المفتوحة · أجيبي أكبر عدد في ٦٠ ثانية${best.speed!=null?' · نتيجتكِ المحسوبة: '+AR(best.speed):''}</div></div><div style="margin-inline-start:auto;font-size:22px">◀</div></div>
+  <div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(135deg,#eafaf6,#fff8e6)" id="mkc"><div style="font-size:36px">📝</div><div><b style="font-size:17px">تجميعات المركزي</b><div class="msg" style="font-size:13px">أسئلة اختبارات مركزية سابقة وتدريبات محاكية مرتبة حسب الدروس · للتدريب فقط ولا تُحسب في النقاط</div></div><div style="margin-inline-start:auto;font-size:22px">◀</div></div>`;
   let cu='';
   LES.forEach(l=>{if(l.unit!==cu){cu=l.unit;h+=`<div class="unit">الفصل ${AR(cu)}: ${UNITS[cu]||''}</div>`;}
     const op=isOpen(l.id); const gs=GAMES.filter(g=>l[g.k]); const stars=gs.filter(g=>(best[l.id+'_'+g.k]||0)>=80).length; const tl=WHO.t==='s'&&todayList().includes(l.id);
     h+=`<div class="les${op?'':' lock'}" data-l="${l.id}"><div class="n">${AR(l.id.split("-")[1])}</div><div><div class="t">${esc(l.title)}</div><div class="st">${op?('★'.repeat(stars)+'☆'.repeat(gs.length-stars)):'🔒 لم يُفتح بعد'}</div></div><div class="go">${op?'◀':''}</div></div>`;});
   app.innerHTML=h;
-  $('spd').onclick=()=>speed();
+  $('spd').onclick=()=>speed(); $('mkc').onclick=()=>mk();
   app.querySelectorAll('.les:not(.lock)').forEach(e=>e.onclick=()=>enterLesson(e.dataset.l));
   const want=P.get('l'); P.delete('l'); if(want&&isOpen(want)){history.replaceState(null,'',location.pathname); enterLesson(want);}
 }
@@ -255,6 +256,45 @@ function quiz(l,K){K=K||'quiz'; const Q=K==='full'?shuffle(l.full):shuffle(l.qui
     app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(app.querySelector('.op.ok,.op.bad')) return; const ok=b.dataset.v===q.a; snd(ok); if(ok)c++; app.querySelectorAll('.op').forEach(x=>{if(x.dataset.v===q.a)x.classList.add('ok');else if(x===b)x.classList.add('bad');});
       $('fb').className='fb '+(ok?'g':'r'); $('fb').textContent=ok?'✓ أحسنتِ!':('✗ الصحيح: '+q.a+(q.why?' — '+q.why.replace(/^خطأ،\s*/,''):'')); $('nx').style.display='block';});
     $('nx').onclick=()=>{i++;show();};};
+  show();}
+/* ===== تجميعات المركزي (تدريب فقط، لا نقاط) ===== */
+function mkLoad(){return window.MK?Promise.resolve(window.MK):new Promise((ok,no)=>{const e=document.createElement('script');e.src='markazi.js?v=1';e.onload=()=>ok(window.MK);e.onerror=no;document.head.appendChild(e);});}
+async function mk(){hdr('<button id="bk">🏠 الرئيسية</button>'); $('bk').onclick=home; app.innerHTML='<div class="card msg">جارٍ التحميل…</div>';
+  let M; try{M=await mkLoad();}catch(e){app.innerHTML='<div class="card msg">تعذّر التحميل، تأكدي من الإنترنت.</div>';return;}
+  const src=new Set(); M.forEach(q=>q.s.forEach(x=>src.add(x)));
+  let h=`<div class="card"><div class="q" style="margin:0">📝 تجميعات المركزي</div><p class="msg" style="font-size:14px;line-height:1.8;margin:6px 0 0">${AR(M.length)} سؤالًا بلا تكرار، مع الرسوم: من اختبارَي الطائف ١٤٤٨ والحدود الشمالية ١٤٤٧، ومن ملزمة تدريبات محاكية للاختبار المركزي. اختاري درسًا أو اختبارًا عشوائيًا.<br>🌱 للتدريب فقط: لا تُحسب في النقاط.</p></div>
+  <div class="card" style="display:flex;align-items:center;gap:10px;cursor:pointer;background:linear-gradient(135deg,#fff4fa,#f3efff)" id="mkr"><div style="font-size:32px">🎲</div><div><b style="font-size:17px">اختبار عشوائي</b><div class="msg" style="font-size:13px">٢٠ سؤالًا مخلوطة من كل الدروس</div></div><div style="margin-inline-start:auto;font-size:22px">◀</div></div>`;
+  let cu='';
+  LES.forEach(l=>{const n=M.filter(q=>q.ls===l.id).length; if(!n)return; if(l.unit!==cu){cu=l.unit;h+=`<div class="unit">الفصل ${AR(cu)}: ${UNITS[cu]||''}</div>`;}
+    h+=`<div class="les" data-m="${l.id}"><div class="n">${AR(l.id.split("-")[1])}</div><div><div class="t">${esc(l.title)}</div><div class="st">${AR(n)} سؤالًا</div></div><div class="go">◀</div></div>`;});
+  const nx=M.filter(q=>q.ls==='x').length; if(nx) h+=`<div class="unit">أسئلة عامة</div><div class="les" data-m="x"><div class="n">✦</div><div><div class="t">الطريقة العلمية والصحة</div><div class="st">${AR(nx)} أسئلة</div></div><div class="go">◀</div></div>`;
+  app.innerHTML=h;
+  $('mkr').onclick=()=>mkRun(shuffle(M).slice(0,20),'اختبار عشوائي');
+  app.querySelectorAll('[data-m]').forEach(e=>e.onclick=()=>{const id=e.dataset.m; const l=LES.find(x=>x.id===id); mkRun(shuffle(M.filter(q=>q.ls===id)),l?l.title:'الطريقة العلمية والصحة');});
+}
+function mkZoom(src){const d=document.createElement('div');d.style.cssText='position:fixed;inset:0;background:rgba(20,16,40,.85);z-index:99;display:grid;place-items:center;padding:10px;cursor:zoom-out';d.innerHTML=`<img src="${src}" style="max-width:100%;max-height:100%;background:#fff;border-radius:10px">`;d.onclick=()=>d.remove();document.body.appendChild(d);}
+function mkRun(Q,title){let i=0,c=0; const wrong=[];
+  const fr=(inner)=>{hdr('<button id="hm">🏠 الرئيسية</button><button id="bk">→ رجوع</button>'); $('hm').onclick=home; $('bk').onclick=mk; app.innerHTML=`<div class="card"><div class="msg" style="font-size:14px">📝 ${esc(title)} · سؤال ${AR(i+1)} من ${AR(Q.length)}</div><div class="bar"><i id="pb"></i></div>${inner}</div>`; setBar(i,Q.length);};
+  const done=(ok)=>{if(ok)c++; else wrong.push(Q[i]); $('nx').style.display='block';};
+  const show=()=>{
+    if(i>=Q.length){const sc=Math.round(100*c/Q.length); hdr('<button id="hm">🏠 الرئيسية</button>'); $('hm').onclick=home; if(sc>=80)confetti(80,1800,true);
+      app.innerHTML=`<div class="card res${sc>=80?' win':''}"><div class="e">${sc>=80?'🏆':sc>=50?'🌟':'💪'}</div><div class="sc">${AR(sc)}</div><div class="msg">أصبتِ في ${AR(c)} من ${AR(Q.length)}</div><p class="msg">🌱 هذا تدريب، لا يغيّر النقاط.</p>${wrong.length?`<button class="btn w" id="rw" style="margin-top:8px">أعيدي الأسئلة التي أخطأتِ فيها (${AR(wrong.length)})</button>`:''}<button class="btn gh w" id="ag" style="margin-top:8px">تجميعات المركزي</button></div>`;
+      if(wrong.length)$('rw').onclick=()=>mkRun(shuffle(wrong),title); $('ag').onclick=mk; return;}
+    const q=Q[i]; const img=q.f?`<img class="mkimg" src="mk/${q.f}.jpg" alt="الشكل" loading="lazy">`:'';
+    const sr=`<div class="mksrc">ورد في: ${q.s.map(esc).join(' · ')}</div>`;
+    if(q.t==='open'){
+      fr(`${sr}${img}<div class="q">${esc(q.q)}</div><div class="msg" style="font-size:14px">فكّري في الإجابة أو اكتبيها في ورقة، ثم اكشفيها.</div><button class="btn w" id="rv" style="margin-top:10px">اكشفي الإجابة 👁️</button><div id="ans"></div><button class="btn w" id="nx" style="margin-top:12px;display:none">التالي ◀</button>`);
+      $('rv').onclick=()=>{$('rv').remove(); $('ans').innerHTML=`<div class="mkans">✅ ${esc(q.a)}</div><div class="msg" style="font-size:14px;margin-top:8px">هل كانت إجابتكِ صحيحة؟</div><div class="ops two"><button class="op" id="y">✓ نعم</button><button class="op" id="n">✗ لا</button></div>`;
+        $('y').onclick=()=>{if($('nx').style.display==='block')return; $('y').classList.add('ok'); snd(1); done(1);};
+        $('n').onclick=()=>{if($('nx').style.display==='block')return; $('n').classList.add('bad'); done(0);};};
+    }else{
+      const o=q.t==='tf'?q.o:shuffle(q.o);
+      fr(`${sr}${img}<div class="q">${esc(q.q)}</div><div class="ops${q.t==='tf'||o.every(x=>x.length<14)?' two':''}">${o.map(x=>`<button class="op" data-v="${esc(x)}"${/[\u0600-\u06FF]/.test(x)?'':' dir="ltr"'}>${esc(x)}</button>`).join('')}</div><div class="fb" id="fb"></div><button class="btn w" id="nx" style="margin-top:12px;display:none">التالي ◀</button>`);
+      app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{if(app.querySelector('.op.ok,.op.bad'))return; const ok=b.dataset.v===q.a; snd(ok); app.querySelectorAll('.op').forEach(x=>{if(x.dataset.v===q.a)x.classList.add('ok');else if(x===b)x.classList.add('bad');});
+        $('fb').className='fb '+(ok?'g':'r'); $('fb').textContent=(ok?'✓ أحسنتِ!':'✗ الصحيح: '+q.a)+(q.w?' — '+q.w:''); done(ok);});
+    }
+    app.querySelectorAll('.mkimg').forEach(m=>m.onclick=()=>mkZoom(m.src));
+    $('nx').onclick=()=>{i++;show();window.scrollTo(0,0);};};
   show();}
 function pairs(l){const P=shuffle(l.pairs); let sel=null,done=0,miss=0; const D=shuffle(P.map((p,i)=>[p[1],i]));
   frame(l,'طابقي المصطلح بتعريفه',`<p class="msg" style="margin-top:0">اضغطي مصطلحًا ثم تعريفه.</p><div class="cols"><div>${P.map((p,i)=>`<button class="tile" data-t="${i}">${esc(p[0])}</button>`).join('')}</div><div>${D.map(d=>`<button class="tile" data-d="${d[1]}">${esc(d[0])}</button>`).join('')}</div></div><div class="fb" id="fb"></div>`); setBar(0,P.length);

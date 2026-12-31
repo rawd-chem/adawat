@@ -236,7 +236,7 @@ var SERIES=[
    {id:'f3',t:'السؤال النصي وسؤال الترتيب والمعاينة',dur:'0:41',learn:['كيف تضيفين سؤالًا نصيًا إجابته كتابة','كيف تضيفين سؤال ترتيب «تصنيف»','كيف تعاينين الاختبار كما تراه الطالبة'],task:'أضيفي سؤالًا نصيًا وسؤال ترتيب، ثم افتحي المعاينة وصوّري شاشتها.'},
    {id:'f4',t:'إعدادات الاختبار عن بُعد',dur:'1:20',learn:['كيف تحدّدين من يمكنه الرد وتسجّلين اسم الطالبة','كيف تضبطين تاريخ البدء والانتهاء والمدة الزمنية','كيف تبدّلين ترتيب الأسئلة وتشاركين الاختبار'],task:'افتحي إعدادات اختبارك واضبطي المدة الزمنية وتاريخ الانتهاء، ثم صوّري شاشة الإعدادات.'},
    {id:'f5',t:'متابعة النتائج وتصديرها',dur:'0:43',learn:['أين تجدين استجابات الطالبات ومتوسط الدرجات','كيف تراجعين إجابات كل طالبة وتنشرين الدرجات','كيف تنزّلين النتائج في ملف إكسل'],task:'افتحي تبويب «الاستجابات» في اختبارك ونزّلي نسخة في إكسل، ثم صوّري شاشة النظرة العامة دون أسماء الطالبات.'},
-   {id:'f6',t:'اختبار جاهز: كرّريه وعدّليه',dur:'0:51',learn:['كيف تأخذين نسخة من اختبار جاهز بزر «تكرار»','كيف تعدّلين سؤالًا وتحذفين ما لا تحتاجينه','أين تجدين نسختك في فورمز'],task:'افتحي رابط قالب جاهز وكرّريه، ثم عدّلي سؤالًا واحدًا فيه، وصوّري شاشة نسختك بعد التعديل.'}
+   {id:'f6',t:'اختبار جاهز: كرّريه وعدّليه',dur:'0:51',learn:['كيف تأخذين نسخة من اختبار جاهز بزر «تكرار»','كيف تعدّلين سؤالًا وتحذفين ما لا تحتاجينه','أين تجدين نسختك في فورمز'],task:'افتحي القالب من الزر أدناه وكرّريه، ثم عدّلي سؤالًا واحدًا فيه، وصوّري شاشة نسختك بعد التعديل.',link:{t:'افتحي القالب وجرّبي',u:'https://forms.cloud.microsoft/Pages/ShareFormPage.aspx?id=DZRkri6E9EC_qGdigAk1c9BEO4YkavFNiy1DDCBzRspUN1FZTzBZNzdaWjFSR1lTV0VVRFA2WEUySS4u&sharetoken=u397sxuGPZyYj27X0lF5'}}
   ]},
  {id:'recall',name:'مساعد الاسترجاع',tile:'م',color:'linear-gradient(135deg,#b3446b,#e0788f)',on:true,intro:'TMgkNVu-tbM',
   desc:'أداة تبني لكِ أسئلة استرجاع لبداية الحصة، وورقة مراجعة مخلوطة وبطاقات خروج وسؤال اليوم.',
@@ -483,7 +483,7 @@ function viewLesson(S,L){
   var head=el('div'); head.innerHTML='<h1>'+esc(L.t)+(isDone(L.id)?'<span class="done-b">✓ أنجزتِها</span>':'')+'</h1><div class="m">الحلقة '+(idx+1)+' من '+S.lessons.length+(L.dur?' • '+esc(L.dur)+' دقيقة':'')+'</div>';
   side.appendChild(head);
   var c1=el('div',{'class':'card'}); var ul='<h2>ما ستتعلمينه</h2><ul class="learn">'; L.learn.forEach(function(x){ ul+='<li>'+esc(x)+'</li>'; }); c1.innerHTML=ul+'</ul>'; side.appendChild(c1);
-  var tk=el('div',{'class':'task'}); tk.innerHTML='<h2>المهمة</h2><p>'+esc(L.task)+'</p>'; side.appendChild(tk);
+  var tk=el('div',{'class':'task'}); tk.innerHTML='<h2>المهمة</h2><p>'+esc(L.task)+'</p>'; if(L.link){ var lk=el('a',{'class':'btn sec',href:L.link.u,target:'_blank',rel:'noopener',style:'display:block;text-align:center;margin-top:14px;text-decoration:none'},L.link.t); tk.appendChild(lk); } side.appendChild(tk);
 
   var fc=el('div',{'class':'card'}); fc.appendChild(el('h2',null,'شاركي تطبيقك'));
   var rr=el('div',{'class':'row'});

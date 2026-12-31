@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8b7be8">
+<title>كتابي الذكي · النباتات</title>
+<style>
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-800-normal.woff2) format("woff2");font-weight:800}
+:root{--ink:#2b2350;--mut:#7a7399;--lav:#8b7be8;--lav2:#b8adf5;--pink:#f08bb4;--sky:#e9e5ff;--mint:#dff6f1;--line:#ebe6fb;
+--zubda:#f2a516;--zubdaB:#fff6dc;--farq:#8b6be8;--farqB:#f1ecff;--tawdih:#1fa596;--tawdihB:#e2f7f3;--fakh:#e5577d;--fakhB:#ffe9ef;--hal:#3b82d6;--halB:#e8f1fd}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,system-ui,sans-serif;color:var(--ink)}
+b{font-weight:800}
+.note{border-radius:14px;border-inline-start:6px solid}
+.note.zubda{background:var(--zubdaB);border-color:var(--zubda)}.note.farq{background:var(--farqB);border-color:var(--farq)}.note.tawdih{background:var(--tawdihB);border-color:var(--tawdih)}.note.fakh{background:var(--fakhB);border-color:var(--fakh)}.note.hal{background:var(--halB);border-color:var(--hal)}
+.nh,.note summary{font-weight:800}
+.nt table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:10px;overflow:hidden;margin:4px 0;line-height:1.45}
+.nt th,.nt td{padding:4px 5px;text-align:center;border-bottom:1px solid #0000000d;border-inline-start:1px solid #0000000d;vertical-align:top}
+.farq .nt th{background:#e3daff}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:3px 0 5px;font-weight:800;color:var(--mut)}
+.chain span{border-radius:8px;padding:1px 7px;color:#fff}
+.c0{background:#3fb36b}.c1{background:#f2a516}.c2{background:#ee7c45}.c3{background:#e5577d}
+.map{display:flex;flex-direction:column;align-items:center}
+.mnode{border-radius:14px;padding:5px 12px;font-weight:800;text-align:center;color:#fff;min-width:140px;box-shadow:0 3px 10px #0000001a}
+.mnode small{display:block;font-weight:500;opacity:.95;line-height:1.45}
+.arr{color:var(--lav2);font-weight:800;line-height:1.1;text-align:center}.arr i{font-style:normal;color:var(--mut);display:block;font-weight:700}
+.sun{background:linear-gradient(135deg,#ffbf47,#ff9a3c)}.prod{background:#3fb36b}.cons{background:linear-gradient(135deg,#f2a516,#e5577d)}.dec{background:#8d6e63}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:8px}
+.mbox{border:2px dashed var(--lav2);border-radius:14px;padding:6px 8px;background:#fff}
+.mbox h5{margin:0 0 2px;color:var(--lav);font-weight:800}.mbox ul{margin:0;padding-inline-start:14px;line-height:1.55}
+.models{display:flex;gap:5px;width:100%}.models div{flex:1;background:var(--sky);border-radius:12px;padding:5px;text-align:center;line-height:1.4}.models b{display:block}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);line-height:1.45;background:#fff}
+.cmp th,.cmp td{padding:6px 5px;text-align:center;border-bottom:1px solid #0000000d;border-inline-start:1px solid #0000000d;vertical-align:top}
+.cmp th{background:var(--lav);color:#fff;font-weight:800}.cmp td:first-child{font-weight:800;background:var(--sky)}
+.sum{margin:0;padding-inline-start:20px}.sum li{margin:4px 0}
+.m5{background:linear-gradient(135deg,#8b7be8,#b06ad9)}.m6{background:#2bb7a8}
+.c4{background:#8b7be8}
+.cols{display:grid;gap:8px;margin:6px 0;align-items:stretch}
+.cols.n1{grid-template-columns:1fr}.cols.n2{grid-template-columns:1fr 1fr}.cols.n3{grid-template-columns:1fr 1fr 1fr}.cols.n4{grid-template-columns:1fr 1fr}
+.col{border-radius:14px;overflow:hidden;background:#fff;border:2px solid;display:flex;flex-direction:column}
+.col .chd{color:#fff;font-weight:800;text-align:center;padding:6px 6px;line-height:1.35}
+.col .ci{padding:7px 9px;line-height:1.5;border-top:1.5px dashed #0000001a}
+.col .chd+.ci{border-top:0}
+.col .ci small{display:block;font-size:.78em;font-weight:700;opacity:.7;margin-bottom:1px}
+.col.k0{border-color:#8b6be8;background:#f6f2ff}.col.k0 .chd{background:#8b6be8}.col.k0 small{color:#5b3fc4}
+.col.k1{border-color:#e5577d;background:#fff2f6}.col.k1 .chd{background:#e5577d}.col.k1 small{color:#b8284f}
+.col.k2{border-color:#1fa596;background:#ecfaf7}.col.k2 .chd{background:#1fa596}.col.k2 small{color:#0f7268}
+.col.k3{border-color:#e89a0c;background:#fff8e6}.col.k3 .chd{background:#e89a0c}.col.k3 small{color:#9a6400}
+.rws{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.rw{background:#fff;border-radius:12px;padding:6px 10px;border-inline-start:5px solid var(--lav);line-height:1.5}
+.rw b{display:block;color:var(--ink)}
+.rw span{display:block}.rw span small{font-weight:700;color:var(--mut);margin-inline-end:4px}.rw span small::after{content:":"}
+.who{display:flex;flex-direction:column;gap:10px}
+.wc{border-radius:16px;overflow:hidden;border:2px solid var(--wc);background:#fff}
+.wc .wh{background:var(--wc);color:#fff;font-weight:800;padding:6px 12px;display:flex;align-items:center;gap:8px}
+.wc .wh i{font-style:normal;font-size:1.3em}
+.wc .wr{display:flex;gap:8px;padding:6px 12px;border-top:1.5px dashed #0000001a;line-height:1.5}
+.wc .wh+.wr{border-top:0}
+.wc .wr>b{color:var(--wc)}
+.wc .wr{display:block}
+.wc .wr>b{display:inline-block;min-width:0;font-size:.85em;background:color-mix(in srgb,var(--wc) 14%,#fff);border-radius:99px;padding:0 9px;margin-bottom:2px}
+.wc .wr span{display:block}
+.wc .wr span b{color:var(--wc)}
+
+html,body{height:100%;overflow:hidden}
+body{background:linear-gradient(180deg,#f3eeff,#fff8fb);display:flex;flex-direction:column;height:100dvh;font-size:16.5px;line-height:1.75}
+.bar{flex:0 0 auto;background:linear-gradient(135deg,#8b7be8,#c88ee0 55%,#f08bb4);color:#fff;padding:10px 14px 9px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar .r{display:flex;align-items:center;gap:8px}
+.bar .t{flex:1;font-weight:800;font-size:15.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button,.bar a{border:0;background:#ffffff33;color:#fff;border-radius:99px;padding:3px 11px;font:700 13px Tajawal,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.bar a.bk{background:#fff;color:#6b5bd6;font-weight:800;padding:3px 12px}
+.prog{height:6px;background:#ffffff40;border-radius:9px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .3s}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.cw{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:14px 14px 8px;display:flex;justify-content:center;min-width:0}
+.card{width:100%;max-width:560px;background:#fff;border-radius:24px;box-shadow:0 10px 30px #8b7be82e;padding:16px 14px 18px;overflow-y:auto;max-height:100%;-webkit-overflow-scrolling:touch}
+.chip{display:inline-block;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 11px;margin-bottom:12px}
+.clip{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 3px 12px #2b23501a}
+.clip img{width:100%;height:auto;display:block}
+.clip img+img{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.clip img.wide{border-radius:10px}
+.note{padding:10px 13px 11px;margin-top:12px}
+.nh,.note summary{font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.note summary{cursor:pointer;list-style:none}
+.note summary::-webkit-details-marker{display:none}
+.note summary em{font-style:normal;font-size:12.5px;color:var(--hal);font-weight:700;background:#fff;border-radius:99px;padding:0 9px;margin-inline-start:auto}
+.note[open] summary em{display:none}.note[open] .nt{margin-top:6px}
+.nt{font-size:16px}
+.nt table{font-size:14.5px}
+.cv{text-align:center;padding:6px 4px}
+.cv .emo{font-size:46px;line-height:1.2}
+.cv h1{font-size:25px;font-weight:800;margin:6px 0 2px;line-height:1.4}
+.cv .u{color:var(--mut);font-size:14px;font-weight:700}
+.eq{background:var(--sky);border-radius:16px;padding:10px 14px;font-weight:700;margin:14px 0;text-align:right}
+.eq small{display:block;color:var(--mut);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.legend span{border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:700}
+.lg-zubda{background:var(--zubdaB);color:#9a6400}.lg-farq{background:var(--farqB);color:#5b3fc4}.lg-tawdih{background:var(--tawdihB);color:#0f7268}.lg-fakh{background:var(--fakhB);color:#b8284f}.lg-hal{background:var(--halB);color:#1f5fae}
+.hint{color:var(--mut);font-size:15px;font-weight:700;margin:14px 0 0}
+.big-q{font-size:19px;font-weight:800;line-height:1.65;background:var(--sky);border-radius:18px;padding:14px}
+.vocab .v{display:flex;flex-direction:column;border-bottom:1px dashed var(--line);padding:5px 0}
+.vocab .v b{background:linear-gradient(transparent 55%,#ffe58a 55%);align-self:flex-start;padding:0 2px}
+.vocab .v span{font-size:15px}
+.map .mnode{font-size:16px}.map small{font-size:13px}.arr{font-size:20px}.arr i{font-size:12.5px}.mbox{font-size:13.5px}.mbox h5{font-size:14px}.models{font-size:13.5px;margin-top:2px}
+.cmp{font-size:14.5px}
+.go{display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,var(--lav),var(--pink));color:#fff;font:800 17px Tajawal,sans-serif;border:0;width:100%;border-radius:18px;padding:13px;margin:12px 0 0;cursor:pointer}
+.go.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.nav{flex:0 0 auto;display:flex;gap:10px;padding:8px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));align-items:center}
+.nav button{flex:1;border:0;border-radius:16px;padding:11px;font:800 16px Tajawal,sans-serif;cursor:pointer}
+#prev{background:#fff;color:var(--ink);border:1.5px solid var(--line)!important}
+#next{background:linear-gradient(135deg,var(--lav),var(--pink));color:#fff}
+.nav button:disabled{opacity:.4}
+.cnt{font-weight:800;color:var(--mut);font-size:14px;min-width:62px;text-align:center}
+#toc{position:fixed;inset:0;background:#1b153088;display:none;z-index:9;align-items:flex-end;justify-content:center}
+#toc.on{display:flex}
+#toc .sh{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:560px;padding:14px;max-height:80dvh;overflow:auto}
+#toc h3{margin:0 0 8px;font-weight:800}
+#toc .sh button{display:block;width:100%;text-align:right;border:0;background:var(--sky);border-radius:14px;padding:10px 14px;margin:6px 0;font:700 15.5px Tajawal,sans-serif;color:var(--ink);cursor:pointer}
+@media (min-width:900px){.cw{padding:20px}}
+
+.clip img{cursor:zoom-in}
+#zm{position:fixed;inset:0;background:#1b1530ee;z-index:20;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#zm.on{display:block}#zm img{width:180%;max-width:none;display:block;margin:0 auto}
+#zm button{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:21;border:0;background:#fff;color:#2b2350;border-radius:99px;padding:8px 16px;font:800 16px Tajawal,sans-serif}
+.zt{display:block;text-align:center;color:var(--mut);font-size:12.5px;font-weight:700;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="r"><a class="bk" href="../?l=1-2">→ رجوع</a><div class="t">📖 النباتات</div><button onclick="toco()">☰ الفهرس</button><a href="../" title="نجمات العلوم">⭐</a></div><div class="prog"><i id="pb"></i></div></header>
+<main class="deck" id="deck"><section class="cw" data-i="0"><div class="card"><div class="cv"><div class="emo">📖</div><h1>النباتات</h1><div class="u">الفصل الأول: ممالك المخلوقات الحية · الصفحات ٣٨ – ٤٧</div>
+ <div class="eq"><small>❓ السؤال الأساسي</small>ما أهم التراكيب الموجودة في النباتات؟ وما وظائفها؟</div>
+ <div class="legend"><span class="lg-zubda">💡 الزبدة</span><span class="lg-farq">⚖️ انتبهي للفرق</span><span class="lg-tawdih">🔍 توضيح</span><span class="lg-fakh">⚠️ فخ في الاختبار</span><span class="lg-hal">✍️ حلّ سؤال الكتاب</span></div>
+ <p class="hint">في كل بطاقة صفحة من الكتاب: اقرئيها ثم اقرئي حاشيتها، ثم اسحبي إلى البطاقة التالية 👈<br>🔍 اضغطي على الصفحة لتكبيرها.</p></div></section><section class="cw" data-i="1"><div class="card"><div class="chip">أنظر وأتساءل</div><div class="big-q">تعيش بعض نباتات الصبار عامًا كاملًا على الماء المختزن في جذورها وسيقانها. فيمَ يشترك نبات الصبار مع النباتات الوعائية الأخرى؟</div><details class="note hal"><summary>✍️ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt">يشترك معها في أن له <b>جذورًا وسيقانًا وأوعية ناقلة</b> تنقل الماء والغذاء داخل النبات.</div></details></div></section><section class="cw" data-i="2"><div class="card"><div class="chip">📝 مفردات الدرس</div><div class="vocab"><div class="v"><b>معرّاة البذور</b><span>نباتات لا تنبت لها أزهار، ولها بذور قاسية داخل أعضاء تكاثر مخروطية الشكل.</span></div><div class="v"><b>مغطّاة البذور</b><span>نباتات بذرية تنتج أزهارًا، وتحيط الثمرة ببذورها عادة.</span></div><div class="v"><b>الكلوروفيل</b><span>مادة خضراء في خلايا النبات تسهم في صنع الغذاء، وتمتص الطاقة من ضوء الشمس.</span></div><div class="v"><b>الخشب</b><span>نسيج من سلسلة أنابيب ينقل الماء والأملاح المعدنية من الجذور إلى الأوراق.</span></div><div class="v"><b>اللحاء</b><span>نسيج ينقل السكر الذي يُصنع في الأوراق إلى أجزاء النبات الأخرى.</span></div><div class="v"><b>الكامبيوم</b><span>طبقة تفصل الخشب واللحاء، وظيفتها إنتاج خلايا كل منهما.</span></div><div class="v"><b>البناء الضوئي</b><span>عملية إنتاج الغذاء في النبات، ويتم معظمها في الطبقة العمادية.</span></div><div class="v"><b>النتح</b><span>عملية فقد الماء عن طريق الثغور.</span></div></div></div></section><section class="cw" data-i="3"><div class="card"><div class="chip">ص٤٠ · كيف تُصنَّف النباتات؟</div><div class="clip"><img src="img/p040.jpg" width="900" height="1160" alt="صفحة ٤٠" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">تحتاج النباتات إلى <b>الهواء والماء والمكان المناسب</b> لكي تعيش وتنمو.<br>صنّف العلماء النباتات بحسب طريقة انتقال الماء والغذاء إلى: <b>لاوعائية</b> و<b>وعائية</b>.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>اللاوعائية</b> (الحزازيات): صغيرة الحجم، ليس لها نظام نقل، لا يتعدى طولها <b>سنتمترًا واحدًا</b>، وتمتص الماء مباشرة من الأرض.<br><b>الوعائية</b> (الأشجار): قد يزيد طولها على <b>٦٠ م</b>؛ لأن داخل ساقها نظام أوعية من الأنابيب المجوفة ينقل الماء والمواد الغذائية إلى أعلى الشجرة.</div></div></div></section><section class="cw" data-i="4"><div class="card"><div class="chip">ص٤١ · النباتات الوعائية</div><div class="clip"><img src="img/p041.jpg" width="900" height="1160" alt="صفحة ٤١" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">تنقسم النباتات الوعائية إلى: <b>بذرية</b> و<b>لابذرية</b>. والبذرية نوعان: <b>معرّاة البذور</b> و<b>مغطّاة البذور</b>.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>معرّاة البذور</b> (لا زهرية): لا تنبت لها أزهار، بذورها قاسية داخل <b>مخاريط</b>. مثل: الصنوبر والعرعر.<br><b>مغطّاة البذور</b> (زهرية): تنتج <b>أزهارًا</b>، وتحيط <b>الثمرة</b> ببذورها، ومنها ٢٥٠٠٠٠ نوع. مثل: التفاح والخوخ والقرع والكوسة والبامية.</div></div><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><b>البذرة</b> تحتوي على: نبات صغير (<b>الجنين</b>)، و<b>غذاء مختزن</b> يستخدمه الجنين لينمو، و<b>غلاف</b> يحميها من الجفاف والتلف.</div></div><div class="note fakh"><div class="nh">⚠️ فخ في الاختبار</div><div class="nt"><b>اللابذرية</b> مثل السرخسيات (ذيل الحصان) لا تنتج بذورًا، بل تنتج <b>أبواغًا</b> للتكاثر.<br>البوغ خلية تكاثرية تنتج نباتًا جديدًا يشبه النبات الذي جاءت منه، وله غلاف صلب يحميه من الجفاف.</div></div><div class="note hal"><div class="nh">✍️ حلّ سؤال الكتاب</div><div class="nt">نبات يصل طوله إلى ٢٠ مترًا ولا ينتج أزهارًا: هو نبات <b>وعائي من معرّاة البذور</b>.</div></div></div></section><section class="cw" data-i="5"><div class="card"><div class="chip">ص٤٢ · ما الجذور؟</div><div class="clip"><img src="img/p042.jpg" width="900" height="1160" alt="صفحة ٤٢" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><b>الجذر</b> جزء النبات الذي <b>يمتص الماء والأملاح المعدنية</b> من الأرض، و<b>يختزن الغذاء</b>، و<b>يدعم النبات ويثبّته</b> في التربة.<br>تمتص الجذور الماء عن طريق <b>الشعيرات الجذرية</b>.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">أجزاء الجذر:<br>🔸 <b>القلنسوة</b>: تغطي قمة الجذر، وتوفر له الصلابة والحماية في أثناء اختراقه التربة.<br>🔸 <b>البشرة</b>: الطبقة الخارجية، لها شعيرات جذرية تمتص الماء.<br>🔸 <b>القشرة</b>: تلي البشرة، وتختزن الغذاء.<br>🔸 <b>أوعية النقل</b>: في المركز، تنقل الماء والأملاح المعدنية.</div></div></div></section><section class="cw" data-i="6"><div class="card"><div class="chip">ص٤٣ · أنواع الجذور</div><div class="clip"><img src="img/p043.jpg" width="900" height="1160" alt="صفحة ٤٣" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>الجذور الهوائية</b>: لا تلامس الأرض أبدًا.<br><b>الجذور الليفية</b>: دقيقة متفرعة، لا تمتد كثيرًا في التربة.<br><b>الجذور الوتدية</b>: تنغرس عميقًا في التربة، ويتفرع عن جزئها الرئيس جذور جانبية صغيرة، مثل الجزر.</div></div><div class="note hal"><div class="nh">✍️ حلّ سؤال الكتاب</div><div class="nt"><b>منطقة مليئة بالجذور الوتدية</b>: نتوقع أن نجد الماء على <b>عمق كبير</b>.<br>سحب النبات ذي الجذر <b>الليفي</b> أسهل؛ لأنه لا ينغرس عميقًا.</div></div></div></section><section class="cw" data-i="7"><div class="card"><div class="chip">ص٤٤ · ما أهمية الساق في حياة النبات؟</div><div class="clip"><img src="img/p044.jpg" width="900" height="1160" alt="صفحة ٤٤" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">للساق وظيفتان: <b>دعم النبات</b> وحمل الأوراق والأزهار والفروع، و<b>تنظيم نقل الماء والغذاء</b>.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>الساق اللينة</b>: طرية خضراء يمكن ثنيها بسهولة، لونها الأخضر يدل على احتوائها <b>الكلوروفيل</b>.<br><b>الساق الخشبية</b>: محاطة بقشرة صلبة تحميها، ولا تحتوي على كلوروفيل، نشاهدها في الشجيرات والأشجار.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>الخشب</b>: ينقل الماء والأملاح المعدنية في <b>اتجاه واحد فقط</b> (من الجذور إلى الأوراق).<br><b>اللحاء</b>: ينقل <b>السكر</b> من الأوراق إلى أجزاء النبات في <b>اتجاهين</b> (من أعلى إلى أسفل وبالعكس).<br><b>الكامبيوم</b>: يفصل بينهما، وينتج خلايا كل من الخشب واللحاء.</div></div><div class="note fakh"><div class="nh">⚠️ فخ في الاختبار</div><div class="nt">نسيج الخشب لا يستطيع نقل الماء إلا <b>بعد موت خلاياه</b> حيث يصبح أجوف.</div></div></div></section><section class="cw" data-i="8"><div class="card"><div class="chip">ص٤٥ · ما الأوراق؟</div><div class="clip"><img src="img/p045.jpg" width="900" height="1160" alt="صفحة ٤٥" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">تقوم الأوراق بعملية <b>البناء الضوئي</b>، ويتم معظمها في <b>الطبقة العمادية</b>.<br>يحتاج النبات إلى ثلاثة أشياء: <b>ضوء الشمس، والماء، وثاني أكسيد الكربون</b>.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">معظم الأوراق <b>مسطحة وعريضة</b>، مما يسمح لها بامتصاص أكبر كمية من ضوء الشمس، ويمتص <b>الكلوروفيل</b> في البلاستيدات الخضراء الطاقة من ضوء الشمس.<br>تغطي الورقةَ <b>طبقة شمعية</b> تمنع تبخر الماء.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt">يدخل <b>ثاني أكسيد الكربون</b> من ثقوب في السطح السفلي للورقة تسمى <b>الثغور</b>، وتتحكم فيها <b>الخلايا الحارسة</b>:<br>💧 ماء كثير ← تنتفخ الخلايا الحارسة ← <b>تُفتح</b> الثغور ويخرج الماء الزائد (<b>النتح</b>).<br>🏜️ ماء قليل ← تنكمش الخلايا الحارسة ← <b>تُغلق</b> الثغور.</div></div></div></section><section class="cw" data-i="9"><div class="card"><div class="chip">ص٤٦ · النقل في النباتات</div><div class="clip"><img src="img/p046.jpg" width="900" height="1160" alt="صفحة ٤٦" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">يدخل ثاني أكسيد الكربون والماء إلى البلاستيدات الخضراء، ويتحدان في وجود طاقة ضوء الشمس، فينتج <b>الأكسجين والسكر</b>.<br>🧪 ثاني أكسيد الكربون + ماء ← (ضوء) ← سكر الجلوكوز + الأكسجين</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">ينتقل السكر إلى جميع الخلايا عبر <b>اللحاء</b>، ويُخزَّن الفائض منه. ويخرج معظم الأكسجين من <b>الثغور</b> باعتباره فضلات.<br>طريق الماء: يدخل من الجذور ← ينتقل عبر الخشب إلى الأوراق ← يُستعمل في إنتاج السكر ← يتبخر بعضه من الثغور.</div></div><div class="note hal"><div class="nh">✍️ حلّ سؤال الكتاب</div><div class="nt"><b>إذا لم تُسقَ النبتة أسبوعين</b>: تنكمش الخلايا الحارسة وتُغلق الثغور.<br>الصبار الصحراوي له بشرة ساق <b>أسمك</b> من شجرة الغابة المطيرة؛ ليحتفظ بالماء.</div></div></div></section><section class="cw" data-i="10"><div class="card"><div class="chip">📌 الخلاصة · أهم النقاط</div><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><ol class="sum"><li>تنقسم النباتات إلى <b>وعائية ولاوعائية</b>، وتنقسم الوعائية إلى <b>بذرية ولابذرية</b>.</li><li><b>تدعم الجذور</b> النبات وتزوّده بالماء والأملاح المعدنية، و<b>تدعم السيقان</b> النبات وتنقل المواد الضرورية إلى أجزائه.</li><li>تقوم <b>الأوراق</b> بعملية البناء الضوئي.</li></ol></div></div></div></section><section class="cw" data-i="11"><div class="card"><div class="chip">🧠 اختبري نفسك · ١ من ٥</div><div class="big-q">ماذا تسمى النباتات الزهرية؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt"><b>مغطّاة البذور</b>.</div></details></div></section><section class="cw" data-i="12"><div class="card"><div class="chip">🧠 اختبري نفسك · ٢ من ٥</div><div class="big-q">أيّ أجزاء الساق ينقل السكر من الأوراق إلى جذور النبات؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt"><b>اللحاء</b>.</div></details></div></section><section class="cw" data-i="13"><div class="card"><div class="chip">🧠 اختبري نفسك · ٣ من ٥</div><div class="big-q">ماذا يحدث للثغور في ورقة النبات إذا لم تُسقَ مدة أسبوعين؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt">تنكمش الخلايا الحارسة وتُغلق الثغور، فيُحفظ الماء.</div></details></div></section><section class="cw" data-i="14"><div class="card"><div class="chip">🧠 اختبري نفسك · ٤ من ٥</div><div class="big-q">لا تستطيع حشرة أن تعيش في وعاء مغلق، لكن إذا أضفنا نباتًا إلى الوعاء تستطيع العيش فيه. لماذا؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt">لأن النبات ينتج <b>الأكسجين</b> في عملية البناء الضوئي.</div></details></div></section><section class="cw" data-i="15"><div class="card"><div class="chip">🧠 اختبري نفسك · ٥ من ٥</div><div class="big-q">أيّ أنواع النباتات ينتج الثمار؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt"><b>النباتات مغطّاة البذور</b>.</div></details></div></section><section class="cw" data-i="16"><div class="card"><div class="cv"><div class="emo">🌟</div><h1>أحسنتِ!</h1><p class="hint">أنهيتِ مذاكرة الدرس. الآن جاء دور التحديات، وتذكّري: أول محاولة هي المحسوبة 🎯</p>
+ <a class="go" href="../?l=1-2">🎮 انتقلي إلى التحديات</a><a class="go alt" href="1-2.pdf" target="_blank">📄 صفحات الدرس PDF</a>
+ <button class="go alt" onclick="go(0)">↺ من البداية</button></div></div></section></main>
+<nav class="nav"><button id="prev" onclick="step(-1)">→ السابقة</button><span class="cnt" id="cnt"></span><button id="next" onclick="step(1)">التالية ←</button></nav>
+<div id="zm" onclick="zmx()"><button>✕ إغلاق</button><img id="zmi" alt=""></div>
+<div id="toc" onclick="if(event.target===this)tocx()"><div class="sh"><h3>☰ الفهرس</h3><button onclick="go(3);tocx()">ص٤٠ · كيف تُصنَّف النباتات؟</button><button onclick="go(4);tocx()">ص٤١ · النباتات الوعائية</button><button onclick="go(5);tocx()">ص٤٢ · ما الجذور؟</button><button onclick="go(6);tocx()">ص٤٣ · أنواع الجذور</button><button onclick="go(7);tocx()">ص٤٤ · ما أهمية الساق في حياة النبات؟</button><button onclick="go(8);tocx()">ص٤٥ · ما الأوراق؟</button><button onclick="go(9);tocx()">ص٤٦ · النقل في النباتات</button><button onclick="go(10);tocx()">📌 خلاصة الدرس</button><button onclick="go(11);tocx()">🧠 اختبري نفسك</button></div></div>
+<script>
+var N=17,cur=0,deck=document.getElementById('deck'),cs=deck.children,K='mahshi5_1-2';
+var AR='٠١٢٣٤٥٦٧٨٩';function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
+function ui(){document.getElementById('pb').style.width=((cur+1)/N*100)+'%';document.getElementById('cnt').textContent=ar(cur+1)+' / '+ar(N);
+ document.getElementById('prev').disabled=cur==0;document.getElementById('next').disabled=cur==N-1;try{localStorage.setItem(K,cur)}catch(e){} if(cur==N-1)setTimeout(confetti,350);}
+function go(i,inst){i=Math.max(0,Math.min(N-1,i));cs[i].scrollIntoView({behavior:inst?'auto':'smooth',inline:'start',block:'nearest'});cur=i;ui()}
+function step(d){go(cur+d)}
+var CF=false;function confetti(){if(CF)return;CF=true;try{var c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:99;width:100%;height:100%';document.body.appendChild(c);var W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,x=c.getContext('2d'),C=['#8b7be8','#f08bb4','#ffbf47','#2bb7a8','#5fc4ff','#ff6fa6','#7ee0a1'],t0=performance.now(),P=[];for(var i=0;i<200;i++)P.push({x:W*(.15+.7*Math.random()),y:H*.4,vx:(Math.random()-.5)*W*.018,vy:-H*(.012+Math.random()*.016),r:Math.random()*6,vr:(Math.random()-.5)*.3,s:(5+Math.random()*7)*devicePixelRatio,c:C[Math.floor(Math.random()*7)]});(function f(t){var e=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=H*.00045;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/2800);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(e<2800)requestAnimationFrame(f);else c.remove();})(t0);}catch(e){}}
+function zm(e){document.getElementById('zmi').src=e.src;document.getElementById('zm').classList.add('on')}
+function zmx(){document.getElementById('zm').classList.remove('on')}
+function toco(){document.getElementById('toc').classList.add('on')}
+function tocx(){document.getElementById('toc').classList.remove('on')}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.6){cur=+e.target.dataset.i;ui()}})},{root:deck,threshold:[.6]});
+Array.prototype.forEach.call(cs,function(c){io.observe(c)});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
+var s=0;try{s=+localStorage.getItem(K)||0}catch(e){}
+window.addEventListener('load',function(){if(s>0&&s<N)go(s,true);else ui();
+ for(var j=1;j<4&&j<N;j++)cs[j].querySelectorAll('img').forEach(function(im){im.loading='eager'})});
+ui();
+</script>
+<script>
+(function(){var P="chem-labs-3c9de",K="AIzaSyA8feIuu619z53rYQ4soTE15E0wD2x4k1k",D="projects/"+P+"/databases/(default)/documents";
+function day(){return new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}function inc(f){return {fieldPath:f,increment:{integerValue:"1"}}}
+try{if(navigator.onLine===false)return;fetch("https://firestore.googleapis.com/v1/"+D+":commit?key="+K,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+body:JSON.stringify({writes:[{transform:{document:D+"/adawat_stats/olum5",fieldTransforms:[inc("kitab")]}},{transform:{document:D+"/adawat_daily/"+day(),fieldTransforms:[inc("olum5_kitab")]}}]})}).catch(function(){});}catch(e){}})();
+</script>
+</body>
+</html>

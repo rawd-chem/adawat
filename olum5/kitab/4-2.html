@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8b7be8">
+<title>كتابي الذكي · التغيرات في الأنظمة البيئية</title>
+<style>
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-800-normal.woff2) format("woff2");font-weight:800}
+:root{--ink:#2b2350;--mut:#7a7399;--lav:#8b7be8;--lav2:#b8adf5;--pink:#f08bb4;--sky:#e9e5ff;--mint:#dff6f1;--line:#ebe6fb;
+--zubda:#f2a516;--zubdaB:#fff6dc;--farq:#8b6be8;--farqB:#f1ecff;--tawdih:#1fa596;--tawdihB:#e2f7f3;--fakh:#e5577d;--fakhB:#ffe9ef;--hal:#3b82d6;--halB:#e8f1fd}
+*{box-sizing:border-box}
+body{margin:0;font-family:Tajawal,system-ui,sans-serif;color:var(--ink)}
+b{font-weight:800}
+.note{border-radius:14px;border-inline-start:6px solid}
+.note.zubda{background:var(--zubdaB);border-color:var(--zubda)}.note.farq{background:var(--farqB);border-color:var(--farq)}.note.tawdih{background:var(--tawdihB);border-color:var(--tawdih)}.note.fakh{background:var(--fakhB);border-color:var(--fakh)}.note.hal{background:var(--halB);border-color:var(--hal)}
+.nh,.note summary{font-weight:800}
+.nt table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:10px;overflow:hidden;margin:4px 0;line-height:1.45}
+.nt th,.nt td{padding:4px 5px;text-align:center;border-bottom:1px solid #0000000d;border-inline-start:1px solid #0000000d;vertical-align:top}
+.farq .nt th{background:#e3daff}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:3px;margin:3px 0 5px;font-weight:800;color:var(--mut)}
+.chain span{border-radius:8px;padding:1px 7px;color:#fff}
+.c0{background:#3fb36b}.c1{background:#f2a516}.c2{background:#ee7c45}.c3{background:#e5577d}
+.map{display:flex;flex-direction:column;align-items:center}
+.mnode{border-radius:14px;padding:5px 12px;font-weight:800;text-align:center;color:#fff;min-width:140px;box-shadow:0 3px 10px #0000001a}
+.mnode small{display:block;font-weight:500;opacity:.95;line-height:1.45}
+.arr{color:var(--lav2);font-weight:800;line-height:1.1;text-align:center}.arr i{font-style:normal;color:var(--mut);display:block;font-weight:700}
+.sun{background:linear-gradient(135deg,#ffbf47,#ff9a3c)}.prod{background:#3fb36b}.cons{background:linear-gradient(135deg,#f2a516,#e5577d)}.dec{background:#8d6e63}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:8px}
+.mbox{border:2px dashed var(--lav2);border-radius:14px;padding:6px 8px;background:#fff}
+.mbox h5{margin:0 0 2px;color:var(--lav);font-weight:800}.mbox ul{margin:0;padding-inline-start:14px;line-height:1.55}
+.models{display:flex;gap:5px;width:100%}.models div{flex:1;background:var(--sky);border-radius:12px;padding:5px;text-align:center;line-height:1.4}.models b{display:block}
+.cmp{width:100%;border-collapse:separate;border-spacing:0;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px var(--line);line-height:1.45;background:#fff}
+.cmp th,.cmp td{padding:6px 5px;text-align:center;border-bottom:1px solid #0000000d;border-inline-start:1px solid #0000000d;vertical-align:top}
+.cmp th{background:var(--lav);color:#fff;font-weight:800}.cmp td:first-child{font-weight:800;background:var(--sky)}
+.sum{margin:0;padding-inline-start:20px}.sum li{margin:4px 0}
+.m5{background:linear-gradient(135deg,#8b7be8,#b06ad9)}.m6{background:#2bb7a8}
+.c4{background:#8b7be8}
+.cols{display:grid;gap:8px;margin:6px 0;align-items:stretch}
+.cols.n1{grid-template-columns:1fr}.cols.n2{grid-template-columns:1fr 1fr}.cols.n3{grid-template-columns:1fr 1fr 1fr}.cols.n4{grid-template-columns:1fr 1fr}
+.col{border-radius:14px;overflow:hidden;background:#fff;border:2px solid;display:flex;flex-direction:column}
+.col .chd{color:#fff;font-weight:800;text-align:center;padding:6px 6px;line-height:1.35}
+.col .ci{padding:7px 9px;line-height:1.5;border-top:1.5px dashed #0000001a}
+.col .chd+.ci{border-top:0}
+.col .ci small{display:block;font-size:.78em;font-weight:700;opacity:.7;margin-bottom:1px}
+.col.k0{border-color:#8b6be8;background:#f6f2ff}.col.k0 .chd{background:#8b6be8}.col.k0 small{color:#5b3fc4}
+.col.k1{border-color:#e5577d;background:#fff2f6}.col.k1 .chd{background:#e5577d}.col.k1 small{color:#b8284f}
+.col.k2{border-color:#1fa596;background:#ecfaf7}.col.k2 .chd{background:#1fa596}.col.k2 small{color:#0f7268}
+.col.k3{border-color:#e89a0c;background:#fff8e6}.col.k3 .chd{background:#e89a0c}.col.k3 small{color:#9a6400}
+.rws{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.rw{background:#fff;border-radius:12px;padding:6px 10px;border-inline-start:5px solid var(--lav);line-height:1.5}
+.rw b{display:block;color:var(--ink)}
+.rw span{display:block}.rw span small{font-weight:700;color:var(--mut);margin-inline-end:4px}.rw span small::after{content:":"}
+.who{display:flex;flex-direction:column;gap:10px}
+.wc{border-radius:16px;overflow:hidden;border:2px solid var(--wc);background:#fff}
+.wc .wh{background:var(--wc);color:#fff;font-weight:800;padding:6px 12px;display:flex;align-items:center;gap:8px}
+.wc .wh i{font-style:normal;font-size:1.3em}
+.wc .wr{display:flex;gap:8px;padding:6px 12px;border-top:1.5px dashed #0000001a;line-height:1.5}
+.wc .wh+.wr{border-top:0}
+.wc .wr>b{color:var(--wc)}
+.wc .wr{display:block}
+.wc .wr>b{display:inline-block;min-width:0;font-size:.85em;background:color-mix(in srgb,var(--wc) 14%,#fff);border-radius:99px;padding:0 9px;margin-bottom:2px}
+.wc .wr span{display:block}
+.wc .wr span b{color:var(--wc)}
+
+html,body{height:100%;overflow:hidden}
+body{background:linear-gradient(180deg,#f3eeff,#fff8fb);display:flex;flex-direction:column;height:100dvh;font-size:16.5px;line-height:1.75}
+.bar{flex:0 0 auto;background:linear-gradient(135deg,#8b7be8,#c88ee0 55%,#f08bb4);color:#fff;padding:10px 14px 9px;padding-top:max(10px,env(safe-area-inset-top))}
+.bar .r{display:flex;align-items:center;gap:8px}
+.bar .t{flex:1;font-weight:800;font-size:15.5px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button,.bar a{border:0;background:#ffffff33;color:#fff;border-radius:99px;padding:3px 11px;font:700 13px Tajawal,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.bar a.bk{background:#fff;color:#6b5bd6;font-weight:800;padding:3px 12px}
+.prog{height:6px;background:#ffffff40;border-radius:9px;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:#fff;border-radius:9px;transition:width .3s}
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.deck::-webkit-scrollbar{display:none}
+.cw{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;padding:14px 14px 8px;display:flex;justify-content:center;min-width:0}
+.card{width:100%;max-width:560px;background:#fff;border-radius:24px;box-shadow:0 10px 30px #8b7be82e;padding:16px 14px 18px;overflow-y:auto;max-height:100%;-webkit-overflow-scrolling:touch}
+.chip{display:inline-block;background:var(--ink);color:#fff;font-size:12.5px;font-weight:700;border-radius:99px;padding:1px 11px;margin-bottom:12px}
+.clip{background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 3px 12px #2b23501a}
+.clip img{width:100%;height:auto;display:block}
+.clip img+img{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.clip img.wide{border-radius:10px}
+.note{padding:10px 13px 11px;margin-top:12px}
+.nh,.note summary{font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.note summary{cursor:pointer;list-style:none}
+.note summary::-webkit-details-marker{display:none}
+.note summary em{font-style:normal;font-size:12.5px;color:var(--hal);font-weight:700;background:#fff;border-radius:99px;padding:0 9px;margin-inline-start:auto}
+.note[open] summary em{display:none}.note[open] .nt{margin-top:6px}
+.nt{font-size:16px}
+.nt table{font-size:14.5px}
+.cv{text-align:center;padding:6px 4px}
+.cv .emo{font-size:46px;line-height:1.2}
+.cv h1{font-size:25px;font-weight:800;margin:6px 0 2px;line-height:1.4}
+.cv .u{color:var(--mut);font-size:14px;font-weight:700}
+.eq{background:var(--sky);border-radius:16px;padding:10px 14px;font-weight:700;margin:14px 0;text-align:right}
+.eq small{display:block;color:var(--mut);font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.legend span{border-radius:99px;padding:3px 11px;font-size:13.5px;font-weight:700}
+.lg-zubda{background:var(--zubdaB);color:#9a6400}.lg-farq{background:var(--farqB);color:#5b3fc4}.lg-tawdih{background:var(--tawdihB);color:#0f7268}.lg-fakh{background:var(--fakhB);color:#b8284f}.lg-hal{background:var(--halB);color:#1f5fae}
+.hint{color:var(--mut);font-size:15px;font-weight:700;margin:14px 0 0}
+.big-q{font-size:19px;font-weight:800;line-height:1.65;background:var(--sky);border-radius:18px;padding:14px}
+.vocab .v{display:flex;flex-direction:column;border-bottom:1px dashed var(--line);padding:5px 0}
+.vocab .v b{background:linear-gradient(transparent 55%,#ffe58a 55%);align-self:flex-start;padding:0 2px}
+.vocab .v span{font-size:15px}
+.map .mnode{font-size:16px}.map small{font-size:13px}.arr{font-size:20px}.arr i{font-size:12.5px}.mbox{font-size:13.5px}.mbox h5{font-size:14px}.models{font-size:13.5px;margin-top:2px}
+.cmp{font-size:14.5px}
+.go{display:block;text-align:center;text-decoration:none;background:linear-gradient(135deg,var(--lav),var(--pink));color:#fff;font:800 17px Tajawal,sans-serif;border:0;width:100%;border-radius:18px;padding:13px;margin:12px 0 0;cursor:pointer}
+.go.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.nav{flex:0 0 auto;display:flex;gap:10px;padding:8px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom));align-items:center}
+.nav button{flex:1;border:0;border-radius:16px;padding:11px;font:800 16px Tajawal,sans-serif;cursor:pointer}
+#prev{background:#fff;color:var(--ink);border:1.5px solid var(--line)!important}
+#next{background:linear-gradient(135deg,var(--lav),var(--pink));color:#fff}
+.nav button:disabled{opacity:.4}
+.cnt{font-weight:800;color:var(--mut);font-size:14px;min-width:62px;text-align:center}
+#toc{position:fixed;inset:0;background:#1b153088;display:none;z-index:9;align-items:flex-end;justify-content:center}
+#toc.on{display:flex}
+#toc .sh{background:#fff;border-radius:24px 24px 0 0;width:100%;max-width:560px;padding:14px;max-height:80dvh;overflow:auto}
+#toc h3{margin:0 0 8px;font-weight:800}
+#toc .sh button{display:block;width:100%;text-align:right;border:0;background:var(--sky);border-radius:14px;padding:10px 14px;margin:6px 0;font:700 15.5px Tajawal,sans-serif;color:var(--ink);cursor:pointer}
+@media (min-width:900px){.cw{padding:20px}}
+
+.clip img{cursor:zoom-in}
+#zm{position:fixed;inset:0;background:#1b1530ee;z-index:20;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
+#zm.on{display:block}#zm img{width:180%;max-width:none;display:block;margin:0 auto}
+#zm button{position:fixed;top:max(12px,env(safe-area-inset-top));left:12px;z-index:21;border:0;background:#fff;color:#2b2350;border-radius:99px;padding:8px 16px;font:800 16px Tajawal,sans-serif}
+.zt{display:block;text-align:center;color:var(--mut);font-size:12.5px;font-weight:700;margin-top:4px}
+</style>
+</head>
+<body>
+<header class="bar"><div class="r"><a class="bk" href="../?l=4-2">→ رجوع</a><div class="t">📖 التغيرات في الأنظمة البيئية</div><button onclick="toco()">☰ الفهرس</button><a href="../" title="نجمات العلوم">⭐</a></div><div class="prog"><i id="pb"></i></div></header>
+<main class="deck" id="deck"><section class="cw" data-i="0"><div class="card"><div class="cv"><div class="emo">📖</div><h1>التغيرات في الأنظمة البيئية</h1><div class="u">الفصل الرابع: الدورات والتغيرات في الأنظمة البيئية · الصفحات ١٢٦ – ١٣٥</div>
+ <div class="eq"><small>❓ السؤال الأساسي</small>كيف تغيّر الأحداث الطبيعية والإنسان النظام البيئي؟</div>
+ <div class="legend"><span class="lg-zubda">💡 الزبدة</span><span class="lg-farq">⚖️ انتبهي للفرق</span><span class="lg-tawdih">🔍 توضيح</span><span class="lg-fakh">⚠️ فخ في الاختبار</span><span class="lg-hal">✍️ حلّ سؤال الكتاب</span></div>
+ <p class="hint">في كل بطاقة صفحة من الكتاب: اقرئيها ثم اقرئي حاشيتها، ثم اسحبي إلى البطاقة التالية 👈<br>🔍 اضغطي على الصفحة لتكبيرها.</p></div></section><section class="cw" data-i="1"><div class="card"><div class="chip">أنظر وأتساءل</div><div class="big-q">كان هذا البناء عامرًا منذ زمن بعيد، وصار اليوم مهجورًا تنبت بين أحجاره النباتات وتعلوه جذور الأشجار! ما الذي تغيّر في هذا النظام البيئي؟</div><details class="note hal"><summary>✍️ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt">حلّت مخلوقات جديدة كالنباتات والأشجار محل ما كان فيه، وهذا التغير التدريجي يسمى <b>التعاقب</b>.</div></details></div></section><section class="cw" data-i="2"><div class="card"><div class="chip">📝 مفردات الدرس</div><div class="vocab"><div class="v"><b>النوع المنقرض</b><span>نوع مات آخر فرد منه، فلم يعد له وجود على الأرض.</span></div><div class="v"><b>النوع المهدد بالانقراض</b><span>نوع يتعرض لخطر موت أعداد كبيرة منه.</span></div><div class="v"><b>التعاقب</b><span>تغيّر النظام البيئي إلى نظام بيئي جديد ومختلف، تحل فيه أنواع محل أنواع أخرى.</span></div><div class="v"><b>التعاقب الأولي</b><span>تعاقب يبدأ في منطقة خالية تقريبًا من المخلوقات، على صخور جرداء.</span></div><div class="v"><b>الأنواع الرائدة</b><span>أوائل المخلوقات التي تعيش في المنطقة، كالأشنات وبعض النباتات فوق الصخور.</span></div><div class="v"><b>مجتمع الرواد الحيوي</b><span>مجتمع تبنيه الأنواع الرائدة مع المخلوقات المجهرية.</span></div><div class="v"><b>مجتمع الذروة</b><span>المرحلة الأخيرة من التعاقب، كالغابة.</span></div><div class="v"><b>التعاقب الثانوي</b><span>تكوّن مجتمع جديد بدل مجتمع قائم قبله لم تُدمَّر عناصره تمامًا.</span></div></div></div></section><section class="cw" data-i="3"><div class="card"><div class="chip">ص١٢٨ · كيف تتغير الأنظمة البيئية؟</div><div class="clip"><img src="img/p128.jpg" width="900" height="1160" alt="صفحة ١٢٨" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">تتغير الأنظمة البيئية بسبب <b>الأحداث الطبيعية</b> أو بفعل <b>الإنسان والمخلوقات الحية</b>.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt"><b>الأحداث الطبيعية</b>: كوارث لا دخل للإنسان فيها، مثل <b>الزلازل والفيضانات والعواصف والبراكين والجفاف</b>. قد يصلح الإنسان بعض الضرر، لكنه لا يستطيع منع وقوعها.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">🦫 <b>القندس</b> يبني حواجز تشبه السدود من الطين والحجارة ليكوّن بركة، فيهيئ مواطن ومصادر غذاء جديدة لمخلوقات أخرى، وقد تسبب الحواجز فيضانًا إذا انهارت.</div></div></div></section><section class="cw" data-i="4"><div class="card"><div class="chip">ص١٢٩ · المخلوقات والإنسان يغيّران البيئة</div><div class="clip"><img src="img/p129.jpg" width="900" height="1160" alt="صفحة ١٢٩" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">🪸 <b>المرجان</b> يغيّر نظامه البيئي ببناء <b>الشعب المرجانية</b> التي تشكل مواطن جديدة للعديد من المخلوقات المائية.</div></div><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><b>الإنسان</b> يعيد تشكيل النظام البيئي بما يناسب احتياجاته، وهذه التغيرات عادة <b>تدمر المواطن أو تغيرها</b>:<br>🪓 يقطع الأشجار لبناء البيوت، ويفجر الجبال لشق الطرق.<br>🏭 غازات السيارات والمصانع تلوث <b>الهواء</b>، والمبيدات تلوث <b>الماء والتربة</b>.<br>🔄 يُدخل أنواعًا من المخلوقات ويُقصي أنواعًا أخرى، فيخل بالتوازن.</div></div><div class="note fakh"><div class="nh">⚠️ فخ في الاختبار</div><div class="nt">جميع الأنظمة البيئية في حالة <b>تغير دائم</b>.<br>قد تؤثر التغيرات الطبيعية أحيانًا أكثر من الإنسان، كالبركان الذي يدمر المنطقة كلها.</div></div></div></section><section class="cw" data-i="5"><div class="card"><div class="chip">ص١٣٠ · ماذا يحدث عندما تتغير الأنظمة البيئية؟</div><div class="clip"><img src="img/p130.jpg" width="900" height="1160" alt="صفحة ١٣٠" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">تستجيب المخلوقات للتغير لكي تعيش: بعضها <b>يهاجر</b> إلى مواطن أخرى، وبعضها <b>يتكيف</b> مع التغيرات.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt">عندما لا يستطيع النوع الاستجابة يأخذ في <b>الانقراض</b>: يكون معدل موت أفراده أعلى من الولادات الجديدة.<br>عندما يموت آخر فرد منه يصبح <b>نوعًا منقرضًا</b>، أي لم يعد له وجود على الأرض، مثل <b>الديناصورات</b>.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">يسبب <b>التلوث والامتداد العمراني وتدمير المواطن والصيد الجائر</b> انقراض الآلاف من الأنواع.<br><b>الثعلب التسماني</b> انقرض قبل حوالي ٦٥ عامًا؛ لأن الإنسان صاده ليحمي ماشيته.<br><b>غزال الريم</b> مهدد بالانقراض بسبب الصيد الجائر والتلوث.</div></div></div></section><section class="cw" data-i="6"><div class="card"><div class="chip">ص١٣١ · الأنواع المهددة بالانقراض</div><div class="clip"><img src="img/p131.jpg" width="900" height="1160" alt="صفحة ١٣١" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><b>الأنواع المهددة بالانقراض</b>: أنواع تتعرض لخطر موت أعداد كبيرة منها، مثل:<br>🐢 <b>سلحفاة منقار الصقر</b>: تعيش في الشعب المرجانية وشواطئ الخليج العربي، ويهددها الصيد وتلوث الماء وفقد الموطن.<br>🐋 <b>الحوت المستقيم</b>: لم يبق منه سوى بضع مئات.<br>🌵 أنواع من <b>الصبار</b>: بسبب الإقبال على استخراج زيوتها.<br>🌳 <b>شجر الأرطى</b>: في الدهناء والربع الخالي والمنطقة الشرقية، ويهدده الاحتطاب.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">🇸🇦 تبذل <b>المملكة</b> جهودًا لحماية المخلوقات وإنمائها، مثل: <b>المها العربي (الوضيحي)</b>، والغزلان، و<b>النمر العربي</b>، والأرنب البري، وطيور <b>الحبارى</b>، وأطلقتها في محميات طبيعية منها: محمية الوعول، ومحمية الإمام سعود بن عبدالعزيز، ومحمية الملك سلمان بن عبدالعزيز الملكية.</div></div><div class="note hal"><div class="nh">✍️ حلّ سؤال الكتاب</div><div class="nt"><b>لماذا يحتاج النوع المهدد إلى ذكر وأنثى على الأقل؟</b> ليتكاثر تكاثرًا جنسيًا.</div></div></div></section><section class="cw" data-i="7"><div class="card"><div class="chip">ص١٣٢ · التعاقب الأولي</div><div class="clip"><img src="img/p132.jpg" width="900" height="1160" alt="صفحة ١٣٢" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><b>التعاقب</b>: تغيّر النظام البيئي إلى نظام جديد ومختلف، تحل فيه أنواع محل أنواع أخرى. وله صورتان: <b>أولي</b> و<b>ثانوي</b>.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt"><b>التعاقب الأولي</b>: يبدأ في منطقة فيها عدد قليل من المخلوقات، أو ماتت مخلوقاتها، ويتكون أولًا من <b>صخور</b> ودقائق غبار وبعض البذور.<br>ثم تظهر <b>الأنواع الرائدة</b> (الأشنات وبعض النباتات فوق الصخور)، فتبني مع المخلوقات المجهرية <b>مجتمع الرواد الحيوي</b>.</div></div><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">تتكسر الصخور في أثناء نمو الأنواع الرائدة فتتكون <b>التربة</b>، وبعد موتها تحللها البكتيريا فتزيد المواد الضرورية للتربة، فتنمو النباتات بشكل أفضل.<br>والتغير في أنواع النباتات يؤدي إلى تغير أنواع الحيوانات.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>مراحل التعاقب الأولي</b>:<br>صخور جرداء ← أشنات وحزازيات ← أعشاب ← شجيرات ← أشجار ← غابة (مجتمع الذروة).</div></div></div></section><section class="cw" data-i="8"><div class="card"><div class="chip">ص١٣٣ · مجتمع الذروة</div><div class="clip"><img src="img/p133.jpg" width="900" height="1160" alt="صفحة ١٣٣" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt">النباتات الزهرية تجذب ناقلي حبوب اللقاح (الحشرات والطيور والثدييات الصغيرة)، وهذه تجذب المخلوقات المفترسة.<br>إذا كانت المنطقة رطبة بشكل كافٍ تنمو الأشجار الصغيرة، فتحجب أوراقها أشعة الشمس، فتنمو تحتها نباتات تحتاج إلى ضوء أقل.</div></div><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt">عندما تملأ الأشجار المنطقة تصبح <b>غابة</b>، وهي <b>مجتمع الذروة</b>: المرحلة الأخيرة من التعاقب.<br>يحافظ المجتمع على ذروته ما لم تحدث كارثة طبيعية أو تدخّل جائر من الإنسان.</div></div><div class="note hal"><div class="nh">✍️ حلّ سؤال الكتاب</div><div class="nt"><b>لماذا تنمو النباتات الكبيرة بدل الأشنات والحزازيات؟</b> لتكوّن التربة وزيادة المواد الضرورية فيها.</div></div></div></section><section class="cw" data-i="9"><div class="card"><div class="chip">ص١٣٤ · التعاقب الثانوي</div><div class="clip"><img src="img/p134.jpg" width="900" height="1160" alt="صفحة ١٣٤" loading="lazy" onclick="zm(this)"></div><span class="zt">🔍 اضغطي على الصفحة لتكبيرها</span><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><b>التعاقب الثانوي</b>: تكوّن مجتمع جديد بدل مجتمع قائم قبله <b>لم تُدمَّر عناصره تمامًا</b>، كغابة دمّرها حريق.</div></div><div class="note farq"><div class="nh">⚖️ انتبهي للفرق</div><div class="nt"><b>التعاقب الأولي</b>: يبدأ من صخور جرداء بلا تربة، فيكون <b>أبطأ</b>.<br><b>التعاقب الثانوي</b>: يبدأ بوجود <b>التربة</b> وبعض المخلوقات الحية، فيكون <b>أسرع</b>.</div></div><div class="note tawdih"><div class="nh">🔍 توضيح</div><div class="nt"><b>مزرعة مهجورة</b>: تنمو الأعشاب ← ثم الشجيرات ← ثم الأشجار، وتتنافس على الضوء والمكان والغذاء حتى تتغلب الأشجار وتتحول المنطقة إلى غابة.<br><b>بعد الحريق</b>: تنمو شجيرات صغيرة تصبح أشجارًا كبيرة خلال <b>٤٠ أو ٥٠ سنة</b>، فتعود غابة من جديد.</div></div></div></section><section class="cw" data-i="10"><div class="card"><div class="chip">📌 الخلاصة · أهم النقاط</div><div class="note zubda"><div class="nh">💡 الزبدة</div><div class="nt"><ol class="sum"><li>الكوارث الطبيعية والمخلوقات الحية ونشاطات الإنسان <b>تغيّر النظام البيئي</b>.</li><li>للانقراض أسباب عدة، ومعظم الأنواع تنقرض بسبب <b>فقدانها الموطن</b>.</li><li><b>التعاقب الأولي</b> يحول المنطقة الخالية إلى مجتمع حيوي، و<b>التعاقب الثانوي</b> يغير المجتمع السابق إلى آخر.</li></ol></div></div></div></section><section class="cw" data-i="11"><div class="card"><div class="chip">🧠 اختبري نفسك · ١ من ٥</div><div class="big-q">ماذا تسمى أوائل المخلوقات التي تعيش في المنطقة؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt"><b>الأنواع الرائدة</b>.</div></details></div></section><section class="cw" data-i="12"><div class="card"><div class="chip">🧠 اختبري نفسك · ٢ من ٥</div><div class="big-q">ما التسلسل الصحيح لظهور المخلوقات في التعاقب؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt"><b>أشنات ← أعشاب ← شجيرات ← أشجار</b>.</div></details></div></section><section class="cw" data-i="13"><div class="card"><div class="chip">🧠 اختبري نفسك · ٣ من ٥</div><div class="big-q">لماذا يحدث التعاقب الثانوي أسرع من التعاقب الأولي؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt">لوجود <b>التربة</b> وبعض المخلوقات الحية.</div></details></div></section><section class="cw" data-i="14"><div class="card"><div class="chip">🧠 اختبري نفسك · ٤ من ٥</div><div class="big-q">حريق في منطقة عشبية. أيّ نوع من التعاقب يبدأ بعده؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt"><b>التعاقب الثانوي</b>.</div></details></div></section><section class="cw" data-i="15"><div class="card"><div class="chip">🧠 اختبري نفسك · ٥ من ٥</div><div class="big-q">إذا تكوّنت طبقة تربة سمكها ٢ ملم كل ١٠ سنوات، فكم سنة نحتاج لتكوين ٢ سم؟</div><details class="note hal"><summary>✅ الجواب<em>فكّري ثم اضغطي</em></summary><div class="nt">٢ سم = ٢٠ ملم، و٢٠ ÷ ٢ = ١٠، و١٠ × ١٠ = <b>١٠٠ سنة</b>.</div></details></div></section><section class="cw" data-i="16"><div class="card"><div class="cv"><div class="emo">🌟</div><h1>أحسنتِ!</h1><p class="hint">أنهيتِ مذاكرة الدرس. الآن جاء دور التحديات، وتذكّري: أول محاولة هي المحسوبة 🎯</p>
+ <a class="go" href="../?l=4-2">🎮 انتقلي إلى التحديات</a><a class="go alt" href="4-2.pdf" target="_blank">📄 صفحات الدرس PDF</a>
+ <button class="go alt" onclick="go(0)">↺ من البداية</button></div></div></section></main>
+<nav class="nav"><button id="prev" onclick="step(-1)">→ السابقة</button><span class="cnt" id="cnt"></span><button id="next" onclick="step(1)">التالية ←</button></nav>
+<div id="zm" onclick="zmx()"><button>✕ إغلاق</button><img id="zmi" alt=""></div>
+<div id="toc" onclick="if(event.target===this)tocx()"><div class="sh"><h3>☰ الفهرس</h3><button onclick="go(3);tocx()">ص١٢٨ · كيف تتغير الأنظمة البيئية؟</button><button onclick="go(4);tocx()">ص١٢٩ · المخلوقات والإنسان يغيّران البيئة</button><button onclick="go(5);tocx()">ص١٣٠ · ماذا يحدث عندما تتغير الأنظمة البيئية؟</button><button onclick="go(6);tocx()">ص١٣١ · الأنواع المهددة بالانقراض</button><button onclick="go(7);tocx()">ص١٣٢ · التعاقب الأولي</button><button onclick="go(8);tocx()">ص١٣٣ · مجتمع الذروة</button><button onclick="go(9);tocx()">ص١٣٤ · التعاقب الثانوي</button><button onclick="go(10);tocx()">📌 خلاصة الدرس</button><button onclick="go(11);tocx()">🧠 اختبري نفسك</button></div></div>
+<script>
+var N=17,cur=0,deck=document.getElementById('deck'),cs=deck.children,K='mahshi5_4-2';
+var AR='٠١٢٣٤٥٦٧٨٩';function ar(n){return String(n).replace(/\d/g,function(d){return AR[d]})}
+function ui(){document.getElementById('pb').style.width=((cur+1)/N*100)+'%';document.getElementById('cnt').textContent=ar(cur+1)+' / '+ar(N);
+ document.getElementById('prev').disabled=cur==0;document.getElementById('next').disabled=cur==N-1;try{localStorage.setItem(K,cur)}catch(e){} if(cur==N-1)setTimeout(confetti,350);}
+function go(i,inst){i=Math.max(0,Math.min(N-1,i));cs[i].scrollIntoView({behavior:inst?'auto':'smooth',inline:'start',block:'nearest'});cur=i;ui()}
+function step(d){go(cur+d)}
+var CF=false;function confetti(){if(CF)return;CF=true;try{var c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:99;width:100%;height:100%';document.body.appendChild(c);var W=c.width=innerWidth*devicePixelRatio,H=c.height=innerHeight*devicePixelRatio,x=c.getContext('2d'),C=['#8b7be8','#f08bb4','#ffbf47','#2bb7a8','#5fc4ff','#ff6fa6','#7ee0a1'],t0=performance.now(),P=[];for(var i=0;i<200;i++)P.push({x:W*(.15+.7*Math.random()),y:H*.4,vx:(Math.random()-.5)*W*.018,vy:-H*(.012+Math.random()*.016),r:Math.random()*6,vr:(Math.random()-.5)*.3,s:(5+Math.random()*7)*devicePixelRatio,c:C[Math.floor(Math.random()*7)]});(function f(t){var e=t-t0;x.clearRect(0,0,W,H);P.forEach(function(p){p.vy+=H*.00045;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.globalAlpha=Math.max(0,1-e/2800);x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore();});if(e<2800)requestAnimationFrame(f);else c.remove();})(t0);}catch(e){}}
+function zm(e){document.getElementById('zmi').src=e.src;document.getElementById('zm').classList.add('on')}
+function zmx(){document.getElementById('zm').classList.remove('on')}
+function toco(){document.getElementById('toc').classList.add('on')}
+function tocx(){document.getElementById('toc').classList.remove('on')}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&e.intersectionRatio>.6){cur=+e.target.dataset.i;ui()}})},{root:deck,threshold:[.6]});
+Array.prototype.forEach.call(cs,function(c){io.observe(c)});
+document.addEventListener('keydown',function(e){if(e.key==='ArrowLeft')step(1);if(e.key==='ArrowRight')step(-1)});
+var s=0;try{s=+localStorage.getItem(K)||0}catch(e){}
+window.addEventListener('load',function(){if(s>0&&s<N)go(s,true);else ui();
+ for(var j=1;j<4&&j<N;j++)cs[j].querySelectorAll('img').forEach(function(im){im.loading='eager'})});
+ui();
+</script>
+<script>
+(function(){var P="chem-labs-3c9de",K="AIzaSyA8feIuu619z53rYQ4soTE15E0wD2x4k1k",D="projects/"+P+"/databases/(default)/documents";
+function day(){return new Date(Date.now()+3*3600e3).toISOString().slice(0,10)}function inc(f){return {fieldPath:f,increment:{integerValue:"1"}}}
+try{if(navigator.onLine===false)return;fetch("https://firestore.googleapis.com/v1/"+D+":commit?key="+K,{method:"POST",headers:{"Content-Type":"application/json"},keepalive:true,
+body:JSON.stringify({writes:[{transform:{document:D+"/adawat_stats/olum5",fieldTransforms:[inc("kitab")]}},{transform:{document:D+"/adawat_daily/"+day(),fieldTransforms:[inc("olum5_kitab")]}}]})}).catch(function(){});}catch(e){}})();
+</script>
+</body>
+</html>

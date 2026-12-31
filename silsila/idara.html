@@ -41,7 +41,18 @@ details[open] summary:before{content:"▼ "}
 #lb{position:fixed;inset:0;background:rgba(5,15,28,.92);display:none;align-items:center;justify-content:center;z-index:50;padding:12px}
 #lb.on{display:flex}
 #lb img{max-width:100%;max-height:100%;border-radius:10px}
+#impact .lead{font-size:18px;font-weight:700;background:#eaf6f5;border-radius:12px;padding:12px 14px;margin:8px 0}
+.pp{margin:10px 0 16px}.pp .lg{display:flex;gap:18px;font-size:14px;margin-bottom:8px}.pp .lg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-left:6px;vertical-align:-2px}
+.pr{display:grid;grid-template-columns:170px 1fr;gap:10px;align-items:center;padding:7px 0;border-top:1px solid #e8eef5;break-inside:avoid}
+.pr .n{font-weight:800;color:var(--navy);line-height:1.4}.pr .n small{display:block;font-weight:400;color:#5b6b7d}
+.br{display:flex;align-items:center;gap:8px;height:18px;margin:2px 0}.br i{display:block;height:14px;border-radius:0 0 0 0;border-top-left-radius:4px;border-bottom-left-radius:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}.br b{font-size:14px}
+.q{border-right:4px solid var(--amber);background:#fffaf0;border-radius:8px;padding:8px 12px;margin:6px 0;break-inside:avoid}.q small{display:block;color:#5b6b7d}
+.flt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-weight:700}
+.tw{overflow-x:auto}
+@media(max-width:560px){.pr{grid-template-columns:1fr;gap:2px}.report{padding:12px}table{font-size:13px}th,td{padding:5px 4px}}
 @media print{
+  .flt{display:none!important}
+  body.imp #more{display:none!important}
   body{background:#fff;font-size:12px}
   .bar,.note.noprint,#lb{display:none!important}
   .wrap{max-width:none;padding:0}
@@ -57,8 +68,11 @@ details[open] summary:before{content:"▼ "}
 <div class="wrap">
   <div class="bar">
     <button class="btn" id="reload" type="button">تحديث البيانات</button>
-    <button class="btn alt" id="print" type="button">تجهيز للطباعة / حفظ PDF</button>
+    <button class="btn" id="printImp" type="button">طباعة تقرير الأثر</button>
+    <button class="btn alt" id="print" type="button">طباعة التقرير الكامل</button>
+    <button class="btn alt" id="csv" type="button">تنزيل البيانات لإكسل</button>
   </div>
+  <label class="flt" style="display:block"><input type="checkbox" id="trial" style="width:20px;height:20px;vertical-align:-4px;margin-left:8px">إظهار بيانات التجربة السابقة للإرسال أيضًا</label>
   <p class="note noprint" id="status">جارٍ التحميل...</p>
 
   <div class="report" id="report">
@@ -69,17 +83,21 @@ details[open] summary:before{content:"▼ "}
       <div class="g">المنفذة: المعلمة عبير الخماش</div>
     </div>
 
+    <div id="impact"></div>
+    <div id="more">
+    <h2>المتابعة العامة</h2>
     <div class="kpis" id="kpis"></div>
 
     <h2>ملخص الحلقات</h2>
-    <table>
+    <div class="tw"><table>
       <thead><tr><th>الحلقة</th><th>المشاهدات</th><th>الحاضرات</th><th>المطبِّقات</th><th>نسبة التطبيق</th><th>الإتقان قبل</th><th>الإتقان بعد</th></tr></thead>
       <tbody id="sumBody"></tbody>
-    </table>
+    </table></div>
 
     <div id="sections"></div>
     <h2>اقتراحات الموضوعات</h2>
     <ol id="sugg" class="names" style="columns:1"></ol>
+    </div>
 
     <div class="stamp"><img src="khatm2.png" alt="" onerror="this.style.display='none'"></div>
   </div>
@@ -144,6 +162,66 @@ var lb=document.getElementById('lb'), lbImg=lb.querySelector('img');
 lb.addEventListener('click',function(){ lb.classList.remove('on'); lbImg.removeAttribute('src'); });
 function zoom(s){ lbImg.src=s; lb.classList.add('on'); }
 
+/* ============ أثر السلسلة بالأرقام ============ */
+var LAUNCH=Date.parse('2026-12-31T12:30:00+03:00'); /* ما قبله بيانات تجربة */
+var SER=[['d','Google Drive'],['f','Microsoft Forms'],['r','مساعد الاسترجاع'],['k','مساعد الخطط العلاجية والإثرائية'],['m','مساعد المراجعة النهائية'],['q','مساعد قوالب الاختبارات']];
+function serOf(w){ return String(w||'').charAt(0); }
+function numOf(w){ return String(w||'').slice(1); }
+function norm(n){ return String(n||'').replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/\s+/g,' ').trim(); }
+function ms(d){ try{ return d.at.toMillis(); }catch(e){ return 0; } }
+function num(x){ return typeof x==='number'; }
+function impactData(hdocs,sdocs){
+  var known={}; LESSONS.forEach(function(L){ known[L.id]=L; });
+  var app={},notes=[],seen={};
+  sdocs.forEach(function(d){ if(!known[d.w]) return; var k=norm(d.name)+'|'+d.w; app[k]=(app[k]||0)+1; var t=(d.note||'').trim(); if(t.length>3&&!seen[k+t]){ seen[k+t]=1; notes.push({t:t,name:d.name,w:d.w}); } });
+  var rec={};
+  hdocs.filter(function(d){ return d.k==='dh'&&known[d.w]; }).sort(function(a,b){ return ms(a)-ms(b); }).forEach(function(d){
+    var k=norm(d.name)+'|'+d.w,o=rec[k]||{key:norm(d.name),w:d.w}; o.name=d.name; o.school=d.school; o.at=ms(d)||o.at; if(num(d.pre)&&num(d.post)){ o.pre=d.pre; o.post=d.post; } o.pics=app[k]||0; rec[k]=o;
+  });
+  return {rows:Object.keys(rec).map(function(k){ return rec[k]; }),notes:notes,known:known};
+}
+function kpiRow(list){ var g=el('div',{'class':'kpis'}); list.forEach(function(x){ var b=el('div',{'class':'kpi'}); b.appendChild(el('b',null,String(x[1]))); b.appendChild(document.createTextNode(x[0])); g.appendChild(b); }); return g; }
+function impact(hdocs,sdocs){
+  var box=document.getElementById('impact'); box.textContent=''; box.appendChild(el('h2',null,'أثر السلسلة بالأرقام'));
+  var D=impactData(hdocs,sdocs), rows=D.rows;
+  if(!rows.length){ box.appendChild(el('div',{'class':'lead'},'لا توجد بيانات بعد. تظهر الأرقام هنا بعد أن ترسل أول معلمة تطبيقها.')); return; }
+  var T={},SC={}; rows.forEach(function(o){ var t=T[o.key]=T[o.key]||{name:o.name,school:o.school,done:{},n:0,pre:[],post:[]}; t.name=o.name; t.school=o.school; SC[norm(o.school)]=1; if(o.pics){ t.n++; t.done[o.w]=1; } if(num(o.pre)){ t.pre.push(o.pre); t.post.push(o.post); } });
+  var keys=Object.keys(T), total={}; LESSONS.forEach(function(L){ var c=serOf(L.id); total[c]=(total[c]||0)+1; });
+  function finished(t){ return SER.filter(function(s){ return LESSONS.filter(function(L){ return serOf(L.id)===s[0]&&t.done[L.id]; }).length===total[s[0]]; }); }
+  var fin=keys.filter(function(k){ return finished(T[k]).length; }).length;
+  var nDone=rows.filter(function(o){ return o.pics; }).length;
+  var pairs=rows.filter(function(o){ return num(o.pre); }), a=avg(pairs.map(function(o){ return o.pre; })), b=avg(pairs.map(function(o){ return o.post; }));
+  var up=pairs.filter(function(o){ return o.post>o.pre; }).length;
+  var lead='عدد المعلمات المشاركات: '+keys.length+'، وعدد التطبيقات الموثّقة بالصور: '+nDone+'.';
+  if(pairs.length) lead+=' متوسط الإتقان قبل الحلقات '+f1(a)+' من 5، وبعدها '+f1(b)+' من 5.';
+  box.appendChild(el('div',{'class':'lead'},lead));
+  box.appendChild(kpiRow([['معلمات مشاركات',keys.length],['مدارس',Object.keys(SC).length],['تطبيقات موثّقة بصورة',nDone],['معلمات أتممن سلسلة',fin],['الإتقان قبل (من 5)',f1(a)],['الإتقان بعد (من 5)',f1(b)],['تقييمات ارتفع فيها الإتقان',pairs.length?Math.round(100*up/pairs.length)+'%':'—']]));
+  if(pairs.length){
+    box.appendChild(el('h2',null,'الإتقان قبل كل سلسلة وبعدها'));
+    var pp=el('div',{'class':'pp'}), lg=el('div',{'class':'lg'}); [['#a9b8c8','قبل'],['#0e8a8a','بعد']].forEach(function(x){ var sp=el('span'); sp.appendChild(el('i',{style:'background:'+x[0]})); sp.appendChild(document.createTextNode(x[1])); lg.appendChild(sp); }); pp.appendChild(lg);
+    SER.forEach(function(s){ var ps=pairs.filter(function(o){ return serOf(o.w)===s[0]; }); if(!ps.length) return;
+      var row=el('div',{'class':'pr'}), n=el('div',{'class':'n'},s[1]); n.appendChild(el('small',null,'عدد التقييمات: '+ps.length)); row.appendChild(n);
+      var bars=el('div'); [['pre','#a9b8c8','قبل'],['post','#0e8a8a','بعد']].forEach(function(x){ var v=avg(ps.map(function(o){ return o[x[0]]; })); var br=el('div',{'class':'br',title:s[1]+' — '+x[2]+': '+f1(v)+' من 5'}); br.appendChild(el('i',{style:'width:'+(v/5*85)+'%;background:'+x[1]})); br.appendChild(el('b',null,f1(v))); bars.appendChild(br); });
+      row.appendChild(bars); pp.appendChild(row); });
+    box.appendChild(pp);
+  }
+  box.appendChild(el('h2',null,'إنجاز كل معلمة'));
+  var tw=el('div',{'class':'tw'}), tb=el('table'), hd=el('tr'); ['المعلمة','المدرسة','حلقات طبّقتها','سلاسل أتمّتها','قبل','بعد'].forEach(function(x){ hd.appendChild(el('th',null,x)); }); var th=el('thead'); th.appendChild(hd); tb.appendChild(th);
+  var bd=el('tbody'); keys.sort(function(x,y){ return T[y].n-T[x].n||T[x].name.localeCompare(T[y].name,'ar'); }).forEach(function(k){ var t=T[k],tr=el('tr'); tr.appendChild(td(t.name,'l')); tr.appendChild(td(t.school,'l')); tr.appendChild(td(String(t.n))); tr.appendChild(td(finished(t).map(function(s){ return s[1]; }).join('، ')||'—')); tr.appendChild(td(f1(avg(t.pre)))); tr.appendChild(td(f1(avg(t.post)))); bd.appendChild(tr); });
+  tb.appendChild(bd); tw.appendChild(tb); box.appendChild(tw);
+  if(D.notes.length){ box.appendChild(el('h2',null,'كيف ستستفيد المعلمات من المهارات؟')); D.notes.slice(0,30).forEach(function(q){ var d=el('div',{'class':'q'},q.t); d.appendChild(el('small',null,q.name+' — '+D.known[q.w].t)); box.appendChild(d); }); }
+  box.appendChild(el('p',{'class':'note'},'الإتقان تقييم ذاتي من 1 إلى 5 تختاره المعلمة عند إرسال تطبيقها، ويُحسب متوسطه من التقييمات المكتملة (قبل وبعد) فقط.'));
+}
+var ALL=null;
+function view(){ if(!ALL) return null; if(document.getElementById('trial').checked) return ALL; function f(d){ return ms(d)>=LAUNCH; } return {h:ALL.h.filter(f),s:ALL.s.filter(f)}; }
+function show(){ var v=view(); if(!v) return; impact(v.h,v.s); render(v.h,v.s); document.getElementById('status').textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA')+' • '+v.h.length+' سجل و'+v.s.length+' صورة'+(document.getElementById('trial').checked?' (مع بيانات التجربة)':''); }
+function csv(){
+  var v=view(); if(!v) return; var D=impactData(v.h,v.s), out=[['المعلمة','المدرسة','السلسلة','رقم الحلقة','عنوان الحلقة','التاريخ','الإتقان قبل','الإتقان بعد','عدد الصور']];
+  D.rows.sort(function(a,b){ return a.at-b.at; }).forEach(function(o){ var s=SER.filter(function(x){ return x[0]===serOf(o.w); })[0]; out.push([o.name,o.school,s?s[1]:'',numOf(o.w),D.known[o.w].t,o.at?new Date(o.at+108e5).toISOString().slice(0,10):'',num(o.pre)?o.pre:'',num(o.post)?o.post:'',o.pics]); });
+  var txt='\ufeff'+out.map(function(r){ return r.map(function(c){ c=String(c==null?'':c); if(/^[=+\-@]/.test(c)) c="'"+c; return '"'+c.replace(/"/g,'""')+'"'; }).join(','); }).join('\r\n');
+  var a=el('a',{href:URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'})),download:'بيانات أثر السلسلة.csv'}); document.body.appendChild(a); a.click(); a.remove();
+}
+
 function render(hdocs,sdocs){
   var sg=document.getElementById('sugg'); sg.textContent='';
   var qs=hdocs.filter(function(d){ return d.k==='dq'; }); if(!qs.length) sg.appendChild(el('li',null,'لا توجد اقتراحات بعد.'));
@@ -167,9 +245,10 @@ function render(hdocs,sdocs){
     var pct=nAtt?Math.round(100*nApp/nAtt):0;
     totV+=views; attPhones.forEach(function(k){ totH[k]=1; }); attPhones.forEach(function(k){ if(applied[att[k].name]) totA[k]=1; });
 
-    var tr=el('tr'); tr.appendChild(td('الحلقة '+(i+1)+': '+L.t,'l')); tr.appendChild(td(String(views))); tr.appendChild(td(String(nAtt))); tr.appendChild(td(String(nApp))); tr.appendChild(td(pct+'%')); tr.appendChild(td(f1(avg(pre)))); tr.appendChild(td(f1(avg(post)))); body.appendChild(tr);
+    var tr=el('tr'); tr.appendChild(td('الحلقة '+numOf(L.id)+': '+(serOf(L.id)==='d'?'Drive: ':'')+L.t,'l')); tr.appendChild(td(String(views))); tr.appendChild(td(String(nAtt))); tr.appendChild(td(String(nApp))); tr.appendChild(td(pct+'%')); tr.appendChild(td(f1(avg(pre)))); tr.appendChild(td(f1(avg(post)))); body.appendChild(tr);
 
-    var h=el('h2',null,'الحلقة '+(i+1)+': '+L.t); sec.appendChild(h);
+    if(!nAtt&&!ev.length) return;
+    var h=el('h2',null,'الحلقة '+numOf(L.id)+': '+(serOf(L.id)==='d'?'Drive: ':'')+L.t); sec.appendChild(h);
     var k2=el('div',{'class':'kpis'});
     [['المشاهدات',views],['الحاضرات',nAtt],['المطبِّقات',nApp],['نسبة التطبيق',pct+'%']].forEach(function(x){ var b=el('div',{'class':'kpi'}); b.appendChild(el('b',null,String(x[1]))); b.appendChild(document.createTextNode(x[0])); k2.appendChild(b); });
     sec.appendChild(k2);
@@ -199,14 +278,17 @@ function load(){
     db.collection(COL_S).where('k','==','ds').get()
   ]).then(function(r){
     var h=r[0].docs.map(function(d){ return d.data(); }), s=r[1].docs.map(function(d){ return d.data(); });
-    render(h,s); st.textContent='آخر تحديث: '+new Date().toLocaleTimeString('ar-SA')+' • '+h.length+' سجل و'+s.length+' صورة';
+    ALL={h:h,s:s}; show();
   }).catch(function(e){
     st.textContent=(e&&e.code==='permission-denied')?'لا تسمح قواعد قاعدة البيانات بقراءة هذه السجلات من هذه الصفحة.':'تعذّر تحميل البيانات: '+(e&&e.message?e.message:'');
   });
 }
 function openAll(){ Array.prototype.forEach.call(document.querySelectorAll('details'),function(d){ d.open=true; }); }
 document.getElementById('reload').addEventListener('click',load);
-document.getElementById('print').addEventListener('click',function(){ openAll(); setTimeout(function(){ try{ window.print(); }catch(e){} },300); });
+document.getElementById('trial').addEventListener('change',show);
+document.getElementById('csv').addEventListener('click',csv);
+document.getElementById('printImp').addEventListener('click',function(){ document.body.classList.add('imp'); setTimeout(function(){ try{ window.print(); }catch(e){} },200); });
+document.getElementById('print').addEventListener('click',function(){ document.body.classList.remove('imp'); openAll(); setTimeout(function(){ try{ window.print(); }catch(e){} },300); });
 window.addEventListener('beforeprint',openAll);
 load();
 })();

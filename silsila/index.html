@@ -521,6 +521,7 @@ function viewLesson(S,L){
     msg.className='msg err';
     if(nm.split(' ').length<3){ msg.textContent='اكتبي الاسم الثلاثي.'; return; }
     if(!sc){ msg.textContent='اكتبي اسم المدرسة.'; return; }
+    if(!sPre.value||!sPost.value){ msg.textContent='اختاري درجة إتقانك قبل الحلقة وبعدها، من 1 إلى 5.'; rr.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     if(busy){ msg.className='msg'; msg.textContent='الصور قيد التجهيز، انتظري لحظة ثم اضغطي الإرسال.'; return; }
     if(!pics.length){ msg.textContent='أضيفي صورة تطبيقك أولًا، فهي الشاهد الذي يظهر في تقريرك.'; fl.classList.add('need'); fl.scrollIntoView({behavior:'smooth',block:'center'}); return; }
     if(!db){ msg.textContent='تعذّر الاتصال بالإنترنت، حاولي لاحقًا.'; return; }
